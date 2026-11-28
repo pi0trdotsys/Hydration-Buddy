@@ -8,6 +8,8 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import com.kropi.hydration.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -116,10 +119,10 @@ private fun MediumLargeBody(
     val plan = state.plan()
     Column(modifier = if (wrapHeight) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(if (large) 88.dp else 68.dp)) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(if (large) 88.dp else 68.dp).pulseOnChange(state.total)) {
                 ProgressRingCanvas(progress = state.progress.toFloat(), modifier = Modifier.fillMaxSize())
                 Text(
-                    "${(state.progress * 100).toInt()}%",
+                    "${(rememberCountUp((state.progress * 100).toInt(), 700))}%",
                     color = KropiColors.foreground,
                     fontSize = if (large) 18.sp else 15.sp,
                     fontWeight = FontWeight.Bold,
@@ -133,7 +136,7 @@ private fun MediumLargeBody(
                     fontSize = 11.sp,
                 )
                 Text(
-                    "${state.total} / ${state.goal} ml",
+                    "${rememberCountUp(state.total)} / ${state.goal} ml",
                     color = KropiColors.foreground,
                     fontSize = if (large) 20.sp else 18.sp,
                     fontWeight = FontWeight.Bold,
@@ -249,13 +252,15 @@ private fun WidgetFooter(state: HydrationState, plan: HydrationPlan) {
 fun BottleRow(compact: Boolean, bottles: List<Int>, onAdd: (Int) -> Unit, onUndo: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for (ml in bottles) {
+            val source = remember { MutableInteractionSource() }
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .height(if (compact) 56.dp else 64.dp)
+                    .pressScale(source)
                     .clip(RoundedCornerShape(16.dp))
                     .background(KropiColors.secondary)
-                    .clickable { onAdd(ml) }
+                    .clickable(interactionSource = source, indication = LocalIndication.current) { onAdd(ml) }
                     .padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
@@ -264,13 +269,15 @@ fun BottleRow(compact: Boolean, bottles: List<Int>, onAdd: (Int) -> Unit, onUndo
                 Text("$ml", color = KropiColors.foreground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
         }
+        val undoSource = remember { MutableInteractionSource() }
         Box(
             modifier = Modifier
                 .width(36.dp)
                 .height(if (compact) 56.dp else 64.dp)
+                .pressScale(undoSource)
                 .clip(RoundedCornerShape(16.dp))
                 .background(KropiColors.secondary)
-                .clickable { onUndo() },
+                .clickable(interactionSource = undoSource, indication = LocalIndication.current) { onUndo() },
             contentAlignment = Alignment.Center,
         ) {
             Text("↺", color = KropiColors.mutedForeground, fontSize = 18.sp)
@@ -305,11 +312,22 @@ fun IntakeChartCanvas(state: HydrationState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ProgressRingCanvas(progress: Float, modifier: Modifier = Modifier) {
+fun ProgressRingCanvas(progress: Float, modifier: Modifier = Modifier, animate: Boolean = true) {
+    // Pierścień dojeżdża do wartości (przy pierwszym pokazaniu rośnie od zera), a po zrobieniu celu świeci.
+    val shown = if (animate) rememberAnimatedProgress(progress) else progress
     Canvas(modifier = modifier) {
         val stroke = size.minDimension * 0.09f
         val d = size.minDimension - stroke
         val topLeft = Offset((size.width - d) / 2f, (size.height - d) / 2f)
+        if (progress >= 1f) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(KropiColors.aqua.copy(alpha = 0.35f), Color.Transparent),
+                    center = center, radius = size.minDimension * 0.62f,
+                ),
+                radius = size.minDimension * 0.62f,
+            )
+        }
         drawArc(
             color = KropiColors.secondary,
             startAngle = 0f,
@@ -322,7 +340,7 @@ fun ProgressRingCanvas(progress: Float, modifier: Modifier = Modifier) {
         drawArc(
             brush = Brush.linearGradient(listOf(KropiColors.aqua, KropiColors.aquaDeep)),
             startAngle = -90f,
-            sweepAngle = 360f * progress.coerceIn(0f, 1f),
+            sweepAngle = 360f * shown.coerceIn(0f, 1f),
             useCenter = false,
             topLeft = topLeft,
             size = Size(d, d),
@@ -446,13 +464,15 @@ fun SizeLabel(text: String) {
 
 @Composable
 fun ChipButton(label: String, selected: Boolean, description: String? = null, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             // Cel dotyku min. 48 dp (zalecenie dostępności) bez powiększania samej pigułki.
             .minimumInteractiveComponentSize()
+            .pressScale(source)
             .clip(RoundedCornerShape(999.dp))
             .background(if (selected) KropiColors.aqua else KropiColors.secondary)
-            .clickable(role = Role.Button) { onClick() }
+            .clickable(interactionSource = source, indication = LocalIndication.current, role = Role.Button) { onClick() }
             .semantics {
                 this.selected = selected
                 if (description != null) contentDescription = description
@@ -494,13 +514,15 @@ fun StepperButton(symbol: String, label: String? = null, onClick: () -> Unit) {
     } else {
         if (label != null) stringResource(R.string.a11y_change_down, label) else stringResource(R.string.a11y_decrease)
     }
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .minimumInteractiveComponentSize()
             .size(32.dp)
+            .pressScale(source)
             .clip(RoundedCornerShape(10.dp))
             .background(KropiColors.secondary)
-            .clickable(role = Role.Button) { onClick() }
+            .clickable(interactionSource = source, indication = LocalIndication.current, role = Role.Button) { onClick() }
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

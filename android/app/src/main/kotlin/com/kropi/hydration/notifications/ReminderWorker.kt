@@ -73,10 +73,40 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val sent = maybeNotify(repo, fresh, force)
         if (!sent && !force) maybeNudges(repo, fresh, workouts)
         maybeDailySummary(repo, fresh)
+        maybeWeeklySummary(repo, fresh, force)
         // Niezależne od przypomnień: dzienna kopia zapasowa i wieść o nowej wersji.
         BackupStore.autoBackupIfDue(applicationContext, repo)
         maybeUpdateNotice()
         return Result.success()
+    }
+
+    /**
+     * Niedziela wieczorem: podsumowanie tygodnia z jedną wskazówką, raz na tydzień. Szanuje te same bramki co
+     * przypomnienia (włączone przypomnienia, „Nie przeszkadzać", spotkania), a przy zbyt małej liczbie dni z
+     * zapisami nie wysyła nic (spróbuje przy kolejnym tiku, dopóki trwa niedzielny wieczór).
+     */
+    @SuppressLint("MissingPermission")
+    private suspend fun maybeWeeklySummary(repo: HydrationRepository, state: HydrationState, force: Boolean) {
+        val settings = state.settings
+        if (force || !settings.remindersEnabled || !settings.weeklySummary) return
+        val now = java.time.LocalDateTime.now()
+        if (!com.kropi.hydration.data.WeeklySummaryCalculator.isSummaryTime(now.toLocalDate(), now.hour, settings.activeEndHour)) return
+        val key = com.kropi.hydration.data.WeeklySummaryCalculator.weekKey(now.toLocalDate()).toString()
+        if (repo.lastNudge("weekly") == key) return
+        if (!hasNotificationPermission()) return
+        if (ReminderGate.currentHold(applicationContext, settings.respectDnd, settings.quietDuringMeetings) != null) return
+        val summary = state.weekly
+        if (summary.trackedDays < com.kropi.hydration.data.WeeklySummaryCalculator.MIN_TRACKED_DAYS) return
+        repo.markNudge("weekly", key)
+        NotificationHelper.ensureChannel(applicationContext)
+        NotificationManagerCompat.from(applicationContext).notify(
+            NotificationHelper.WEEKLY_NOTIFICATION_ID,
+            NotificationHelper.buildWeeklyNotification(
+                applicationContext,
+                com.kropi.hydration.ui.WeeklyText.headline(applicationContext, summary),
+                com.kropi.hydration.ui.WeeklyText.body(applicationContext, summary),
+            ),
+        )
     }
 
     /** Sprawdza GitHuba (najwyżej co 6 h) i raz na wersję powiadamia, że czeka aktualizacja. */

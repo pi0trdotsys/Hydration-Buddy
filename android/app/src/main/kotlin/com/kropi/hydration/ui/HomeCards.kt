@@ -88,13 +88,15 @@ fun CheckInCard(state: HydrationState, onAnswer: (Feeling) -> Unit, nowHour: Int
 @Composable
 private fun FeelingButton(feeling: Feeling, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = "${feeling.label}: ${feeling.hint}"
+    val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier
+            .pressScale(source)
             .clip(RoundedCornerShape(18.dp))
             .background(KropiColors.secondary)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button) { onClick() }
+            .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current, role = androidx.compose.ui.semantics.Role.Button) { onClick() }
             .semantics { contentDescription = description }
             .padding(horizontal = 6.dp, vertical = 12.dp),
     ) {

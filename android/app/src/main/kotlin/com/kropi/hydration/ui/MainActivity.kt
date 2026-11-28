@@ -30,6 +30,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -101,6 +102,9 @@ class MainActivity : ComponentActivity() {
                     mutableIntStateOf((Tab.entries.firstOrNull { it.name == intent?.getStringExtra(NotificationHelper.EXTRA_OPEN_TAB) } ?: Tab.HOME).ordinal)
                 }
                 val tab = Tab.entries[tabIndex]
+                // Pozycja przewijania każdej zakładki jest zapamiętana: powrót nie wyrzuca na górę, a ponowne
+                // dotknięcie aktywnej zakładki przewija ją na początek (jak w większości aplikacji).
+                val listStates = Tab.entries.associateWith { androidx.compose.foundation.lazy.rememberLazyListState() }
                 // „Wstecz" z dowolnej zakładki wraca na ekran główny, a dopiero stamtąd zamyka aplikację.
                 androidx.activity.compose.BackHandler(enabled = tab != Tab.HOME) { tabIndex = Tab.HOME.ordinal }
 
@@ -147,6 +151,13 @@ class MainActivity : ComponentActivity() {
                 }
 
                 var editor by remember { mutableStateOf<EditorTarget?>(null) }
+                // „Co nowego" po aktualizacji (opis wydania zapamiętany przy sprawdzaniu aktualizacji).
+                var whatsNew by remember { mutableStateOf<Pair<String, String>?>(null) }
+                LaunchedEffect(Unit) {
+                    whatsNew = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.kropi.hydration.update.UpdateManager.pendingWhatsNew(applicationContext)
+                    }
+                }
 
                 LaunchedEffect(requestedTab) {
                     Tab.entries.firstOrNull { it.name == requestedTab }?.let { tabIndex = it.ordinal }
@@ -177,6 +188,9 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                     return@MaterialTheme
+                }
+                whatsNew?.let { (version, notes) ->
+                    if (onboarding == false) WhatsNewDialog(version, notes) { whatsNew = null }
                 }
                 editor?.let { target ->
                     IntakeEditorSheet(
@@ -218,7 +232,10 @@ class MainActivity : ComponentActivity() {
                             Tab.entries.forEach { t ->
                                 NavigationBarItem(
                                     selected = tab == t,
-                                    onClick = { tabIndex = t.ordinal },
+                                    onClick = {
+                                        if (tab == t) scope.launch { listStates.getValue(t).animateScrollToItem(0) }
+                                        else tabIndex = t.ordinal
+                                    },
                                     icon = { NavIcon(t.glyph, if (tab == t) KropiColors.aqua else KropiColors.mutedForeground) },
                                     label = { Text(stringResource(t.labelRes), fontSize = 11.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal) },
                                     colors = NavigationBarItemDefaults.colors(
@@ -235,7 +252,21 @@ class MainActivity : ComponentActivity() {
                 ) { padding ->
                     if (current != null) {
                         androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize().padding(padding)) {
-                            when (tab) {
+                            androidx.compose.animation.AnimatedContent(
+                                targetState = tab,
+                                transitionSpec = {
+                                    // Kierunek wjazdu zależy od tego, czy idziemy w prawo, czy w lewo po pasku.
+                                    val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220, delayMillis = 60)) +
+                                        androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(280)) { it / 12 * dir })
+                                        .togetherWith(
+                                            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) +
+                                                androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(200)) { -it / 12 * dir },
+                                        )
+                                },
+                                label = "tabs",
+                            ) { shownTab ->
+                            when (shownTab) {
                                 Tab.HOME -> HomeScreen(
                                     state = current,
                                     onAdd = { ml -> addWithFeedback(ml) },
@@ -247,6 +278,7 @@ class MainActivity : ComponentActivity() {
                                     onDeleteIntake = { id -> deleteWithFeedback(id, current.intakes.firstOrNull { it.id == id }?.ml ?: 0) },
                                     onOpenSettings = { tabIndex = Tab.SETTINGS.ordinal },
                                     onCheckIn = { feeling -> scope.launch { repo.answerCheckIn(feeling) } },
+                                    listState = listStates.getValue(Tab.HOME),
                                 )
                                 Tab.WIDGET -> WidgetScreen(
                                     state = current,
@@ -258,13 +290,15 @@ class MainActivity : ComponentActivity() {
                                     onPinWeek = { pinWidget(com.kropi.hydration.widget.WeekWidgetReceiver::class.java) },
                                     templates = widgetTemplates,
                                     onForgetTemplates = { scope.launch { repo.clearWidgetTemplates() } },
+                                    listState = listStates.getValue(Tab.WIDGET),
                                 )
                                 Tab.HISTORY -> HistoryScreen(
                                     state = current,
                                     onAddEntryOn = { day -> editor = EditorTarget(null, day) },
                                     onEditIntake = { intake -> editor = EditorTarget(intake, null) },
+                                    listState = listStates.getValue(Tab.HISTORY),
                                 )
-                                Tab.INSIGHTS -> InsightsScreen()
+                                Tab.INSIGHTS -> InsightsScreen(listState = listStates.getValue(Tab.INSIGHTS))
                                 Tab.SETTINGS -> SettingsScreen(
                                     initial = current.settings,
                                     onSave = { settings ->
@@ -277,7 +311,9 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onTestNotification = { NotificationScheduler.sendTestNotification(applicationContext) },
                                     state = current,
+                                    listState = listStates.getValue(Tab.SETTINGS),
                                 )
+                            }
                             }
                         }
                     }

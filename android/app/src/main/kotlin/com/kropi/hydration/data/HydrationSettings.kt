@@ -56,6 +56,8 @@ data class HydrationSettings(
     val anchorAfterCoffee: Boolean = false,
     /** Po połączeniu z domową siecią Wi-Fi przypomnij o szklance wody; pusty = wyłączone. */
     val homeWifiSsid: String = "",
+    /** W niedzielę wieczorem wyślij podsumowanie tygodnia z jedną wskazówką. */
+    val weeklySummary: Boolean = true,
 ) {
     val activeHours: Int get() = (activeEndHour - activeStartHour).coerceAtLeast(1)
     /** Cel z samych ustawień (bez pogody, korekty osobistej, treningu i alkoholu — te dochodzą w repozytorium). */
@@ -82,6 +84,8 @@ data class GoalBreakdown(
     val workoutMl: Int = 0,
     /** Wyrównanie za wypity dziś alkohol. */
     val alcoholMl: Int = 0,
+    /** Dodatek za dzisiejszy ruch ponad Twoją zwykłą dobę (kroki i spalone kalorie poza treningami). */
+    val movementMl: Int = 0,
     /** Prognozowana temperatura maksymalna z Homebrew Weather, jeśli to ona wyznaczyła dodatek za upał. */
     val outdoorMaxC: Float? = null,
 )
@@ -98,6 +102,7 @@ data class GoalInputs(
     val workoutMl: Int = 0,
     val alcoholMl: Int = 0,
     val outdoorMaxC: Float? = null,
+    val movementMl: Int = 0,
 )
 
 /** Dlaczego cel jest niższy albo wyższy niż suma składników. */
@@ -181,7 +186,8 @@ object GoalCalculator {
         // Trening i alkohol dochodzą po przycięciu: pije się je w trakcie wysiłku albo do drinka, a nie "po godzinach".
         val workout = roundTo50(input.workoutMl.coerceAtLeast(0).toFloat())
         val alcohol = roundTo50(input.alcoholMl.coerceAtLeast(0).toFloat())
-        val total = (goal + workout + alcohol).coerceAtMost(HARD_CEILING_ML)
+        val movement = roundTo50(input.movementMl.coerceAtLeast(0).toFloat())
+        val total = (goal + workout + movement + alcohol).coerceAtMost(HARD_CEILING_ML)
         return GoalBreakdown(
             baseMl = base.roundToInt(),
             activityMl = activityBonus.roundToInt(),
@@ -193,6 +199,7 @@ object GoalCalculator {
             workoutMl = workout,
             alcoholMl = alcohol,
             outdoorMaxC = input.outdoorMaxC,
+            movementMl = movement,
         )
     }
 

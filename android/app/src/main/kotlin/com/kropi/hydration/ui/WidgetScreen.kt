@@ -38,8 +38,10 @@ fun WidgetScreen(
     onPinWeek: () -> Unit,
     templates: Map<WidgetKind, WidgetConfig> = emptyMap(),
     onForgetTemplates: () -> Unit = {},
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(KropiDims.screenPadding),
         verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),

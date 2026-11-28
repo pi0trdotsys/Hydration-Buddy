@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -290,13 +291,19 @@ fun UpdateCard() {
 
         release?.let { r ->
             Text(r.title, color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            if (r.notes.isNotBlank()) {
-                Text(
-                    r.notes.trim().take(500) + if (r.notes.length > 500) "…" else "",
-                    color = KropiColors.mutedForeground,
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
+            if (r.notes.isNotBlank()) MarkdownText(r.notes, collapsedBlocks = 6, baseSize = 12)
+        }
+        // Bez nowszej wersji: opis tej zainstalowanej („Co nowego"), jeśli Kropi go zna.
+        if (release == null) {
+            val installedNotes = remember { UpdateManager.notesForInstalled(context) }
+            if (installedNotes != null) {
+                var open by rememberSaveable { mutableStateOf(false) }
+                ChipButton(
+                    stringResource(R.string.update_whats_new, UpdateManager.installedVersionName(context)),
+                    selected = open,
+                    onClick = { open = !open },
                 )
+                if (open) MarkdownText(installedNotes, baseSize = 12)
             }
         }
 

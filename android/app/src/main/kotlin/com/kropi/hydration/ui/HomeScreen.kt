@@ -1,7 +1,12 @@
 package com.kropi.hydration.ui
 
 import com.kropi.hydration.data.formatMl
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -21,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,13 +63,28 @@ fun HomeScreen(
     onDeleteIntake: (Long) -> Unit,
     onOpenSettings: () -> Unit = {},
     onCheckIn: (com.kropi.hydration.data.Feeling) -> Unit = {},
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
+    // Celebracja po zrobieniu celu: konfetti + haptyka, ale tylko gdy cel domknął się na oczach użytkownika.
+    val reached = state.goal > 0 && state.remaining <= 0
+    var wasReached by remember { mutableStateOf(reached) }
+    var burst by remember { mutableIntStateOf(0) }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    androidx.compose.runtime.LaunchedEffect(reached) {
+        if (reached && !wasReached) {
+            burst++
+            haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        }
+        wasReached = reached
+    }
+    Box(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(KropiDims.screenPadding),
         verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
     ) {
-        item { HomeHeader(state, onSetGoal, onOpenSettings) }
+        item { Column(Modifier.enterOnShow("home-0", 0)) { HomeHeader(state, onSetGoal, onOpenSettings) } }
         item {
             WidgetCard(
                 state = state,
@@ -80,11 +101,11 @@ fun HomeScreen(
             // dało się sprawdzić bez czekania na przypomnienie.
             InsightCard(eyebrow = stringResource(R.string.home_plan_na_reszte_dnia), body = state.plan().detailText(), modifier = Modifier.fillMaxWidth())
         }
-        item { CheckInCard(state, onCheckIn) }
+        item { Column(Modifier.enterOnShow("home-1", 1)) { CheckInCard(state, onCheckIn) } }
 
-        item { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_rhythm), stringResource(R.string.home_section_rhythm_sub)) }
-        item { RegularityCard(state) }
-        item { DrinkWarningsCard(state) }
+        item { Column(Modifier.enterOnShow("home-2", 2)) { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_rhythm), stringResource(R.string.home_section_rhythm_sub)) } }
+        item { Column(Modifier.enterOnShow("home-3", 3)) { RegularityCard(state) } }
+        item { Column(Modifier.enterOnShow("home-4", 4)) { DrinkWarningsCard(state) } }
 
         item {
             SectionSpacer()
@@ -93,15 +114,17 @@ fun HomeScreen(
                 ChipButton(stringResource(R.string.home_dodaj_wpis), selected = true, onClick = onAddEntry)
             }
         }
-        item { IntakeTimeline(state, onEditIntake, onDeleteIntake) }
+        item { Column(Modifier.enterOnShow("home-5", 5)) { IntakeTimeline(state, onEditIntake, onDeleteIntake, onAddEntry) } }
 
-        item { SectionSpacer(); SectionHeader(stringResource(R.string.home_tydzien)) }
-        item { WeekBar(week = state.week, todayPct = state.progress.toFloat()) }
-        item { StreakCard(state) }
+        item { Column(Modifier.enterOnShow("home-6", 6)) { SectionSpacer(); SectionHeader(stringResource(R.string.home_tydzien)) } }
+        item { Column(Modifier.enterOnShow("home-7", 7)) { WeekBar(week = state.week, todayPct = state.progress.toFloat()) } }
+        item { Column(Modifier.enterOnShow("home-8", 8)) { StreakCard(state) } }
 
-        item { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_today_note)) }
-        item { TodayNotesCard(state) }
-        item { MascotSection(state) }
+        item { Column(Modifier.enterOnShow("home-9", 9)) { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_today_note)) } }
+        item { Column(Modifier.enterOnShow("home-10", 10)) { TodayNotesCard(state) } }
+        item { Column(Modifier.enterOnShow("home-11", 11)) { MascotSection(state) } }
+    }
+    ConfettiOverlay(burst)
     }
 }
 
@@ -135,7 +158,13 @@ private fun HomeHeader(state: HydrationState, onSetGoal: (Int) -> Unit, onOpenSe
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ScreenHeader(
             eyebrow = stringResource(R.string.home_dzis, dayName),
-            title = stringResource(R.string.home_twoje_nawodnienie),
+            title = stringResource(
+                when {
+                    state.goal > 0 && state.remaining <= 0 -> R.string.home_title_done
+                    state.intakes.isEmpty() && java.time.LocalTime.now().hour in 4..11 -> R.string.home_title_morning
+                    else -> R.string.home_twoje_nawodnienie
+                },
+            ),
             trailing = {
                 if (streak.days > 0) {
                     StatusPill(
@@ -190,6 +219,7 @@ private fun goalSummary(state: HydrationState): String {
     val parts = buildList {
         b.outdoorMaxC?.let { if (b.heatMl > 0) add(stringResource(R.string.home_goal_part_heat, it.toInt().toString())) }
         if (b.workoutMl > 0) add(stringResource(R.string.home_goal_part_workout))
+        if (b.movementMl > 0) add(stringResource(R.string.home_goal_part_movement))
         if (b.alcoholMl > 0) add(stringResource(R.string.home_goal_part_alcohol))
         if (b.personalMl != 0) add(stringResource(R.string.home_goal_part_personal))
     }
@@ -198,19 +228,29 @@ private fun goalSummary(state: HydrationState): String {
 }
 
 @Composable
-private fun IntakeTimeline(state: HydrationState, onEdit: (Intake) -> Unit, onDelete: (Long) -> Unit) {
+private fun IntakeTimeline(state: HydrationState, onEdit: (Intake) -> Unit, onDelete: (Long) -> Unit, onAddEntry: () -> Unit = {}) {
     if (state.intakes.isEmpty()) {
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                stringResource(R.string.home_brak_wpisow_kliknij_butelke_w),
-                color = KropiColors.mutedForeground,
-                fontSize = 13.sp,
-            )
+        // Pusty dzień: zachęta zamiast samego zdania — maskotka i od razu przycisk dodania pierwszego wpisu.
+        SectionCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                MascotCanvas(level = state.level, modifier = Modifier.size(56.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.home_brak_wpisow_kliknij_butelke_w),
+                        color = KropiColors.mutedForeground,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
+                    ChipButton(stringResource(R.string.home_dodaj_wpis), selected = true, onClick = onAddEntry)
+                }
+            }
         }
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         state.intakes.reversed().forEach { intake ->
+          key(intake.id) {
+            SwipeToDelete(onDelete = { onDelete(intake.id) }) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -272,8 +312,40 @@ private fun IntakeTimeline(state: HydrationState, onEdit: (Intake) -> Unit, onDe
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
+            }
+          }
         }
     }
+}
+
+/**
+ * Przesunięcie wpisu w lewo usuwa go (z możliwością cofnięcia w komunikacie na dole) — naturalniejsze niż
+ * celowanie w małe „✕". Przycisk „✕" zostaje jako alternatywa dla czytnika ekranu i wolnych palców.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit) {
+    val state = androidx.compose.material3.rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) { onDelete(); true } else false
+        },
+    )
+    androidx.compose.material3.SwipeToDismissBox(
+        state = state,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            Box(
+                contentAlignment = Alignment.CenterEnd,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFFFF8A65).copy(alpha = 0.85f))
+                    .padding(end = 20.dp),
+            ) {
+                Text(stringResource(R.string.home_swipe_delete), color = KropiColors.background, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        },
+    ) { content() }
 }
 
 @Composable

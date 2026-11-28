@@ -63,6 +63,7 @@ fun HistoryScreen(
     state: HydrationState,
     onAddEntryOn: (Long) -> Unit,
     onEditIntake: (Intake) -> Unit,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     val history = state.history
     val total = history.sumOf { it.ml }
@@ -94,6 +95,7 @@ fun HistoryScreen(
     }
 
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(KropiDims.screenPadding),
         verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
@@ -131,6 +133,7 @@ fun HistoryScreen(
         item { MonthCard(state, onAddEntryOn, onEditIntake) }
 
         item { HistorySpacer(); SectionHeader(stringResource(R.string.history_section_insights)) }
+        item { WeeklySummaryCard(state) }
         item { TrendsCard(state) }
         item {
             SectionCard(title = stringResource(R.string.history_ostatnie_dni), spacing = 8) {
@@ -667,3 +670,23 @@ private fun TrendRow(label: String, value: String, deltaPct: Int?, deltaLabel: S
 private fun hourRange(hour: Int): String = String.format("%02d–%02d", hour, (hour + 1) % 24)
 
 private fun weekdayName(day: java.time.DayOfWeek): String = day.getDisplayName(TextStyle.FULL, POLISH_LOCALE)
+
+
+/** Ostatnie 7 dni w jednej karcie: ile dni z celem, średnia (z porównaniem do poprzedniego tygodnia), regularność i jedna wskazówka. */
+@Composable
+private fun WeeklySummaryCard(state: HydrationState) {
+    val context = LocalContext.current
+    val summary = remember(state.records, state.allIntakes, state.today) { state.weekly }
+    SectionCard(title = stringResource(R.string.weekly_card_title), spacing = 8) {
+        if (summary.trackedDays < com.kropi.hydration.data.WeeklySummaryCalculator.MIN_TRACKED_DAYS) {
+            Text(WeeklyText.tip(context, summary.tip), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 17.sp)
+        } else {
+            Text(WeeklyText.headline(context, summary), color = KropiColors.aqua, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(WeeklyText.average(context, summary), color = KropiColors.foreground, fontSize = 13.sp)
+            WeeklyText.regularity(context, summary)?.let { Text(it, color = KropiColors.foreground, fontSize = 13.sp) }
+            summary.bestDay?.let { Text(WeeklyText.best(context, it), color = KropiColors.mutedForeground, fontSize = 12.sp) }
+            HairlineDivider()
+            Text(WeeklyText.tip(context, summary.tip), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 17.sp)
+        }
+    }
+}

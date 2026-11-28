@@ -358,4 +358,27 @@ class RepositoryInstrumentedTest {
         repo.restore(snapshot)
         assertEquals(coffeeSetup, repo.widgetTemplates().first()[WidgetKind.HYDRATION])
     }
+
+    @Test
+    fun movementAboveTheUsualDayRaisesTheGoalOnlyWhenWorkoutsAndMovementAreOn() = runBlocking {
+        val today = java.time.LocalDate.now().toEpochDay()
+        val move = BackupFormat.Entry("move_ml", BackupFormat.Type.INT, 300)
+        val day = l("move_day", today)
+        restoreWith(move, day, BackupFormat.Entry("health_workouts", BackupFormat.Type.BOOL, true))
+        val withMovement = repo.current().goal
+        restoreWith(move, day) // przełącznik wyłączony
+        val without = repo.current().goal
+        assertEquals(without + 300, withMovement)
+        assertEquals(300, GoalCalculator.breakdown(GoalInputs(70f, ActivityLevel.LOW, 0f, 14, movementMl = 300)).movementMl)
+    }
+
+    @Test
+    fun movementFromYesterdayIsNotCounted() = runBlocking {
+        val yesterday = java.time.LocalDate.now().toEpochDay() - 1
+        restoreWith(
+            BackupFormat.Entry("move_ml", BackupFormat.Type.INT, 300), l("move_day", yesterday),
+            BackupFormat.Entry("health_workouts", BackupFormat.Type.BOOL, true),
+        )
+        assertEquals(0, repo.current().breakdown!!.movementMl)
+    }
 }

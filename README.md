@@ -157,10 +157,35 @@ Ustawieniach widać każdy składnik:
   o 3%, a bardzo jasny trzeci raz z rzędu go obniża — maksymalnie ±10%, od
   następnego dnia. Ciemny po niewypitym celu nic nie zmienia: winna jest ilość,
   nie cel.
+- **Ruch ponad zwykłą dobę.** Ten sam przełącznik (Health Connect) bierze też kroki i
+  spalone kalorie z dzisiaj, odlicza te z treningów (liczy je osobny dodatek) i
+  dodaje wodę za to, co przekracza Twoją zwykłą dobę (średnia z tygodnia): ok. 60 ml
+  na dodatkowy tysiąc kroków albo 0,8 ml na dodatkową kilokalorię — większa z dwóch
+  wartości, nie suma, do 600 ml.
 - **Alkohol i kofeina.** Alkohol się nie liczy i **podnosi dzisiejszy cel** o
   połowę swojej objętości (do 600 ml), do tego karta z ostrzeżeniem. Kawa i
   herbata liczą się normalnie do ok. 400 mg kofeiny dziennie (granica EFSA), a
   nadwyżka — w połowie.
+
+## ◉ Podsumowanie tygodnia
+
+W niedzielę wieczorem przychodzi powiadomienie: ile dni z celem, średnia (z porównaniem
+do poprzedniego tygodnia), regularność, najlepszy dzień i **jedna konkretna wskazówka**
+wybrana z danych — np. „najsłabiej pijesz między 14:00 a 16:00”, „pierwszy łyk wypada
+średnio o 11:20” albo „alkohol w 4 dniach”. To samo jest w Historii, w karcie
+„Podsumowanie tygodnia”. Wyłączysz je w Ustawieniach.
+
+## ◉ Dopracowane w użyciu
+
+Pierścień i liczby dojeżdżają do wartości zamiast przeskakiwać, a po zrobieniu celu
+pierścień zaczyna świecić i leci konfetti (tylko gdy cel domknął się na Twoich oczach,
+a nie przy każdym otwarciu). Karty wjeżdżają łagodnie, zakładki przesuwają się w stronę, w
+którą idziesz, a przyciski lekko „wciskają się” pod palcem. Wpis z dzisiejszej listy
+usuwasz **przesunięciem w lewo** (z cofnięciem), każda zakładka pamięta pozycję
+przewijania, a dotknięcie aktywnej zakładki przewija ją na górę. Wszystko to znika przy
+systemowym „Usuń animacje”. **Co nowego** w opisie wydania pokazuje się sformatowane
+(nagłówki, punkty, pogrubienia, odnośniki), a po aktualizacji Kropi sam otwiera okno z
+nowościami.
 
 ## ◉ Seria z tarczą
 

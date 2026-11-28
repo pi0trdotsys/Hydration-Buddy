@@ -202,4 +202,26 @@ object NotificationHelper {
             .addAction(0, context.getString(R.string.notif_action_drank, formatMl(drinkMl)), drink)
             .build()
     }
+
+    const val WEEKLY_NOTIFICATION_ID = 1005
+
+    /** Niedzielne podsumowanie tygodnia; dotknięcie otwiera Historię. */
+    fun buildWeeklyNotification(context: Context, title: String, text: String): Notification {
+        val open = PendingIntent.getActivity(
+            context, 7,
+            Intent(context, MainActivity::class.java).putExtra(EXTRA_OPEN_TAB, "HISTORY"),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(0xFF00DFE8.toInt())
+            .setContentTitle(title)
+            .setContentText(text.lineSequence().firstOrNull().orEmpty())
+            .setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(title).bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+    }
 }

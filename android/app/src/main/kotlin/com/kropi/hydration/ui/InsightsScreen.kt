@@ -41,8 +41,11 @@ private val DAYPART_LABEL = mapOf(
  * ekran był ścianą kilkuset linijek tekstu.
  */
 @Composable
-fun InsightsScreen() {
+fun InsightsScreen(
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
+) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(KropiDims.screenPadding),
         verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),

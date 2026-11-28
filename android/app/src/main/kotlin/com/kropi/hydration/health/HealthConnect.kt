@@ -3,6 +3,7 @@ package com.kropi.hydration.health
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -14,6 +15,7 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Volume
 import com.kropi.hydration.data.HealthMapping
 import com.kropi.hydration.data.Intake
+import com.kropi.hydration.data.Movement
 import com.kropi.hydration.data.WorkoutSession
 import java.time.Duration
 import java.time.Instant
@@ -28,6 +30,7 @@ object HealthConnect {
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getWritePermission(HydrationRecord::class),
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+        HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class),
     )
 
     enum class Availability { AVAILABLE, NEEDS_INSTALL_OR_UPDATE, UNSUPPORTED }
@@ -53,6 +56,50 @@ object HealthConnect {
 
     suspend fun canReadWorkouts(context: Context): Boolean =
         HealthPermission.getReadPermission(ExerciseSessionRecord::class) in grantedPermissions(context)
+
+    /**
+     * Ruch dzisiaj i zwykła doba (średnia z 7 poprzednich dni), z odliczeniem tego, co przypada na [sessions].
+     * Kroki wymagają zgody na kroki, kalorie — zgody na aktywne kalorie; brak którejś daje null w jej polach.
+     */
+    suspend fun todayMovement(context: Context, sessions: List<WorkoutSession>): Movement.Snapshot? = runCatching {
+        val c = client(context) ?: return null
+        val granted = grantedPermissions(context)
+        val canSteps = HealthPermission.getReadPermission(StepsRecord::class) in granted
+        val canKcal = HealthPermission.getReadPermission(ActiveCaloriesBurnedRecord::class) in granted
+        if (!canSteps && !canKcal) return null
+        val zone = ZoneId.systemDefault()
+        val startOfDay = LocalDate.now().atStartOfDay(zone).toInstant()
+        val now = Instant.now()
+        val weekStart = startOfDay.minus(Duration.ofDays(7))
+
+        suspend fun steps(from: Instant, to: Instant): Long? =
+            if (!canSteps || !to.isAfter(from)) null
+            else c.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(from, to)))[StepsRecord.COUNT_TOTAL]
+
+        suspend fun kcal(from: Instant, to: Instant): Double? =
+            if (!canKcal || !to.isAfter(from)) null
+            else c.aggregate(AggregateRequest(setOf(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL), TimeRangeFilter.between(from, to)))[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories
+
+        var stepsInWorkouts = 0L
+        var kcalInWorkouts = 0.0
+        for (w in sessions) {
+            val from = Instant.ofEpochMilli(w.startMs).coerceAtLeast(startOfDay)
+            val to = Instant.ofEpochMilli(w.endMs).coerceAtMost(now)
+            stepsInWorkouts += steps(from, to) ?: 0L
+            kcalInWorkouts += kcal(from, to) ?: 0.0
+        }
+        Movement.Snapshot(
+            steps = steps(startOfDay, now),
+            stepsInWorkouts = stepsInWorkouts,
+            activeKcal = kcal(startOfDay, now),
+            kcalInWorkouts = kcalInWorkouts,
+            baselineSteps = steps(weekStart, startOfDay)?.let { it / 7 },
+            baselineKcal = kcal(weekStart, startOfDay)?.let { it / 7 },
+        )
+    }.getOrNull()
+
+    private fun Instant.coerceAtLeast(other: Instant) = if (isBefore(other)) other else this
+    private fun Instant.coerceAtMost(other: Instant) = if (isAfter(other)) other else this
 
     /** Treningi, które zaczęły się dziś (od północy czasu lokalnego), od najstarszego. */
     suspend fun todaysWorkouts(context: Context): List<WorkoutSession> = runCatching {

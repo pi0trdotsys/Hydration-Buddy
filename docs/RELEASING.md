@@ -14,7 +14,13 @@ Kropi **musi** być podpisane tym samym kluczem co Szpila — inaczej Szpila nie
 (uprawnienie na poziomie podpisu). Workflow wydania odmówi publikacji, jeśli odcisk klucza się
 nie zgadza.
 
-W repozytorium: *Settings → Secrets and variables → Actions → New repository secret*:
+Najprościej: raz uruchom skrypt, który wgra wszystkie cztery sekrety z lokalnych plików (nic nie wypisuje):
+
+```bash
+./scripts/set-release-secrets.sh
+```
+
+Ręcznie: *Settings → Secrets and variables → Actions → New repository secret*:
 
 | Sekret | Wartość |
 | --- | --- |

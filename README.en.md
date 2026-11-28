@@ -163,10 +163,34 @@ shows every component:
   raises your goal by 3%, and very pale three times in a row lowers it — at most
   ±10%, from the next day. Dark after missing the goal changes nothing: the
   amount is to blame, not the goal.
+- **Movement above your usual day.** The same Health Connect switch also takes
+  today's steps and active calories, subtracts the ones from workouts (a separate
+  allowance covers those) and adds water for whatever goes beyond your usual day (the
+  week's average): about 60 ml per extra thousand steps or 0.8 ml per extra kilocalorie
+  — the larger of the two, not the sum, up to 600 ml.
 - **Alcohol and caffeine.** Alcohol doesn't count and **raises today's goal** by
   half its volume (up to 600 ml), plus a warning card. Coffee and tea count
   normally up to about 400 mg of caffeine a day (EFSA's limit), and the excess at
   half value.
+
+## ◉ A weekly summary
+
+On Sunday evening a notification arrives: days on goal, the average (compared with the
+week before), regularity, your best day and **one concrete tip** picked from the data —
+say "you drink least between 2 pm and 4 pm", "your first sip comes at 11:20 on average" or
+"alcohol on 4 days". The same is in History, in the "Weekly summary" card. You can turn it
+off in Settings.
+
+## ◉ Polished to use
+
+The ring and the numbers count up to their values instead of jumping, and once the goal
+is done the ring glows and confetti falls (only when the goal closes in front of you, not
+every time you open the app). Cards slide in gently, tabs move in the direction you're
+going and buttons squish slightly under your finger. Remove an entry from today's list
+with a **swipe left** (with undo), every tab remembers its scroll position, and tapping
+the active tab scrolls it to the top. All of it switches off with the system "Remove
+animations". **What's new** in the release notes is shown formatted (headings, bullets,
+bold, links), and after an update Kropi opens a window with what changed.
 
 ## ◉ A streak with a shield
 

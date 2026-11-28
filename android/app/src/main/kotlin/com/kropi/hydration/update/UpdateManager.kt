@@ -31,6 +31,10 @@ object UpdateManager {
     private const val KEY_CHECKED = "checked_at"
     private const val KEY_FOUND = "found"
     private const val KEY_NOTIFIED = "notified"
+    private const val KEY_FOUND_NOTES = "found_notes"
+    private const val KEY_NOTES_VERSION = "notes_version"
+    private const val KEY_NOTES = "notes"
+    private const val KEY_SEEN = "seen_version"
 
     /** Tło pyta GitHuba najwyżej tak często (każdy tick workera może to wywołać). */
     const val CHECK_EVERY_MS = 6L * 60 * 60 * 1000
@@ -85,8 +89,36 @@ object UpdateManager {
         val release = fetchLatest()
         prefs(c).edit().putLong(KEY_CHECKED, System.currentTimeMillis()).apply()
         val newer = release?.takeIf { UpdateLogic.compare(it.version, installedVersionName(c)) > 0 }
-        prefs(c).edit().putString(KEY_FOUND, newer?.version.orEmpty()).apply()
+        val e = prefs(c).edit().putString(KEY_FOUND, newer?.version.orEmpty())
+        // Opis zapamiętujemy zawsze: nowszego, żeby pokazać go po aktualizacji, a obecnego, żeby „Co nowego"
+        // było dostępne bez sieci.
+        if (release != null) e.putString(KEY_NOTES_VERSION, release.version).putString(KEY_NOTES, release.notes)
+        e.apply()
         return newer
+    }
+
+    /** Opis wydania dla zainstalowanej wersji, jeśli kiedykolwiek go widzieliśmy (para: wersja do opisu). */
+    fun notesForInstalled(c: Context): String? {
+        val p = prefs(c)
+        val installed = installedVersionName(c)
+        val notes = p.getString(KEY_NOTES, "").orEmpty()
+        return notes.takeIf { notes.isNotBlank() && UpdateLogic.compare(p.getString(KEY_NOTES_VERSION, "").orEmpty(), installed) == 0 }
+    }
+
+    /**
+     * „Co nowego" po aktualizacji: gdy zainstalowana wersja różni się od tej, którą aplikacja widziała ostatnio,
+     * zwraca jej opis (jeśli został zapamiętany przy sprawdzaniu) i od razu oznacza wersję jako widzianą.
+     * Świeża instalacja niczego nie pokazuje.
+     */
+    fun pendingWhatsNew(c: Context): Pair<String, String>? {
+        val p = prefs(c)
+        val installed = installedVersionName(c)
+        val seen = p.getString(KEY_SEEN, "").orEmpty()
+        if (seen == installed) return null
+        p.edit().putString(KEY_SEEN, installed).apply()
+        if (seen.isEmpty()) return null
+        val notes = notesForInstalled(c) ?: return null
+        return installed to notes
     }
 
     /**

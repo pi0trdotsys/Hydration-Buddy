@@ -214,6 +214,12 @@ data class HydrationState(
     val alcoholMl: Int get() = intakes.filter { it.drink == Drink.ALCOHOL }.sumOf { it.ml }
     val caffeineMg: Int get() = intakes.sumOf { Caffeine.mg(it.drink, it.ml) }
 
+    /** Podsumowanie ostatnich 7 dni (razem z dzisiaj) z jedną wskazówką — karta w Historii i niedzielne powiadomienie. */
+    val weekly: WeeklySummary
+        get() = WeeklySummaryCalculator.compute(
+            records, today, allIntakes, LocalDate.now().toEpochDay(), settings.activeStartHour, settings.activeEndHour,
+        )
+
     /** Typowe przerwy w piciu wyuczone z ostatnich tygodni. */
     val habits: Habits.Result
         get() = Habits.learn(allIntakes, LocalDate.now().toEpochDay(), settings.activeStartHour, settings.activeEndHour)
@@ -282,6 +288,7 @@ private object Keys {
     val LEARNED_REMINDERS = booleanPreferencesKey("learned_reminders")
     val ANCHOR_COFFEE = booleanPreferencesKey("anchor_after_coffee")
     val HOME_WIFI = stringPreferencesKey("home_wifi_ssid")
+    val WEEKLY_SUMMARY = booleanPreferencesKey("weekly_summary")
 
     val OUTDOOR_NOW_C = floatPreferencesKey("outdoor_now_c")
     val OUTDOOR_MAX_C = floatPreferencesKey("outdoor_max_c")
@@ -296,6 +303,8 @@ private object Keys {
     val WORKOUT_ML = intPreferencesKey("workout_ml")
     val WORKOUT_DAY = longPreferencesKey("workout_day")
     val WORKOUT_NOTIFIED = stringPreferencesKey("workout_notified_id")
+    val MOVE_ML = intPreferencesKey("move_ml")
+    val MOVE_DAY = longPreferencesKey("move_day")
 
     val NFC_LAST_URI = stringPreferencesKey("nfc_last_uri")
     val NFC_LAST_AT = longPreferencesKey("nfc_last_at")
@@ -354,6 +363,7 @@ private fun readSettings(prefs: androidx.datastore.preferences.core.Preferences)
         learnedReminders = prefs[Keys.LEARNED_REMINDERS] ?: defaults.learnedReminders,
         anchorAfterCoffee = prefs[Keys.ANCHOR_COFFEE] ?: defaults.anchorAfterCoffee,
         homeWifiSsid = prefs[Keys.HOME_WIFI] ?: defaults.homeWifiSsid,
+        weeklySummary = prefs[Keys.WEEKLY_SUMMARY] ?: defaults.weeklySummary,
     )
 }
 
@@ -378,6 +388,7 @@ private fun goalBreakdownOf(prefs: Preferences, todayIntakes: List<IntakeEntity>
     val today = prefs[Keys.LAST_EPOCH_DAY] ?: LocalDate.now().toEpochDay()
     val workout = if (s.healthWorkouts && prefs[Keys.WORKOUT_DAY] == today) prefs[Keys.WORKOUT_ML] ?: 0 else 0
     val alcohol = Alcohol.compensationMl(todayIntakes.filter { it.drink == Drink.ALCOHOL.name }.sumOf { it.ml })
+    val movement = if (s.healthWorkouts && prefs[Keys.MOVE_DAY] == today) prefs[Keys.MOVE_ML] ?: 0 else 0
     return GoalCalculator.breakdown(
         GoalInputs(
             weightKg = s.weightKg,
@@ -388,6 +399,7 @@ private fun goalBreakdownOf(prefs: Preferences, todayIntakes: List<IntakeEntity>
             workoutMl = workout,
             alcoholMl = alcohol,
             outdoorMaxC = outdoor?.heatC,
+            movementMl = movement,
         ),
     )
 }
@@ -917,13 +929,18 @@ class HydrationRepository(private val context: Context) {
         val today = prefs[Keys.LAST_EPOCH_DAY] ?: LocalDate.now().toEpochDay()
         val sessions = if (enabled && HealthConnect.canReadWorkouts(context)) HealthConnect.todaysWorkouts(context) else emptyList()
         val bonus = if (enabled) Workout.bonusMl(sessions, System.currentTimeMillis()) else 0
+        // Ruch poza treningami (kroki, kalorie ponad zwykłą dobę) — ten sam przełącznik co treningi.
+        val movement = if (enabled) HealthConnect.todayMovement(context, sessions)?.let { Movement.bonusMl(it) } ?: 0 else 0
         val storedDay = prefs[Keys.WORKOUT_DAY]
         val stored = if (storedDay == today) prefs[Keys.WORKOUT_ML] ?: 0 else 0
-        if (bonus != stored || (storedDay != today && enabled)) {
+        val storedMove = if (prefs[Keys.MOVE_DAY] == today) prefs[Keys.MOVE_ML] ?: 0 else 0
+        if (bonus != stored || movement != storedMove || (storedDay != today && enabled)) {
             mutate {
                 context.hydrationStore.edit {
                     it[Keys.WORKOUT_ML] = bonus
                     it[Keys.WORKOUT_DAY] = today
+                    it[Keys.MOVE_ML] = movement
+                    it[Keys.MOVE_DAY] = today
                 }
             }
         }
@@ -1000,6 +1017,7 @@ class HydrationRepository(private val context: Context) {
                 prefs[Keys.LEARNED_REMINDERS] = settings.learnedReminders
                 prefs[Keys.ANCHOR_COFFEE] = settings.anchorAfterCoffee
                 prefs[Keys.HOME_WIFI] = settings.homeWifiSsid
+                prefs[Keys.WEEKLY_SUMMARY] = settings.weeklySummary
                 // Cel liczy się tu jeszcze raz, razem z pogodą, treningiem i alkoholem (patrz refreshAutoGoal).
                 prefs[Keys.GOAL] = if (settings.goalMode == GoalMode.AUTO) {
                     goalBreakdownOf(prefs, prefs[Keys.LAST_EPOCH_DAY]?.let { dao.intakesOfDay(it) }.orEmpty()).goalMl

@@ -56,8 +56,10 @@ fun SettingsScreen(
     onSave: (HydrationSettings) -> Unit,
     onTestNotification: () -> Unit,
     state: com.kropi.hydration.data.HydrationState? = null,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(KropiDims.screenPadding),
         verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
@@ -234,6 +236,7 @@ private fun SettingsSection(
     var learnedReminders by remember { mutableStateOf(initial.learnedReminders) }
     var anchorCoffee by remember { mutableStateOf(initial.anchorAfterCoffee) }
     var homeWifi by remember { mutableStateOf(initial.homeWifiSsid) }
+    var weeklySummary by remember { mutableStateOf(initial.weeklySummary) }
     var wifiNote by remember { mutableStateOf<Int?>(null) }
     val calendarPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
@@ -280,6 +283,7 @@ private fun SettingsSection(
         learnedReminders = learnedReminders,
         anchorAfterCoffee = anchorCoffee,
         homeWifiSsid = homeWifi,
+        weeklySummary = weeklySummary,
     )
     var justSaved by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(draft) {
@@ -302,6 +306,7 @@ private fun SettingsSection(
             activeHours = (endHour - startHour).coerceAtLeast(1),
             personalPct = state?.checkIn?.activePct ?: 0,
             workoutMl = state?.breakdown?.workoutMl ?: 0,
+            movementMl = state?.breakdown?.movementMl ?: 0,
             alcoholMl = state?.breakdown?.alcoholMl ?: 0,
             outdoorMaxC = outdoorNow?.heatC,
         ),
@@ -473,6 +478,11 @@ private fun SettingsSection(
             detail = stringResource(R.string.settings_learned_desc),
             checked = learnedReminders,
         ) { learnedReminders = it }
+        ToggleRow(
+            title = stringResource(R.string.settings_weekly_title),
+            detail = stringResource(R.string.settings_weekly_desc),
+            checked = weeklySummary,
+        ) { weeklySummary = it }
 
         HairlineDivider()
         // --- cisza: Nie przeszkadzać i spotkania ---
@@ -661,6 +671,7 @@ private fun GoalBreakdownCard(b: com.kropi.hydration.data.GoalBreakdown) {
             )
         }
         if (b.workoutMl > 0) GoalLine(stringResource(R.string.goal_line_workout), "+" + formatMl(b.workoutMl))
+        if (b.movementMl > 0) GoalLine(stringResource(R.string.goal_line_movement), "+" + formatMl(b.movementMl))
         if (b.alcoholMl > 0) GoalLine(stringResource(R.string.goal_line_alcohol), "+" + formatMl(b.alcoholMl))
         GoalLine(stringResource(R.string.goal_line_total), formatMl(b.goalMl), bold = true)
         Text(stringResource(R.string.goal_sources), color = KropiColors.mutedForeground, fontSize = 10.sp, lineHeight = 14.sp)
