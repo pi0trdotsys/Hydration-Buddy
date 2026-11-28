@@ -95,31 +95,16 @@ fun HistoryScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(KropiDims.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
     ) {
         item {
-            Column {
-                Text(
-                    stringResource(R.string.history_tydzien, range),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 11.sp,
-                    letterSpacing = 2.sp,
-                )
-                Text(
-                    stringResource(R.string.history_historia_nawodnienia),
-                    color = KropiColors.foreground,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-                Text(
-                    stringResource(R.string.history_podsumowanie_wypitej_wody_w_biezacym),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
+            ScreenHeader(
+                eyebrow = stringResource(R.string.history_tydzien, range),
+                title = stringResource(R.string.history_historia_nawodnienia),
+                subtitle = stringResource(R.string.history_podsumowanie_wypitej_wody_w_biezacym),
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
         }
 
         item {
@@ -142,13 +127,13 @@ fun HistoryScreen(
 
         item { WeekHistoryChart(history, max) }
 
+        item { HistorySpacer(); SectionHeader(stringResource(R.string.history_section_calendar), stringResource(R.string.history_section_calendar_sub)) }
         item { MonthCard(state, onAddEntryOn, onEditIntake) }
 
+        item { HistorySpacer(); SectionHeader(stringResource(R.string.history_section_insights)) }
         item { TrendsCard(state) }
-
         item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.history_ostatnie_dni), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            SectionCard(title = stringResource(R.string.history_ostatnie_dni), spacing = 8) {
                 if (month.size <= 1) {
                     Text(
                         stringResource(R.string.history_kropi_zbiera_dane_od_dzis),
@@ -171,45 +156,9 @@ fun HistoryScreen(
                 )
             }
         }
-
-        item {
-            Button(
-                onClick = { exportLauncher.launch("kropi-nawodnienie-${LocalDate.now()}.csv") },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = KropiColors.secondary,
-                    contentColor = KropiColors.foreground,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.history_eksportuj_dni_do_csv))
-            }
-        }
-
-        item {
-            Button(
-                onClick = { entriesLauncher.launch("kropi-wpisy-${LocalDate.now()}.csv") },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = KropiColors.secondary,
-                    contentColor = KropiColors.foreground,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.history_eksportuj_wpisy_do_csv_godzina))
-            }
-        }
-
-        item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.history_szczegoly_dni), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                history.forEach { d -> DayRow(d) }
-            }
-        }
-
         item { DrinkBreakdownCard(state) }
-
         item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.history_najlepszy_dzien), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            SectionCard(title = stringResource(R.string.history_najlepszy_dzien)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(
                         modifier = Modifier
@@ -232,8 +181,31 @@ fun HistoryScreen(
             }
         }
 
+        item { HistorySpacer(); SectionHeader(stringResource(R.string.history_szczegoly_dni)) }
         item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                history.forEach { d -> DayRow(d) }
+            }
+        }
+
+        item { HistorySpacer(); SectionHeader(stringResource(R.string.history_section_export), stringResource(R.string.history_section_export_sub)) }
+        item {
+            SectionCard(spacing = 8) {
+                Button(
+                    onClick = { exportLauncher.launch("kropi-nawodnienie-${LocalDate.now()}.csv") },
+                    colors = ButtonDefaults.buttonColors(containerColor = KropiColors.secondary, contentColor = KropiColors.foreground),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.history_eksportuj_dni_do_csv)) }
+                Button(
+                    onClick = { entriesLauncher.launch("kropi-wpisy-${LocalDate.now()}.csv") },
+                    colors = ButtonDefaults.buttonColors(containerColor = KropiColors.secondary, contentColor = KropiColors.foreground),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.history_eksportuj_wpisy_do_csv_godzina)) }
+            }
+        }
+
+        item {
+            SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     MascotCanvas(level = state.level, modifier = Modifier.size(56.dp))
                     Text(
@@ -248,7 +220,11 @@ fun HistoryScreen(
     }
 }
 
-/** Ile czego wypito w ostatnich ~30 dniach: udział napojów w wypitej objętości. */
+@Composable
+private fun HistorySpacer() {
+    androidx.compose.foundation.layout.Spacer(Modifier.height(KropiDims.sectionGap - KropiDims.cardGap))
+}
+
 @Composable
 private fun DrinkBreakdownCard(state: HydrationState) {
     val rows = state.recentIntakes
@@ -258,7 +234,7 @@ private fun DrinkBreakdownCard(state: HydrationState) {
     val totalMl = rows.sumOf { it.second }.coerceAtLeast(1)
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.history_co_pijesz_dni), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.history_co_pijesz_dni), color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         if (rows.isEmpty()) {
             Text(stringResource(R.string.history_brak_wpisow), color = KropiColors.mutedForeground, fontSize = 12.sp)
             return@GlassCard
@@ -631,7 +607,7 @@ private fun TrendsCard(state: HydrationState) {
         )
     }
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.history_trendy), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.history_trendy), color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         if (!trends.hasAnything) {
             Text(
                 stringResource(R.string.history_za_malo_danych_na_wnioski),

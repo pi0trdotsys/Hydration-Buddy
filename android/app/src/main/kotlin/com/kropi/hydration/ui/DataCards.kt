@@ -118,7 +118,7 @@ fun DataBackupCard() {
     }
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.data_kopie_zapasowe), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.data_kopie_zapasowe), color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Text(
             stringResource(R.string.data_pliki_laduja_w_pobrane_kropi),
             color = KropiColors.mutedForeground,
@@ -280,7 +280,7 @@ fun UpdateCard() {
     }
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.data_aktualizacje), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.data_aktualizacje), color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Text(
             stringResource(R.string.data_zainstalowana_wersja, UpdateManager.installedVersionName(context)) +
                 if (hint.isNotEmpty() && release == null) stringResource(R.string.update_waiting_suffix, hint) else "",
@@ -353,7 +353,7 @@ fun HealthConnectCard(settings: com.kropi.hydration.data.HydrationSettings) {
     val allGranted = granted.containsAll(com.kropi.hydration.health.HealthConnect.PERMISSIONS)
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.data_health_connect), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.data_health_connect), color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         when (availability) {
             com.kropi.hydration.health.HealthConnect.Availability.UNSUPPORTED -> Text(
                 stringResource(R.string.data_ten_telefon_nie_obsluguje_health),

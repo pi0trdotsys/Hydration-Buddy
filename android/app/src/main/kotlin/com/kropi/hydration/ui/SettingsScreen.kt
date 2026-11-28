@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,19 +59,15 @@ fun SettingsScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(KropiDims.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
     ) {
         item {
-            Column {
-                Text(stringResource(R.string.settings_ustawienia), color = KropiColors.foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.settings_cel_dzienny_aktywne_godziny_i),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
+            ScreenHeader(
+                title = stringResource(R.string.settings_ustawienia),
+                subtitle = stringResource(R.string.settings_cel_dzienny_aktywne_godziny_i),
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
         }
         // Najpierw to, po co się tu przychodzi (cel, przypomnienia), a techniczne karty na końcu.
         item {
@@ -91,7 +88,10 @@ fun SettingsScreen(
                 )
             }
         }
-        item { SectionLabel(stringResource(R.string.settings_section_app)) }
+        item {
+            androidx.compose.foundation.layout.Spacer(Modifier.height(KropiDims.sectionGap - KropiDims.cardGap))
+            SectionHeader(stringResource(R.string.settings_section_app), stringResource(R.string.settings_section_app_sub))
+        }
         item { BackgroundRestrictionsCard() }
         item { HealthConnectCard(initial) }
         item { NfcTagCard() }
@@ -102,7 +102,7 @@ fun SettingsScreen(
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text.uppercase(), color = KropiColors.mutedForeground, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+    Text(text.uppercase(), color = KropiColors.mutedForeground, fontSize = 12.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
 }
 
 /**
@@ -119,7 +119,7 @@ private fun BackgroundRestrictionsCard() {
     var ignoringBatteryOpt by remember { mutableStateOf(isIgnoringBatteryOptimizations(context)) }
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.settings_szybsze_powiadomienia_i_widget), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.settings_szybsze_powiadomienia_i_widget), color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Text(
             stringResource(R.string.settings_jesli_dolanie_wody_z_widgetu, if (isMiui) stringResource(R.string.settings_and_autostart) else ""),
             color = KropiColors.mutedForeground,
@@ -133,7 +133,7 @@ private fun BackgroundRestrictionsCard() {
                 Text(
                     if (ignoringBatteryOpt) stringResource(R.string.settings_wlaczone) else stringResource(R.string.settings_dotknij_aby_zezwolic),
                     color = if (ignoringBatteryOpt) KropiColors.aqua else KropiColors.mutedForeground,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                 )
             }
             val switchLabel1 = stringResource(R.string.settings_bez_ograniczen_baterii)
@@ -309,191 +309,14 @@ private fun SettingsSection(
     val calculatedGoal = goalBreakdown.goalMl
     val effectiveGoal = if (goalMode == GoalMode.AUTO) calculatedGoal else manualGoal.toInt()
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(KropiColors.card)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        // --- reminders toggle ---
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_przypomnienia), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.settings_fancy_powiadomienie_gdy_dawno_nie),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 11.sp,
-                )
-            }
-            val switchLabel2 = stringResource(R.string.settings_fancy_powiadomienie_gdy_dawno_nie)
-            Switch(
-                modifier = Modifier.semantics { contentDescription = switchLabel2 },
-                checked = remindersEnabled,
-                onCheckedChange = { remindersEnabled = it },
-                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
-            )
-        }
-
-        // --- cisza: Nie przeszkadzać i spotkania ---
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_szanuj_nie_przeszkadzac), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.settings_gdy_telefon_ma_wlaczony_ten),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
-                )
-            }
-            val switchLabel3 = stringResource(R.string.settings_gdy_telefon_ma_wlaczony_ten)
-            Switch(
-                modifier = Modifier.semantics { contentDescription = switchLabel3 },
-                checked = respectDnd,
-                onCheckedChange = { respectDnd = it },
-                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
-            )
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_cisza_podczas_spotkan), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.settings_kropi_zaglada_do_kalendarza_na),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
-                )
-            }
-            val switchLabel4 = stringResource(R.string.settings_kropi_zaglada_do_kalendarza_na)
-            Switch(
-                modifier = Modifier.semantics { contentDescription = switchLabel4 },
-                checked = quietMeetings,
-                onCheckedChange = { on ->
-                    if (!on) {
-                        quietMeetings = false
-                    } else if (com.kropi.hydration.notifications.ReminderGate.hasCalendarPermission(appContext)) {
-                        quietMeetings = true
-                    } else {
-                        calendarPermission.launch(android.Manifest.permission.READ_CALENDAR)
-                    }
-                },
-                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
-            )
-        }
-        if (respectDnd || quietMeetings) {
-            Text(
-                holdNow?.let { stringResource(R.string.settings_teraz_przypomnienia_czekaja, it.label) } ?: stringResource(R.string.settings_teraz_nic_nie_wstrzymuje_przypomnien),
-                color = if (holdNow != null) KropiColors.aqua else KropiColors.mutedForeground,
-                fontSize = 11.sp,
-            )
-        }
-
-        // --- ton powiadomień ---
-        Text(stringResource(R.string.settings_ton_powiadomien), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NotificationTone.entries.forEach { t ->
-                ChipButton("${t.emoji} ${t.label}", tone == t) { tone = t }
-            }
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap)) {
         Text(
-            when (tone) {
-                NotificationTone.CARING -> stringResource(R.string.settings_kropi_przypomina_spokojnie_ze_zdaniem)
-                NotificationTone.SNARKY -> stringResource(R.string.settings_kropi_dogryza_i_nie_owija)
-            },
-            color = KropiColors.mutedForeground,
-            fontSize = 11.sp,
+            if (justSaved) stringResource(R.string.settings_saved) else stringResource(R.string.settings_autosave_hint),
+            color = if (justSaved) KropiColors.aqua else KropiColors.mutedForeground,
+            fontSize = 12.sp,
         )
-
-        if (tone == NotificationTone.SNARKY) {
-            Text(stringResource(R.string.settings_ostrosc_docinkow), color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SnarkIntensity.entries.forEach { level ->
-                    ChipButton("${level.emoji} ${level.label}", intensity == level) { intensity = level }
-                }
-            }
-            Text(intensity.hint, color = KropiColors.mutedForeground, fontSize = 11.sp)
-        }
-
-        // --- plan dopasowany do nawyków ---
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_plan_pod_twoje_godziny), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.settings_kropi_uczy_sie_o_ktorej),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
-                )
-            }
-            val switchLabel5 = stringResource(R.string.settings_kropi_uczy_sie_o_ktorej)
-            Switch(
-                modifier = Modifier.semantics { contentDescription = switchLabel5 },
-                checked = adaptivePlan,
-                onCheckedChange = { adaptivePlan = it },
-                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
-            )
-        }
-
-        // --- przypomnienia uczone z nawyków ---
-        ToggleRow(
-            title = stringResource(R.string.settings_learned_title),
-            detail = stringResource(R.string.settings_learned_desc),
-            checked = learnedReminders,
-        ) { learnedReminders = it }
-
-        // --- skojarzenia z nawykami ---
-        Text(stringResource(R.string.settings_anchors_title), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        ToggleRow(
-            title = stringResource(R.string.settings_anchor_coffee_title),
-            detail = stringResource(R.string.settings_anchor_coffee_desc, com.kropi.hydration.notifications.AnchorWorker.DELAY_MINUTES.toInt()),
-            checked = anchorCoffee,
-        ) { anchorCoffee = it }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.settings_anchor_wifi_title), color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text(
-                if (homeWifi.isBlank()) stringResource(R.string.settings_anchor_wifi_desc)
-                else stringResource(R.string.settings_anchor_wifi_set, homeWifi),
-                color = if (homeWifi.isBlank()) KropiColors.mutedForeground else KropiColors.aqua,
-                fontSize = 11.sp,
-                lineHeight = 15.sp,
-            )
-            wifiNote?.let { Text(stringResource(it), color = KropiColors.mutedForeground, fontSize = 11.sp, lineHeight = 15.sp) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChipButton(stringResource(R.string.settings_wifi_set), false) {
-                    if (com.kropi.hydration.notifications.WifiAnchor.hasLocationPermission(appContext)) {
-                        val ssid = com.kropi.hydration.notifications.WifiAnchor.currentSsid(appContext)
-                        if (ssid != null) { homeWifi = ssid; wifiNote = null } else wifiNote = R.string.settings_wifi_unreadable
-                    } else {
-                        locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
-                    }
-                }
-                if (homeWifi.isNotBlank()) ChipButton(stringResource(R.string.settings_wifi_clear), false) { homeWifi = ""; wifiNote = null }
-            }
-        }
-
-        // --- napoje wg współczynnika nawodnienia ---
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.settings_nawodnienie_netto), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.settings_kawa_sok_czy_napoj_gazowany),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
-                )
-            }
-            val switchLabel6 = stringResource(R.string.settings_kawa_sok_czy_napoj_gazowany)
-            Switch(
-                modifier = Modifier.semantics { contentDescription = switchLabel6 },
-                checked = netHydration,
-                onCheckedChange = { netHydration = it },
-                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
-            )
-        }
-
+        SectionCard(title = stringResource(R.string.settings_cel_dzienny), spacing = 14) {
         // --- goal mode ---
-        Text(stringResource(R.string.settings_cel_dzienny), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ChipButton(stringResource(R.string.settings_automatyczny), goalMode == GoalMode.AUTO) { goalMode = GoalMode.AUTO }
             ChipButton(stringResource(R.string.settings_reczny), goalMode == GoalMode.MANUAL) { goalMode = GoalMode.MANUAL }
@@ -558,19 +381,222 @@ private fun SettingsSection(
         }
         if (goalMode == GoalMode.AUTO) GoalBreakdownCard(goalBreakdown)
 
+        HairlineDivider()
         // --- active hours ---
         Text(stringResource(R.string.settings_aktywne_godziny_picia), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HourStepper("Od", startHour) { startHour = it.coerceIn(0, endHour - 1) }
-            HourStepper("Do", endHour) { endHour = it.coerceIn(startHour + 1, 23) }
+            HourStepper(stringResource(R.string.settings_hour_from), startHour) { startHour = it.coerceIn(0, endHour - 1) }
+            HourStepper(stringResource(R.string.settings_hour_to), endHour) { endHour = it.coerceIn(startHour + 1, 23) }
         }
 
+        }
+
+        SectionCard(title = stringResource(R.string.settings_przypomnienia), spacing = 14) {
+        // --- reminders toggle ---
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_przypomnienia), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.settings_fancy_powiadomienie_gdy_dawno_nie),
+                    color = KropiColors.mutedForeground,
+                    fontSize = 12.sp,
+                )
+            }
+            val switchLabel2 = stringResource(R.string.settings_fancy_powiadomienie_gdy_dawno_nie)
+            Switch(
+                modifier = Modifier.semantics { contentDescription = switchLabel2 },
+                checked = remindersEnabled,
+                onCheckedChange = { remindersEnabled = it },
+                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
+            )
+        }
+
+        HairlineDivider()
+        // --- ton powiadomień ---
+        Text(stringResource(R.string.settings_ton_powiadomien), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NotificationTone.entries.forEach { t ->
+                ChipButton("${t.emoji} ${t.label}", tone == t) { tone = t }
+            }
+        }
+        Text(
+            when (tone) {
+                NotificationTone.CARING -> stringResource(R.string.settings_kropi_przypomina_spokojnie_ze_zdaniem)
+                NotificationTone.SNARKY -> stringResource(R.string.settings_kropi_dogryza_i_nie_owija)
+            },
+            color = KropiColors.mutedForeground,
+            fontSize = 12.sp,
+        )
+
+        if (tone == NotificationTone.SNARKY) {
+            Text(stringResource(R.string.settings_ostrosc_docinkow), color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SnarkIntensity.entries.forEach { level ->
+                    ChipButton("${level.emoji} ${level.label}", intensity == level) { intensity = level }
+                }
+            }
+            Text(intensity.hint, color = KropiColors.mutedForeground, fontSize = 12.sp)
+        }
+
+        // --- reminder glass size ---
+        Text(stringResource(R.string.settings_rozmiar_szklanki_w_przypomnieniach), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(100, 250, 330, 500).forEach { ml ->
+                ChipButton("$ml ml", glassMl == ml) { glassMl = ml }
+            }
+        }
+
+        HairlineDivider()
+        // --- plan dopasowany do nawyków ---
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_plan_pod_twoje_godziny), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.settings_kropi_uczy_sie_o_ktorej),
+                    color = KropiColors.mutedForeground,
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                )
+            }
+            val switchLabel5 = stringResource(R.string.settings_kropi_uczy_sie_o_ktorej)
+            Switch(
+                modifier = Modifier.semantics { contentDescription = switchLabel5 },
+                checked = adaptivePlan,
+                onCheckedChange = { adaptivePlan = it },
+                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
+            )
+        }
+
+        // --- przypomnienia uczone z nawyków ---
+        ToggleRow(
+            title = stringResource(R.string.settings_learned_title),
+            detail = stringResource(R.string.settings_learned_desc),
+            checked = learnedReminders,
+        ) { learnedReminders = it }
+
+        HairlineDivider()
+        // --- cisza: Nie przeszkadzać i spotkania ---
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_szanuj_nie_przeszkadzac), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.settings_gdy_telefon_ma_wlaczony_ten),
+                    color = KropiColors.mutedForeground,
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                )
+            }
+            val switchLabel3 = stringResource(R.string.settings_gdy_telefon_ma_wlaczony_ten)
+            Switch(
+                modifier = Modifier.semantics { contentDescription = switchLabel3 },
+                checked = respectDnd,
+                onCheckedChange = { respectDnd = it },
+                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_cisza_podczas_spotkan), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.settings_kropi_zaglada_do_kalendarza_na),
+                    color = KropiColors.mutedForeground,
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                )
+            }
+            val switchLabel4 = stringResource(R.string.settings_kropi_zaglada_do_kalendarza_na)
+            Switch(
+                modifier = Modifier.semantics { contentDescription = switchLabel4 },
+                checked = quietMeetings,
+                onCheckedChange = { on ->
+                    if (!on) {
+                        quietMeetings = false
+                    } else if (com.kropi.hydration.notifications.ReminderGate.hasCalendarPermission(appContext)) {
+                        quietMeetings = true
+                    } else {
+                        calendarPermission.launch(android.Manifest.permission.READ_CALENDAR)
+                    }
+                },
+                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
+            )
+        }
+        if (respectDnd || quietMeetings) {
+            Text(
+                holdNow?.let { stringResource(R.string.settings_teraz_przypomnienia_czekaja, it.label) } ?: stringResource(R.string.settings_teraz_nic_nie_wstrzymuje_przypomnien),
+                color = if (holdNow != null) KropiColors.aqua else KropiColors.mutedForeground,
+                fontSize = 12.sp,
+            )
+        }
+
+        Button(
+            onClick = onTestNotification,
+            colors = ButtonDefaults.buttonColors(containerColor = KropiColors.secondary, contentColor = KropiColors.foreground),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.settings_testuj_powiadomienie))
+        }
+        }
+
+        SectionCard(title = stringResource(R.string.settings_anchors_title), spacing = 14) {
+        // --- skojarzenia z nawykami ---
+        ToggleRow(
+            title = stringResource(R.string.settings_anchor_coffee_title),
+            detail = stringResource(R.string.settings_anchor_coffee_desc, com.kropi.hydration.notifications.AnchorWorker.DELAY_MINUTES.toInt()),
+            checked = anchorCoffee,
+        ) { anchorCoffee = it }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.settings_anchor_wifi_title), color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(
+                if (homeWifi.isBlank()) stringResource(R.string.settings_anchor_wifi_desc)
+                else stringResource(R.string.settings_anchor_wifi_set, homeWifi),
+                color = if (homeWifi.isBlank()) KropiColors.mutedForeground else KropiColors.aqua,
+                fontSize = 12.sp,
+                lineHeight = 15.sp,
+            )
+            wifiNote?.let { Text(stringResource(it), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 15.sp) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipButton(stringResource(R.string.settings_wifi_set), false) {
+                    if (com.kropi.hydration.notifications.WifiAnchor.hasLocationPermission(appContext)) {
+                        val ssid = com.kropi.hydration.notifications.WifiAnchor.currentSsid(appContext)
+                        if (ssid != null) { homeWifi = ssid; wifiNote = null } else wifiNote = R.string.settings_wifi_unreadable
+                    } else {
+                        locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }
+                }
+                if (homeWifi.isNotBlank()) ChipButton(stringResource(R.string.settings_wifi_clear), false) { homeWifi = ""; wifiNote = null }
+            }
+        }
+
+        }
+
+        SectionCard(title = stringResource(R.string.settings_drinks_title), spacing = 14) {
+        // --- napoje wg współczynnika nawodnienia ---
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_nawodnienie_netto), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.settings_kawa_sok_czy_napoj_gazowany),
+                    color = KropiColors.mutedForeground,
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                )
+            }
+            val switchLabel6 = stringResource(R.string.settings_kawa_sok_czy_napoj_gazowany)
+            Switch(
+                modifier = Modifier.semantics { contentDescription = switchLabel6 },
+                checked = netHydration,
+                onCheckedChange = { netHydration = it },
+                colors = SwitchDefaults.colors(checkedTrackColor = KropiColors.aqua, checkedThumbColor = KropiColors.background),
+            )
+        }
+
+        HairlineDivider()
         // --- pojemności na kafelkach ---
         Text(stringResource(R.string.settings_pojemnosci_na_widgecie), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Text(
             stringResource(R.string.settings_cztery_przyciski_dolewania_na_widgecie),
             color = KropiColors.mutedForeground,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             bottles.forEachIndexed { index, ml ->
@@ -591,26 +617,8 @@ private fun SettingsSection(
             }
         }
 
-        // --- reminder glass size ---
-        Text(stringResource(R.string.settings_rozmiar_szklanki_w_przypomnieniach), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(100, 250, 330, 500).forEach { ml ->
-                ChipButton("$ml ml", glassMl == ml) { glassMl = ml }
-            }
         }
 
-        Text(
-            if (justSaved) stringResource(R.string.settings_saved) else stringResource(R.string.settings_autosave_hint),
-            color = if (justSaved) KropiColors.aqua else KropiColors.mutedForeground,
-            fontSize = 11.sp,
-        )
-        Button(
-            onClick = onTestNotification,
-            colors = ButtonDefaults.buttonColors(containerColor = KropiColors.secondary, contentColor = KropiColors.foreground),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.settings_testuj_powiadomienie))
-        }
     }
 }
 
@@ -648,7 +656,7 @@ private fun GoalBreakdownCard(b: com.kropi.hydration.data.GoalBreakdown) {
                     )
                 },
                 color = KropiColors.aqua,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 lineHeight = 15.sp,
             )
         }
@@ -680,7 +688,7 @@ internal fun ToggleRow(title: String, detail: String, checked: Boolean, onChange
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text(detail, color = KropiColors.mutedForeground, fontSize = 11.sp, lineHeight = 15.sp)
+            Text(detail, color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 15.sp)
         }
         Switch(
             modifier = Modifier.semantics { contentDescription = title },

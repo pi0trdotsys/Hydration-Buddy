@@ -1,14 +1,19 @@
 package com.kropi.hydration.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +36,7 @@ private val WARN = Color(0xFFFF8A65)
 /**
  * Jedno pytanie dziennie: jak wygląda mocz (albo czy chce Ci się pić). Od południa, bo poranny jest
  * naturalnie ciemniejszy. Odpowiedź dopasowuje cel do Ciebie od następnego dnia (patrz [CheckInRules]).
+ * Trzy równe przyciski w jednym rzędzie zamiast czterech długich pigułek jedna pod drugą.
  */
 @Composable
 fun CheckInCard(state: HydrationState, onAnswer: (Feeling) -> Unit, nowHour: Int = LocalTime.now().hour) {
@@ -38,17 +44,14 @@ fun CheckInCard(state: HydrationState, onAnswer: (Feeling) -> Unit, nowHour: Int
     if (answered == null && nowHour < CheckInRules.ASK_FROM_HOUR) return
     val ratio = state.progress.toFloat()
 
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.checkin_title).uppercase(),
-            color = KropiColors.aqua, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold,
-        )
+    SectionCard(title = stringResource(R.string.checkin_title), subtitle = if (answered == null) stringResource(R.string.checkin_sub) else null) {
         if (answered == null) {
-            Text(stringResource(R.string.checkin_sub), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 17.sp)
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 listOf(Feeling.CLEAR, Feeling.GOOD, Feeling.DARK).forEach { f ->
-                    ChipButton("${f.emoji} ${f.label} — ${f.hint}", false) { onAnswer(f) }
+                    FeelingButton(f, onClick = { onAnswer(f) }, modifier = Modifier.weight(1f))
                 }
+            }
+            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                 ChipButton(stringResource(R.string.checkin_skip), false) { onAnswer(Feeling.SKIPPED) }
             }
         } else if (answered == Feeling.SKIPPED) {
@@ -56,7 +59,7 @@ fun CheckInCard(state: HydrationState, onAnswer: (Feeling) -> Unit, nowHour: Int
         } else {
             Text(
                 stringResource(R.string.checkin_answered, "${answered.emoji} ${answered.label}"),
-                color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold,
             )
             Text(
                 stringResource(
@@ -81,17 +84,40 @@ fun CheckInCard(state: HydrationState, onAnswer: (Feeling) -> Unit, nowHour: Int
     }
 }
 
+/** Duży przycisk odpowiedzi: emoji nad krótką etykietą, a pełny opis dla czytnika ekranu. */
+@Composable
+private fun FeelingButton(feeling: Feeling, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = "${feeling.label}: ${feeling.hint}"
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(KropiColors.secondary)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button) { onClick() }
+            .semantics { contentDescription = description }
+            .padding(horizontal = 6.dp, vertical = 12.dp),
+    ) {
+        Text(feeling.emoji, fontSize = 24.sp)
+        Text(
+            feeling.label,
+            color = KropiColors.foreground, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 15.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+    }
+}
+
 /** Seria dni z tarczami; pokazuje się, gdy jest co pokazać. */
 @Composable
 fun StreakCard(state: HydrationState) {
     val info = state.streakInfo
     if (info.days == 0 && info.savedDays == 0) return
     val cd = stringResource(R.string.streak_cd, info.days, info.shields, info.savedDays)
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    SectionCard(spacing = 8) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().semantics { contentDescription = cd }) {
             Text(
                 stringResource(R.string.streak_title, daysText(info.days)),
-                color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -118,7 +144,7 @@ fun DrinkWarningsCard(state: HydrationState) {
     val caffeine = state.caffeineMg
     val showCaffeine = caffeine >= Caffeine.DAILY_LIMIT_MG * 3 / 4
     if (alcohol <= 0 && !showCaffeine) return
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    SectionCard(spacing = 8) {
         if (alcohol > 0) {
             Text(stringResource(R.string.warn_alcohol_title).uppercase(), color = WARN, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
             Text(

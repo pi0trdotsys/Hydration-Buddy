@@ -99,6 +99,8 @@ class HydrationWidget : GlanceAppWidget() {
         // Przewinięcie doby (i zasiew przy pierwszym uruchomieniu) robimy raz,
         // przed kompozycją — to jedyny zapis, jaki widget wykonuje sam z siebie.
         val initial = repository.current()
+        // Nowy widget zaczyna od zapamiętanego zestawu tego rodzaju (patrz HydrationRepository.adoptWidgetTemplate).
+        repository.adoptWidgetTemplate(appWidgetId, com.kropi.hydration.data.WidgetKind.HYDRATION) { allWidgetIds(context) }
         provideContent {
             // Stan i konfigurację zbieramy jako Flow WEWNĄTRZ kompozycji. Wcześniej stan
             // był czytany jednorazowo przed provideContent, więc kolejne update() trafiały

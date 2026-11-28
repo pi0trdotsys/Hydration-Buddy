@@ -45,7 +45,7 @@ class HomeCardsTest {
     fun checkInAsksFromNoonAndReportsTheAnswer() {
         var answered: Feeling? = null
         rule.setContent { MaterialTheme { CheckInCard(state(), { answered = it }, nowHour = 15) } }
-        rule.onNodeWithText("HOW ARE YOU TODAY?").assertExists()
+        rule.onNodeWithText("How are you today?").assertExists()
         rule.onNodeWithText("Dark, or thirsty", substring = true).performClick()
         assertEquals(Feeling.DARK, answered)
     }
@@ -53,7 +53,7 @@ class HomeCardsTest {
     @Test
     fun checkInStaysQuietInTheMorning() {
         rule.setContent { MaterialTheme { CheckInCard(state(), {}, nowHour = 9) } }
-        rule.onNodeWithText("HOW ARE YOU TODAY?").assertDoesNotExist()
+        rule.onNodeWithText("How are you today?").assertDoesNotExist()
     }
 
     @Test

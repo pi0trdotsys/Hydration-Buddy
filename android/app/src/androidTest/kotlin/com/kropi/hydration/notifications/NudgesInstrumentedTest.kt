@@ -41,9 +41,9 @@ class NudgesInstrumentedTest {
                 0, "test",
                 listOf(
                     BackupFormat.Entry("goal", BackupFormat.Type.INT, 2500),
-                    // Okno 0–23, żeby test nie zależał od pory dnia.
+                    // Okno całej doby (0–24), żeby test nie zależał od pory dnia — także po 23:00.
                     BackupFormat.Entry("active_start_hour", BackupFormat.Type.INT, 0),
-                    BackupFormat.Entry("active_end_hour", BackupFormat.Type.INT, 23),
+                    BackupFormat.Entry("active_end_hour", BackupFormat.Type.INT, 24),
                     BackupFormat.Entry("respect_dnd", BackupFormat.Type.BOOL, false),
                 ),
             ),

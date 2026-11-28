@@ -12,3 +12,11 @@ suspend fun updateAllWidgets(context: Context) {
     runCatching { GlassWidget().updateAll(context) }
     runCatching { WeekWidget().updateAll(context) }
 }
+
+/** Identyfikatory wszystkich widgetów Kropi, które teraz leżą na ekranie. */
+fun allWidgetIds(context: Context): Set<Int> {
+    val manager = android.appwidget.AppWidgetManager.getInstance(context)
+    return listOf(HydrationWidgetReceiver::class.java, GlassWidgetReceiver::class.java, WeekWidgetReceiver::class.java)
+        .flatMap { manager.getAppWidgetIds(android.content.ComponentName(context, it)).toList() }
+        .toSet()
+}

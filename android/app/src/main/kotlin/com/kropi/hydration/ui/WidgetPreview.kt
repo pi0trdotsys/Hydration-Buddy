@@ -441,7 +441,7 @@ fun BottleGlyphCanvas(fill: Float, modifier: Modifier = Modifier) {
 
 @Composable
 fun SizeLabel(text: String) {
-    Text(text, color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+    Text(text, color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
 }
 
 @Composable
@@ -512,11 +512,11 @@ fun StepperButton(symbol: String, label: String? = null, onClick: () -> Unit) {
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(KropiDims.cardRadius))
             .background(KropiColors.card)
-            .padding(18.dp),
+            .padding(KropiDims.cardPadding),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
     }
 }
 

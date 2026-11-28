@@ -3,6 +3,8 @@ package com.kropi.hydration.data
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kropi.hydration.backup.BackupFormat
+import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -279,5 +281,81 @@ class RepositoryInstrumentedTest {
         val total = repo.current().total
         assertTrue("było $total", total < 6 * 160)
         assertTrue(repo.current().caffeineMg > Caffeine.DAILY_LIMIT_MG)
+    }
+
+    // --- zapamiętane ustawienia widgetów ---
+
+    private val coffeeSetup = WidgetConfig(
+        slots = listOf(ButtonSpec(Drink.COFFEE, 200), ButtonSpec(Drink.COFFEE, 300), ButtonSpec(Drink.TEA, 250), ButtonSpec(null, 750)),
+        style = WidgetStyle.MATERIAL_YOU,
+    )
+
+    @Test
+    fun aRemovedWidgetsSetupIsInheritedByTheNextOneOfTheSameKind() = runBlocking {
+        repo.adoptWidgetTemplate(7, WidgetKind.HYDRATION) { setOf(7) } // pierwsze uruchomienie: widget 7 jest „znany"
+        repo.saveWidgetConfig(7, coffeeSetup, WidgetKind.HYDRATION)
+        repo.removeWidgetConfigs(intArrayOf(7))
+
+        repo.adoptWidgetTemplate(9, WidgetKind.HYDRATION) { setOf(9) }
+        assertEquals(coffeeSetup, repo.widgetConfigOnce(9))
+    }
+
+    @Test
+    fun theSetupSurvivesEvenWhenAnotherWidgetIsRemovedFirst() = runBlocking {
+        repo.adoptWidgetTemplate(1, WidgetKind.HYDRATION) { setOf(1, 2) }
+        repo.saveWidgetConfig(1, coffeeSetup, WidgetKind.HYDRATION)
+        repo.saveWidgetConfig(2, WidgetConfig.default(listOf(100, 200, 300, 400)), WidgetKind.HYDRATION)
+        repo.removeWidgetConfigs(intArrayOf(1)) // usuwamy ten z kawą — to on jest „ostatnio usunięty"
+        repo.adoptWidgetTemplate(3, WidgetKind.HYDRATION) { emptySet() }
+        assertEquals(coffeeSetup, repo.widgetConfigOnce(3))
+    }
+
+    @Test
+    fun widgetsAlreadyOnTheScreenAreNotRewrittenOnFirstRun() = runBlocking {
+        // Zapamiętany zestaw istnieje, ale widget 4 leżał na ekranie przed tą wersją — zostaje przy swoich ustawieniach.
+        repo.saveWidgetConfig(50, coffeeSetup, WidgetKind.HYDRATION)
+        repo.removeWidgetConfigs(intArrayOf(50))
+        // Aktualizacja z wersji bez tej funkcji: lista znanych widgetów jeszcze nie istnieje.
+        context.hydrationStore.edit { it.remove(androidx.datastore.preferences.core.stringPreferencesKey("widget_known_ids")) }
+        repo.adoptWidgetTemplate(4, WidgetKind.HYDRATION) { setOf(4, 5) }
+        assertEquals(WidgetConfig.default(repo.current().settings.bottlesMl), repo.widgetConfigOnce(4))
+    }
+
+    @Test
+    fun aNewWidgetKeepsItsOwnConfigAndOtherKindsDoNotLeak() = runBlocking {
+        repo.adoptWidgetTemplate(1, WidgetKind.HYDRATION) { setOf(1) }
+        repo.saveWidgetConfig(1, coffeeSetup, WidgetKind.HYDRATION)
+        repo.removeWidgetConfigs(intArrayOf(1))
+
+        // Widget tygodniowy nie dziedziczy kubków głównego.
+        repo.adoptWidgetTemplate(6, WidgetKind.WEEK) { emptySet() }
+        assertEquals(WidgetConfig.default(repo.current().settings.bottlesMl), repo.widgetConfigOnce(6))
+
+        // A widget z własną konfiguracją jej nie traci.
+        val own = WidgetConfig.default(listOf(50, 60, 70, 80), WidgetStyle.KROPI_DARK)
+        repo.saveWidgetConfig(8, own, WidgetKind.HYDRATION)
+        repo.adoptWidgetTemplate(8, WidgetKind.HYDRATION) { emptySet() }
+        assertEquals(own, repo.widgetConfigOnce(8))
+    }
+
+    @Test
+    fun forgettingTheSavedSetupStopsInheritance() = runBlocking {
+        repo.adoptWidgetTemplate(1, WidgetKind.HYDRATION) { setOf(1) }
+        repo.saveWidgetConfig(1, coffeeSetup, WidgetKind.HYDRATION)
+        assertEquals(coffeeSetup, repo.widgetTemplates().first()[WidgetKind.HYDRATION])
+        repo.clearWidgetTemplates()
+        assertTrue(repo.widgetTemplates().first().isEmpty())
+        repo.adoptWidgetTemplate(2, WidgetKind.HYDRATION) { emptySet() }
+        assertEquals(WidgetConfig.default(repo.current().settings.bottlesMl), repo.widgetConfigOnce(2))
+    }
+
+    @Test
+    fun theSavedSetupIsPartOfTheBackup() = runBlocking {
+        repo.adoptWidgetTemplate(1, WidgetKind.HYDRATION) { setOf(1) }
+        repo.saveWidgetConfig(1, coffeeSetup, WidgetKind.HYDRATION)
+        val snapshot = repo.snapshot()
+        repo.clearWidgetTemplates()
+        repo.restore(snapshot)
+        assertEquals(coffeeSetup, repo.widgetTemplates().first()[WidgetKind.HYDRATION])
     }
 }

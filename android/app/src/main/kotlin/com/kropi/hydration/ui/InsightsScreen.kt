@@ -36,65 +36,54 @@ private val DAYPART_LABEL = mapOf(
     Daypart.EVENING to R.string.insights_part_evening,
 )
 
-/** Mirrors src/routes/insights.tsx — the full deterministic content browser. */
+/**
+ * Wszystkie komunikaty, które Kropi losuje. Każda grupa jest zwinięta, dopóki jej nie otworzysz — wcześniej
+ * ekran był ścianą kilkuset linijek tekstu.
+ */
 @Composable
 fun InsightsScreen() {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(KropiDims.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
     ) {
         item {
-            Column {
-                Text(stringResource(R.string.insights_baza_tresci), color = KropiColors.foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.insights_wszystkie_komunikaty_ktore_aplikacja_losuje),
-                    color = KropiColors.mutedForeground,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
+            ScreenHeader(
+                title = stringResource(R.string.insights_baza_tresci),
+                subtitle = stringResource(R.string.insights_wszystkie_komunikaty_ktore_aplikacja_losuje),
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
         }
 
-        item { SectionTitle(stringResource(R.string.insights_section_selfcare)) }
-        items(Level.entries.toList()) { level ->
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(LEVEL_LABEL.getValue(level)).uppercase(),
-                    color = KropiColors.aqua,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                )
-                SELF_CARE.getValue(level).forEach { line -> BulletLine(line) }
-            }
-        }
-
-        item { SectionTitle(stringResource(R.string.insights_section_daypart)) }
-        items(Daypart.entries.toList()) { part ->
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(DAYPART_LABEL.getValue(part)).uppercase(),
-                    color = KropiColors.aqua,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                )
-                DAYPART_NOTES.getValue(part).forEach { line -> BulletLine(line) }
-            }
-        }
-
-        item { SectionTitle(stringResource(R.string.insights_section_facts, FACTS.size)) }
-        itemsIndexed(FACTS) { i, fact ->
-            InsightCard(eyebrow = "#${(i + 1).toString().padStart(2, '0')}", body = fact, modifier = Modifier.fillMaxWidth())
-        }
-
-        item { SectionTitle(stringResource(R.string.insights_section_mascot)) }
         item {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
+            CollapsibleCard(stringResource(R.string.insights_section_selfcare), count = SELF_CARE.values.sumOf { it.size }.toString()) {
+                Level.entries.forEach { level ->
+                    GroupLabel(stringResource(LEVEL_LABEL.getValue(level)))
+                    SELF_CARE.getValue(level).forEach { line -> BulletLine(line) }
+                }
+            }
+        }
+        item {
+            CollapsibleCard(stringResource(R.string.insights_section_daypart), count = DAYPART_NOTES.values.sumOf { it.size }.toString()) {
+                Daypart.entries.forEach { part ->
+                    GroupLabel(stringResource(DAYPART_LABEL.getValue(part)))
+                    DAYPART_NOTES.getValue(part).forEach { line -> BulletLine(line) }
+                }
+            }
+        }
+        item {
+            CollapsibleCard(stringResource(R.string.insights_section_facts, FACTS.size), count = FACTS.size.toString()) {
+                FACTS.forEachIndexed { i, fact ->
+                    GroupLabel("#${(i + 1).toString().padStart(2, '0')}")
+                    Text(fact, color = KropiColors.mutedForeground, fontSize = 13.sp, lineHeight = 18.sp)
+                }
+            }
+        }
+        item {
+            CollapsibleCard(stringResource(R.string.insights_section_mascot), count = MASCOT_LINES.values.sumOf { it.size }.toString()) {
                 Level.entries.forEach { level ->
                     MASCOT_LINES.getValue(level).forEach { line ->
-                        Text(stringResource(R.string.quote_wrap, line), color = KropiColors.mutedForeground, fontSize = 13.sp)
+                        Text(stringResource(R.string.quote_wrap, line), color = KropiColors.mutedForeground, fontSize = 13.sp, lineHeight = 18.sp)
                     }
                 }
             }
@@ -103,8 +92,8 @@ fun InsightsScreen() {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, color = KropiColors.foreground, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+private fun GroupLabel(text: String) {
+    Text(text.uppercase(), color = KropiColors.aqua, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(top = 6.dp))
 }
 
 @Composable

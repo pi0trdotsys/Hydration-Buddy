@@ -60,10 +60,10 @@ fun HomeScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(KropiDims.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
     ) {
-        item { HomeHeader(state.goal, state.settings.goalMode == com.kropi.hydration.data.GoalMode.AUTO, onSetGoal, onOpenSettings) }
+        item { HomeHeader(state, onSetGoal, onOpenSettings) }
         item {
             WidgetCard(
                 state = state,
@@ -81,71 +81,84 @@ fun HomeScreen(
             InsightCard(eyebrow = stringResource(R.string.home_plan_na_reszte_dnia), body = state.plan().detailText(), modifier = Modifier.fillMaxWidth())
         }
         item { CheckInCard(state, onCheckIn) }
-        item { StreakCard(state) }
+
+        item { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_rhythm), stringResource(R.string.home_section_rhythm_sub)) }
         item { RegularityCard(state) }
         item { DrinkWarningsCard(state) }
-        item { InsightCard(eyebrow = stringResource(R.string.home_self_care_na_dzis), body = state.selfCareAlt, modifier = Modifier.fillMaxWidth()) }
-        item { InsightCard(eyebrow = stringResource(R.string.home_ciekawostka), body = state.fact, modifier = Modifier.fillMaxWidth()) }
+
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        stringResource(R.string.home_dzisiejsze_lyki),
-                        color = KropiColors.foreground,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f),
-                    )
-                    ChipButton(stringResource(R.string.home_dodaj_wpis), selected = true, onClick = onAddEntry)
-                }
-                IntakeTimeline(state, onEditIntake, onDeleteIntake)
+            SectionSpacer()
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                SectionHeader(stringResource(R.string.home_dzisiejsze_lyki), modifier = Modifier.weight(1f))
+                ChipButton(stringResource(R.string.home_dodaj_wpis), selected = true, onClick = onAddEntry)
             }
         }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.home_tydzien), color = KropiColors.foreground, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                WeekBar(week = state.week, todayPct = state.progress.toFloat())
-            }
-        }
+        item { IntakeTimeline(state, onEditIntake, onDeleteIntake) }
+
+        item { SectionSpacer(); SectionHeader(stringResource(R.string.home_tydzien)) }
+        item { WeekBar(week = state.week, todayPct = state.progress.toFloat()) }
+        item { StreakCard(state) }
+
+        item { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_today_note)) }
+        item { TodayNotesCard(state) }
         item { MascotSection(state) }
     }
 }
 
+/** Większy oddech między grupami kart (karty w grupie dzieli [KropiDims.cardGap]). */
 @Composable
-private fun HomeHeader(goal: Int, auto: Boolean, onSetGoal: (Int) -> Unit, onOpenSettings: () -> Unit) {
+private fun SectionSpacer() {
+    androidx.compose.foundation.layout.Spacer(Modifier.height(KropiDims.sectionGap - KropiDims.cardGap))
+}
+
+/** Dwie krótkie myśli na dziś w jednej karcie zamiast dwóch osobnych. */
+@Composable
+private fun TodayNotesCard(state: HydrationState) {
+    SectionCard {
+        Text(stringResource(R.string.home_self_care_na_dzis).uppercase(), color = KropiColors.aqua, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Text(state.selfCareAlt, color = KropiColors.mutedForeground, fontSize = 13.sp, lineHeight = 18.sp)
+        HairlineDivider()
+        Text(stringResource(R.string.home_ciekawostka).uppercase(), color = KropiColors.aqua, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Text(state.fact, color = KropiColors.mutedForeground, fontSize = 13.sp, lineHeight = 18.sp)
+    }
+}
+
+@Composable
+private fun HomeHeader(state: HydrationState, onSetGoal: (Int) -> Unit, onOpenSettings: () -> Unit) {
+    val goal = state.goal
+    val auto = state.settings.goalMode == com.kropi.hydration.data.GoalMode.AUTO
     val today = LocalDate.now()
     val dayName = today.dayOfWeek.getDisplayName(TextStyle.FULL, com.kropi.hydration.data.Lang.locale)
         .replaceFirstChar { it.uppercase(com.kropi.hydration.data.Lang.locale) }
+    val streak = state.streakInfo
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Column {
-            Text(
-                stringResource(R.string.home_dzis, dayName).uppercase(com.kropi.hydration.data.Lang.locale),
-                color = KropiColors.mutedForeground,
-                fontSize = 11.sp,
-                letterSpacing = 2.sp,
-            )
-            Text(
-                stringResource(R.string.home_twoje_nawodnienie),
-                color = KropiColors.foreground,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        ScreenHeader(
+            eyebrow = stringResource(R.string.home_dzis, dayName),
+            title = stringResource(R.string.home_twoje_nawodnienie),
+            trailing = {
+                if (streak.days > 0) {
+                    StatusPill(
+                        "🔥 ${streak.days}" + if (streak.shields > 0) "  " + "🛡️".repeat(streak.shields) else "",
+                        highlight = true,
+                        description = stringResource(R.string.streak_cd, streak.days, streak.shields, streak.savedDays),
+                    )
+                }
+            },
+        )
         if (auto) {
             // Tryb automatyczny: cel liczy się sam, więc suwak by tylko udawał, że coś zmienia.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(KropiDims.cardRadius))
                     .background(KropiColors.card)
-                    .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
+                    .padding(start = KropiDims.cardPadding, top = 10.dp, bottom = 10.dp, end = 10.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("${stringResource(R.string.home_cel)}: $goal ml", color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.home_goal_auto_hint), color = KropiColors.mutedForeground, fontSize = 11.sp, lineHeight = 15.sp)
+                    Text("${stringResource(R.string.home_cel)}: $goal ml", color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(goalSummary(state), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 16.sp)
                 }
                 ChipButton(stringResource(R.string.home_goal_change), false, stringResource(R.string.home_goal_change_cd), onOpenSettings)
             }
@@ -153,9 +166,9 @@ private fun HomeHeader(goal: Int, auto: Boolean, onSetGoal: (Int) -> Unit, onOpe
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(KropiDims.cardRadius))
                 .background(KropiColors.card)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = KropiDims.cardPadding, vertical = 8.dp),
         ) {
             Text(stringResource(R.string.home_cel), color = KropiColors.mutedForeground, fontSize = 13.sp)
             Slider(
@@ -165,14 +178,23 @@ private fun HomeHeader(goal: Int, auto: Boolean, onSetGoal: (Int) -> Unit, onOpe
                 colors = SliderDefaults.colors(thumbColor = KropiColors.aqua, activeTrackColor = KropiColors.aqua),
                 modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
             )
-            Text(
-                "$goal ml",
-                color = KropiColors.foreground,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            Text("$goal ml", color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
     }
+}
+
+/** Jedna linijka o tym, z czego dziś składa się cel: pogoda, trening, alkohol — zamiast ogólnego komunikatu. */
+@Composable
+private fun goalSummary(state: HydrationState): String {
+    val b = state.breakdown ?: return stringResource(R.string.home_goal_auto_hint)
+    val parts = buildList {
+        b.outdoorMaxC?.let { if (b.heatMl > 0) add(stringResource(R.string.home_goal_part_heat, it.toInt().toString())) }
+        if (b.workoutMl > 0) add(stringResource(R.string.home_goal_part_workout))
+        if (b.alcoholMl > 0) add(stringResource(R.string.home_goal_part_alcohol))
+        if (b.personalMl != 0) add(stringResource(R.string.home_goal_part_personal))
+    }
+    return if (parts.isEmpty()) stringResource(R.string.home_goal_auto_hint)
+    else stringResource(R.string.home_goal_with_parts, parts.joinToString(", "))
 }
 
 @Composable
@@ -256,15 +278,16 @@ private fun IntakeTimeline(state: HydrationState, onEdit: (Intake) -> Unit, onDe
 
 @Composable
 fun WeekBar(week: List<WeekDay>, todayPct: Float) {
-    val days = week + WeekDay("Nd", todayPct)
+    // Ostatni element tygodnia to dziś (liczone na żywo) - nie dokładamy drugiego dnia.
+    val days = week
     Row(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(KropiDims.cardRadius))
             .background(KropiColors.card)
-            .padding(16.dp),
+            .padding(KropiDims.cardPadding),
     ) {
         days.forEachIndexed { index, d ->
             val isToday = index == days.lastIndex

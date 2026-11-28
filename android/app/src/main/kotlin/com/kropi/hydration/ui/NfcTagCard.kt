@@ -51,7 +51,7 @@ fun NfcTagCard() {
     var showDialog by remember { mutableStateOf(false) }
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.nfc_title), color = KropiColors.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.nfc_title), color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.nfc_desc), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 17.sp)
         when (hardware) {
             NfcWriter.Hardware.MISSING -> Text(stringResource(R.string.nfc_no_hardware), color = KropiColors.mutedForeground, fontSize = 12.sp)

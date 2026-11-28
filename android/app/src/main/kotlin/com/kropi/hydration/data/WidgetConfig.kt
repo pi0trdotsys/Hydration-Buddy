@@ -66,6 +66,39 @@ data class WidgetConfig(val slots: List<ButtonSpec>, val style: WidgetStyle = Wi
     }
 }
 
+/**
+ * Rodzaj widgetu. Każdy ma własny „zapamiętany zestaw": ostatnią konfigurację, jaką ustawiłeś albo jaką miał
+ * usunięty widget — nowy widget tego samego rodzaju zaczyna od niej, a nie od zera.
+ */
+enum class WidgetKind(val key: String, private val receiverSuffix: String) {
+    HYDRATION("hydration", "HydrationWidgetReceiver"),
+    GLASS("glass", "GlassWidgetReceiver"),
+    WEEK("week", "WeekWidgetReceiver");
+
+    companion object {
+        fun ofKey(key: String?): WidgetKind? = entries.firstOrNull { it.key == key }
+        fun ofProvider(className: String?): WidgetKind? = entries.firstOrNull { className?.endsWith(it.receiverSuffix) == true }
+    }
+}
+
+/**
+ * Które widgety już znamy i jak zapamiętana konfiguracja przechodzi na nowe. Czysta logika, bez Androida.
+ * [known] = null oznacza pierwsze uruchomienie tej wersji: widgety, które już leżą na ekranie, uznajemy za
+ * znane (zostają przy tym, co mają), a zapamiętany zestaw dostają dopiero te dodane później.
+ */
+object WidgetAdoption {
+    data class Result(val known: Set<Int>, val adopt: Boolean)
+
+    fun decide(known: Set<Int>?, appWidgetId: Int, onScreen: Set<Int>, hasOwnConfig: Boolean, hasTemplate: Boolean): Result {
+        if (known == null) return Result(onScreen + appWidgetId, adopt = false)
+        if (appWidgetId in known) return Result(known, adopt = false)
+        return Result(known + appWidgetId, adopt = !hasOwnConfig && hasTemplate)
+    }
+
+    fun encode(ids: Set<Int>): String = ids.sorted().joinToString(",")
+    fun decode(raw: String?): Set<Int>? = raw?.split(",")?.mapNotNull { it.toIntOrNull() }?.toSet()
+}
+
 /** Zapamiętany ostatnio cofnięty łyk, który widget pozwala przywrócić. */
 data class UndoInfo(val ml: Int, val drink: Drink, val atEpochMs: Long) {
     /** Czy „przywróć" jest jeszcze na widgecie (cofnięcie sprzed chwili). */

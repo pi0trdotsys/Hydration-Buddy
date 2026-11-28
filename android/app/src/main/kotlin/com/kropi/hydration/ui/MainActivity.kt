@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.kropi.hydration.data.HydrationRepository
 import com.kropi.hydration.notifications.NotificationHelper
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
 
             MaterialTheme {
                 val state by repo.state.collectAsState(initial = null)
+                val widgetTemplates by repo.widgetTemplates().collectAsState(initial = emptyMap())
                 val scope = rememberCoroutineScope()
                 LaunchedEffect(Unit) {
                     repo.current()
@@ -217,8 +219,8 @@ class MainActivity : ComponentActivity() {
                                 NavigationBarItem(
                                     selected = tab == t,
                                     onClick = { tabIndex = t.ordinal },
-                                    icon = { Text(t.emoji, fontSize = 18.sp) },
-                                    label = { Text(stringResource(t.labelRes), fontSize = 10.sp) },
+                                    icon = { NavIcon(t.glyph, if (tab == t) KropiColors.aqua else KropiColors.mutedForeground) },
+                                    label = { Text(stringResource(t.labelRes), fontSize = 11.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal) },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = KropiColors.aqua,
                                         selectedTextColor = KropiColors.aqua,
@@ -254,6 +256,8 @@ class MainActivity : ComponentActivity() {
                                     onPin = { pinWidget(com.kropi.hydration.widget.HydrationWidgetReceiver::class.java) },
                                     onPinGlass = { pinWidget(com.kropi.hydration.widget.GlassWidgetReceiver::class.java) },
                                     onPinWeek = { pinWidget(com.kropi.hydration.widget.WeekWidgetReceiver::class.java) },
+                                    templates = widgetTemplates,
+                                    onForgetTemplates = { scope.launch { repo.clearWidgetTemplates() } },
                                 )
                                 Tab.HISTORY -> HistoryScreen(
                                     state = current,
@@ -295,10 +299,10 @@ class MainActivity : ComponentActivity() {
 /** Cel edytora: null w [intake] = nowy wpis. */
 private class EditorTarget(val intake: com.kropi.hydration.data.Intake?, val epochDay: Long?)
 
-private enum class Tab(@androidx.annotation.StringRes val labelRes: Int, val emoji: String) {
-    HOME(R.string.tab_home, "🏠"),
-    WIDGET(R.string.tab_widget, "🔲"),
-    HISTORY(R.string.tab_history, "📅"),
-    INSIGHTS(R.string.tab_insights, "💡"),
-    SETTINGS(R.string.tab_settings, "⚙️"),
+private enum class Tab(@androidx.annotation.StringRes val labelRes: Int, val glyph: NavGlyph) {
+    HOME(R.string.tab_home, NavGlyph.HOME),
+    WIDGET(R.string.tab_widget, NavGlyph.WIDGET),
+    HISTORY(R.string.tab_history, NavGlyph.HISTORY),
+    INSIGHTS(R.string.tab_insights, NavGlyph.CONTENT),
+    SETTINGS(R.string.tab_settings, NavGlyph.SETTINGS),
 }

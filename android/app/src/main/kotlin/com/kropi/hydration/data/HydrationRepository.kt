@@ -309,6 +309,9 @@ private const val WIDGET_CONFIG_PREFIX = "widget_cfg_"
 
 private fun lastMlKey(drink: Drink) = intPreferencesKey(LAST_ML_PREFIX + drink.name)
 private fun widgetConfigKey(appWidgetId: Int) = stringPreferencesKey(WIDGET_CONFIG_PREFIX + appWidgetId)
+private fun widgetKindKey(appWidgetId: Int) = stringPreferencesKey("widget_kind_$appWidgetId")
+private fun widgetTemplateKey(kind: WidgetKind) = stringPreferencesKey("widget_tpl_${kind.key}")
+private val WIDGET_KNOWN = stringPreferencesKey("widget_known_ids")
 
 private fun readDrinkMemory(prefs: Preferences): Map<Drink, Int> =
     Drink.entries.mapNotNull { d -> prefs[lastMlKey(d)]?.let { d to it } }.toMap()
@@ -788,12 +791,65 @@ class HydrationRepository(private val context: Context) {
 
     suspend fun widgetConfigOnce(appWidgetId: Int): WidgetConfig = widgetConfig(appWidgetId).first()
 
-    suspend fun saveWidgetConfig(appWidgetId: Int, config: WidgetConfig) {
-        context.hydrationStore.edit { it[widgetConfigKey(appWidgetId)] = config.encode() }
+    /**
+     * Zapisuje konfigurację widgetu i zapamiętuje ją jako „zestaw" tego rodzaju — dzięki temu przetrwa usunięcie
+     * widgetu, a nowy widget zacznie od niej.
+     */
+    suspend fun saveWidgetConfig(appWidgetId: Int, config: WidgetConfig, kind: WidgetKind? = null) {
+        context.hydrationStore.edit {
+            it[widgetConfigKey(appWidgetId)] = config.encode()
+            val k = kind ?: WidgetKind.ofKey(it[widgetKindKey(appWidgetId)])
+            if (k != null) {
+                it[widgetKindKey(appWidgetId)] = k.key
+                it[widgetTemplateKey(k)] = config.encode()
+            }
+        }
     }
 
+    /**
+     * Usunięcie widgetu nie kasuje tego, co ustawiłeś: jego konfiguracja zostaje jako zestaw danego rodzaju
+     * (o ile miał własną), a znika tylko wpis przypisany do jego identyfikatora.
+     */
     suspend fun removeWidgetConfigs(appWidgetIds: IntArray) {
-        context.hydrationStore.edit { prefs -> appWidgetIds.forEach { prefs.remove(widgetConfigKey(it)) } }
+        context.hydrationStore.edit { prefs ->
+            appWidgetIds.forEach { id ->
+                val own = prefs[widgetConfigKey(id)]
+                val kind = WidgetKind.ofKey(prefs[widgetKindKey(id)])
+                if (own != null && kind != null) prefs[widgetTemplateKey(kind)] = own
+                prefs.remove(widgetConfigKey(id))
+                prefs.remove(widgetKindKey(id))
+            }
+            WidgetAdoption.decode(prefs[WIDGET_KNOWN])?.let { known ->
+                prefs[WIDGET_KNOWN] = WidgetAdoption.encode(known - appWidgetIds.toSet())
+            }
+        }
+    }
+
+    /**
+     * Nowy widget (taki, którego jeszcze nie znamy) dostaje zapamiętany zestaw swojego rodzaju, o ile nie ma
+     * własnej konfiguracji. Wywoływane przy pierwszym rysowaniu widgetu i przy otwarciu jego konfiguracji.
+     * [onScreen] — identyfikatory widgetów, które teraz leżą na ekranie (do rozpoznania pierwszego uruchomienia).
+     */
+    suspend fun adoptWidgetTemplate(appWidgetId: Int, kind: WidgetKind, onScreen: () -> Set<Int>) {
+        context.hydrationStore.edit { prefs ->
+            val known = WidgetAdoption.decode(prefs[WIDGET_KNOWN])
+            val own = prefs[widgetConfigKey(appWidgetId)] != null
+            val template = prefs[widgetTemplateKey(kind)]
+            val decision = WidgetAdoption.decide(known, appWidgetId, if (known == null) onScreen() else emptySet(), own, template != null)
+            prefs[WIDGET_KNOWN] = WidgetAdoption.encode(decision.known)
+            prefs[widgetKindKey(appWidgetId)] = kind.key
+            if (decision.adopt && template != null) prefs[widgetConfigKey(appWidgetId)] = template
+        }
+    }
+
+    /** Zapamiętane zestawy widgetów — do pokazania w aplikacji. */
+    fun widgetTemplates(): Flow<Map<WidgetKind, WidgetConfig>> = context.hydrationStore.data.map { prefs ->
+        val bottles = readSettings(prefs).bottlesMl
+        WidgetKind.entries.mapNotNull { k -> prefs[widgetTemplateKey(k)]?.let { k to WidgetConfig.decode(it, bottles) } }.toMap()
+    }
+
+    suspend fun clearWidgetTemplates() {
+        context.hydrationStore.edit { prefs -> WidgetKind.entries.forEach { prefs.remove(widgetTemplateKey(it)) } }
     }
 
     /** Minuty od ostatniego dzisiejszego łyka (wg godziny wpisu) albo null, gdy nic dziś nie wypito. */
@@ -1077,6 +1133,10 @@ class HydrationRepository(private val context: Context) {
         }
         // Kopia z wcześniejszej wersji nie zna powitania, a jej właściciel nie potrzebuje go drugi raz.
         context.hydrationStore.edit { it[Keys.ONBOARDING_DONE] = true }
+        // Lista znanych widgetów pochodzi z kopii (czyli być może z innego telefonu): zastępujemy ją tym, co
+        // leży na ekranie teraz. Dzięki temu widgety dodane PO przywróceniu dostają zapamiętany zestaw z kopii.
+        val onScreen = runCatching { com.kropi.hydration.widget.allWidgetIds(context) }.getOrDefault(emptySet())
+        context.hydrationStore.edit { it[WIDGET_KNOWN] = WidgetAdoption.encode(onScreen) }
         migrateLegacyIfNeeded()
         rollDayIfNeeded()
     }

@@ -44,6 +44,7 @@ import com.kropi.hydration.data.ButtonSpec
 import com.kropi.hydration.data.Drink
 import com.kropi.hydration.data.HydrationRepository
 import com.kropi.hydration.data.WidgetConfig
+import com.kropi.hydration.data.WidgetKind
 import com.kropi.hydration.data.WidgetStyle
 import kotlinx.coroutines.launch
 
@@ -73,11 +74,16 @@ class WidgetConfigActivity : ComponentActivity() {
         val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)?.provider?.className.orEmpty()
         // Przyciski dolewania ma tylko główny widget; pozostałe mają tylko styl.
         val hasButtons = provider.endsWith("HydrationWidgetReceiver")
+        val kind = WidgetKind.ofProvider(provider)
 
         setContent {
             MaterialTheme {
                 var config by remember { mutableStateOf<WidgetConfig?>(null) }
-                LaunchedEffect(Unit) { config = repository.widgetConfigOnce(appWidgetId) }
+                LaunchedEffect(Unit) {
+                    // Nowy widget dostaje tu od razu zapamiętany zestaw (ostatnie przyciski i styl).
+                    if (kind != null) repository.adoptWidgetTemplate(appWidgetId, kind) { com.kropi.hydration.widget.allWidgetIds(applicationContext) }
+                    config = repository.widgetConfigOnce(appWidgetId)
+                }
 
                 val current = config
                 Column(
@@ -95,7 +101,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         onChange = { config = it },
                         onSave = {
                             lifecycleScope.launch {
-                                repository.saveWidgetConfig(appWidgetId, it)
+                                repository.saveWidgetConfig(appWidgetId, it, kind)
                                 updateAllWidgets(applicationContext)
                                 setResult(Activity.RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
                                 finish()
@@ -120,46 +126,53 @@ private fun androidx.compose.foundation.layout.ColumnScope.ConfigBody(
 ) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
         modifier = Modifier
             .weight(1f)
             .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+            .padding(KropiDims.screenPadding),
     ) {
-        Text(stringResource(R.string.wcfg_ustawienia_widgetu), color = KropiColors.foreground, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-
-        Text(stringResource(R.string.wcfg_styl_kolorow), color = KropiColors.mutedForeground, fontSize = 12.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WidgetStyle.entries.forEach { style ->
-                ChipButton(style.label, config.style == style) { onChange(config.copy(style = style)) }
-            }
-        }
-        Text(
-            config.style.hint + if (config.style == WidgetStyle.MATERIAL_YOU && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) " (Ten telefon ma starszy Android, więc zostanie paleta Kropi.)" else "",
-            color = KropiColors.mutedForeground,
-            fontSize = 11.sp,
+        ScreenHeader(
+            title = stringResource(R.string.wcfg_ustawienia_widgetu),
+            subtitle = stringResource(R.string.wcfg_remembered_hint),
+            modifier = Modifier.padding(bottom = 4.dp),
         )
 
-        if (hasButtons) {
-            Text(stringResource(R.string.wcfg_gotowe_zestawy), color = KropiColors.mutedForeground, fontSize = 12.sp)
+        SectionCard(title = stringResource(R.string.wcfg_styl_kolorow), spacing = 10) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                ChipButton(stringResource(R.string.wcfg_woda), false) {
-                    scope.launch {
-                        val bottles = defaultBottles().current().settings.bottlesMl
-                        onChange(config.copy(slots = WidgetConfig.default(bottles).slots))
+                WidgetStyle.entries.forEach { style ->
+                    ChipButton(style.label, config.style == style) { onChange(config.copy(style = style)) }
+                }
+            }
+            Text(
+                config.style.hint + if (config.style == WidgetStyle.MATERIAL_YOU && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) " " + stringResource(R.string.wcfg_old_android) else "",
+                color = KropiColors.mutedForeground,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+            )
+        }
+
+        if (hasButtons) {
+            SectionCard(title = stringResource(R.string.wcfg_gotowe_zestawy), spacing = 10) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    ChipButton(stringResource(R.string.wcfg_woda), false) {
+                        scope.launch {
+                            val bottles = defaultBottles().current().settings.bottlesMl
+                            onChange(config.copy(slots = WidgetConfig.default(bottles).slots))
+                        }
                     }
-                }
-                ChipButton(stringResource(R.string.wcfg_kawa_i_herbata), false) {
-                    onChange(config.copy(slots = listOf(
-                        ButtonSpec(Drink.COFFEE, 200), ButtonSpec(Drink.COFFEE, 300),
-                        ButtonSpec(Drink.TEA, 250), ButtonSpec(Drink.TEA, 400),
-                    )))
-                }
-                ChipButton(stringResource(R.string.wcfg_mieszane), false) {
-                    onChange(config.copy(slots = listOf(
-                        ButtonSpec(Drink.WATER, 250), ButtonSpec(Drink.COFFEE, 200),
-                        ButtonSpec(Drink.TEA, 250), ButtonSpec(Drink.JUICE, 200),
-                    )))
+                    ChipButton(stringResource(R.string.wcfg_kawa_i_herbata), false) {
+                        onChange(config.copy(slots = listOf(
+                            ButtonSpec(Drink.COFFEE, 200), ButtonSpec(Drink.COFFEE, 300),
+                            ButtonSpec(Drink.TEA, 250), ButtonSpec(Drink.TEA, 400),
+                        )))
+                    }
+                    ChipButton(stringResource(R.string.wcfg_mieszane), false) {
+                        onChange(config.copy(slots = listOf(
+                            ButtonSpec(Drink.WATER, 250), ButtonSpec(Drink.COFFEE, 200),
+                            ButtonSpec(Drink.TEA, 250), ButtonSpec(Drink.JUICE, 200),
+                        )))
+                    }
                 }
             }
 
@@ -173,7 +186,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ConfigBody(
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = KropiDims.screenPadding, vertical = 12.dp),
     ) {
         Button(
             onClick = onCancel,
@@ -191,8 +204,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ConfigBody(
 /** Jeden przycisk widgetu: czym jest (napój z paska / woda / konkretny napój) i ile ml. */
 @Composable
 private fun SlotEditor(number: Int, spec: ButtonSpec, onChange: (ButtonSpec) -> Unit) {
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.wcfg_przycisk, number), color = KropiColors.foreground, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    SectionCard(title = stringResource(R.string.wcfg_przycisk, number), spacing = 10) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
             ChipButton(stringResource(R.string.wcfg_z_paska), spec.drink == null) { onChange(spec.copy(drink = null)) }
             Drink.entries.forEach { d ->
