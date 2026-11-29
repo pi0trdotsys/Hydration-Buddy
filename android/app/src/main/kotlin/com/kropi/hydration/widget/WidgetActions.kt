@@ -33,13 +33,13 @@ class AddWaterAction : ActionCallback {
         val fixed = parameters[DrinkKey]
         if (fixed != null) {
             // Przycisk z przypisanym napojem („kawa 200") zapisuje dokładnie to, nie rusza wyboru na pasku.
-            repository.addIntake(ml, Drink.of(fixed))
+            WidgetPour.pourAdd(context, ml, Drink.of(fixed), repository)
         } else {
             // Wybrany na widgecie napój obowiązuje na jedno dolanie; potem znów woda,
             // żeby późniejsze „250" nie zapisało się przypadkiem jako kawa.
             val drink = repository.widgetDrink()
-            repository.addIntake(ml, drink)
             if (drink != Drink.WATER) repository.setWidgetDrink(Drink.WATER)
+            WidgetPour.pourAdd(context, ml, drink, repository)
         }
         refreshWidgets(context)
     }

@@ -7,6 +7,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kropi.hydration.backup.BackupFormat
 import com.kropi.hydration.data.Drink
 import com.kropi.hydration.data.HydrationRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.junit.Assert.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -86,5 +90,43 @@ class WidgetActionsInstrumentedTest {
         val afterRestore = repo.current()
         assertEquals(330, afterRestore.total)
         assertNull(afterRestore.undo)
+    }
+
+    @Test
+    fun pouringAnimatesTheWidgetTotalInSteps() = runBlocking {
+        repo.addWater(250)
+        val seen = mutableListOf<Int>()
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            repo.widgetState().collect { seen += it.total }
+        }
+        delay(300)
+        WidgetPour.pourAdd(context, 500, Drink.WATER, repo)
+        delay(300)
+        job.cancel()
+
+        // Przed dolaniem 250, na końcu 750, a po drodze kilka pośrednich wartości — rosnąco.
+        assertEquals(250, seen.first())
+        assertEquals(750, seen.last())
+        assertTrue("za mało klatek: $seen", seen.distinct().size >= 4)
+        assertEquals(seen.sorted(), seen)
+        assertNull(WidgetPour.fraction.value)
+        assertEquals(750, repo.current().total)
+    }
+
+    @Test
+    fun theWidgetButtonStillStoresTheWholeSipAfterTheAnimation() = runBlocking {
+        AddWaterAction().onAction(context, widgetId, actionParametersOf(MlKey to 330))
+        assertEquals(330, repo.current().total)
+        assertNull(WidgetPour.fraction.value)
+    }
+
+    @Test
+    fun quickTapsAreSerialisedAndAllCounted() = runBlocking {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
+        val a = scope.async { WidgetPour.pourAdd(context, 100, Drink.WATER, repo) }
+        val b = scope.async { WidgetPour.pourAdd(context, 200, Drink.WATER, repo) }
+        a.await(); b.await()
+        assertEquals(300, repo.current().total)
+        assertNull(WidgetPour.fraction.value)
     }
 }

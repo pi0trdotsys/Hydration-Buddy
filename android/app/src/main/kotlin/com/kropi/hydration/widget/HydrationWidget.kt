@@ -106,7 +106,7 @@ class HydrationWidget : GlanceAppWidget() {
             // był czytany jednorazowo przed provideContent, więc kolejne update() trafiały
             // na zamrożoną wartość: drugie dolanie wody pod rząd nie zmieniało już nic.
             // Teraz każdy zapis do DataStore (łącznie ze zmianą przycisków) odświeża widget.
-            val state by repository.state.collectAsState(initial = initial)
+            val state by remember { repository.widgetState() }.collectAsState(initial = initial)
             val config by remember(appWidgetId) { repository.widgetConfig(appWidgetId) }
                 .collectAsState(initial = WidgetConfig.default(initial.settings.bottlesMl))
             WidgetTheme(config.style) { HydrationWidgetContent(state, config) }

@@ -28,8 +28,8 @@ class DrinkActionReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_MARK_DRUNK -> {
                         val ml = intent.getIntExtra(EXTRA_ML, 250)
-                        repo.addWater(ml)
-                        updateAllWidgets(context)
+                        // Widget dolewa się płynnie także wtedy, gdy łyk dopisano z powiadomienia.
+                        com.kropi.hydration.widget.WidgetPour.pourAdd(context, ml, com.kropi.hydration.data.Drink.WATER, repo)
                     }
                     ACTION_SNOOZE -> {
                         repo.snoozeFor(20)

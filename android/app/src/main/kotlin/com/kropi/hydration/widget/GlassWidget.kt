@@ -53,7 +53,7 @@ class GlassWidget : GlanceAppWidget() {
         // Nowy widget zaczyna od zapamiętanego zestawu tego rodzaju (patrz HydrationRepository.adoptWidgetTemplate).
         repository.adoptWidgetTemplate(appWidgetId, com.kropi.hydration.data.WidgetKind.GLASS) { allWidgetIds(context) }
         provideContent {
-            val state by repository.state.collectAsState(initial = initial)
+            val state by remember { repository.widgetState() }.collectAsState(initial = initial)
             val config by remember(appWidgetId) { repository.widgetConfig(appWidgetId) }
                 .collectAsState(initial = WidgetConfig.default(initial.settings.bottlesMl))
             WidgetTheme(config.style) { GlassContent(state) }

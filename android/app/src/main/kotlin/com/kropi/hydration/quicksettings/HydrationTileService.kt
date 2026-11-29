@@ -33,8 +33,7 @@ class HydrationTileService : TileService() {
         scope.launch {
             val repository = HydrationRepository(applicationContext)
             val glassMl = repository.current().settings.reminderGlassMl
-            repository.addWater(glassMl)
-            updateAllWidgets(applicationContext)
+            com.kropi.hydration.widget.WidgetPour.pourAdd(applicationContext, glassMl, com.kropi.hydration.data.Drink.WATER, repository)
             render(repository.current())
         }
     }
