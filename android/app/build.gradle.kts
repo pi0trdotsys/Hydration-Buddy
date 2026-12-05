@@ -55,11 +55,14 @@ android {
         create("github") {
             dimension = "distribution"
             buildConfigField("boolean", "UPDATER_ENABLED", "true")
+            buildConfigField("boolean", "CLEAN_CONTENT", "false")
             signingConfig = sharedSigning ?: signingConfigs.getByName("debug")
         }
         create("play") {
             dimension = "distribution"
             buildConfigField("boolean", "UPDATER_ENABLED", "false")
+            // Bez przekleństw w trybie „ostro" (wymóg przejrzystości oceny wiekowej w Google Play).
+            buildConfigField("boolean", "CLEAN_CONTENT", "true")
             signingConfig = uploadSigning ?: signingConfigs.getByName("debug")
         }
     }

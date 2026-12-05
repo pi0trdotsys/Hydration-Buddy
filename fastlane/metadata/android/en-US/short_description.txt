@@ -1,0 +1,1 @@
+A drinking plan with exact times, widgets and reminders. No account, offline.

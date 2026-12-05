@@ -43,6 +43,9 @@ Klucz nigdy nie trafia do repozytorium — lokalnie leży w `android/keystore.pr
 
 ## Wariant `play` (Google Play)
 
+Pełny przewodnik publikacji (konto, klucz uploadu, wpis w sklepie, odpowiedzi do formularzy):
+[`PLAY-STORE.md`](PLAY-STORE.md).
+
 Aplikacja ma dwa warianty (`flavor`): `github` (APK z wydań, opisany wyżej) i `play`. Wariant `play`
 nie ma `INTERNET`, instalatora APK ani integracji ze Szpilą (Google Play zabrania samoaktualizacji i
 podpisuje aplikację własnym kluczem), a w Ustawieniach zamiast karty aktualizacji ma tylko link do

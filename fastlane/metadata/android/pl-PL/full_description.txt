@@ -1,0 +1,36 @@
+Kropi nie mówi "pamiętaj o piciu". Kropi liczy, ile i o której: "Wypij 250 ml o 15:10 i jeszcze 4× do 22:00, a cel będzie zrobiony."
+
+PLAN ZAMIAST PRZYPOMNIEŃ
+• Brakujące mililitry rozkładane na porcje z konkretnymi godzinami; gdy do końca dnia zostaje mało czasu, porcje rosną zamiast obiecywać cel nie do zrobienia
+• Przycisk w powiadomieniu dolewa dokładnie zaplanowaną porcję, drugi odkłada przypomnienie
+• Kropi uczy się, o których godzinach naprawdę pijesz, i tam przesuwa porcje
+
+WODA BEZ OTWIERANIA APLIKACJI
+• Widgety 4×1, 2×1 i 2×2 z wykresem dnia i przyciskami dolewania
+• Kafelek w Szybkich ustawieniach i skróty spod ikony
+• Własne kubki i napoje na przyciskach, motyw Material You
+
+CEL POLICZONY POD CIEBIE
+• Cel z napojów (ok. 28 ml na kg wg zaleceń EFSA i NASEM) plus dodatek za ruch i upał; w Ustawieniach widać każdy składnik
+• Aktywne godziny picia: poza nimi masz spokój
+• Opcjonalnie Health Connect: waga, kroki i treningi ustawiają cel, a wypita woda trafia tam z powrotem
+
+DWA CHARAKTERY
+• Wspierający albo zaczepny: sam wybierasz ton i poziom docinków. Liczby i plan zostają takie same.
+
+CISZA, GDY TRZEBA
+• Przypomnienia czekają do końca spotkania z kalendarza i szanują "Nie przeszkadzać" (kalendarz czytany tylko lokalnie, za Twoją zgodą)
+
+HISTORIA I MOTYWACJA
+• Kalendarz miesiąca, ostatnie 30 dni, trendy i cotygodniowe podsumowanie
+• Seria z tarczą: jeden gorszy dzień nie zeruje serii
+• Różne napoje z własnym przelicznikiem, notatki, eksport CSV
+• Kopie zapasowe na telefonie i przywracanie z pliku
+
+TAGI NFC
+• Naklejka na kubku lub butelce dolewa zapisaną porcję po przyłożeniu telefonu
+
+PRYWATNOŚĆ
+Bez konta, reklam i analityki. Dane zostają na Twoim telefonie, a wersja ze sklepu Google Play nie ma dostępu do internetu.
+
+Kropi nie jest wyrobem medycznym i nie zastępuje porady lekarza.
