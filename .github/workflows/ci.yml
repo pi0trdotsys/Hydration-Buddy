@@ -32,10 +32,35 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # Testy jednostkowe (w tym testy interfejsu Compose na Robolectric), lint i build debug.
-      # Bez keystore.properties build podpisuje kluczem debug — wystarczy do sprawdzenia, że się składa.
-      - name: Test, lint, assembleDebug
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+      # Testy jednostkowe (w tym testy interfejsu Compose na Robolectric), lint i build debug obu wariantów
+      # (github i play), a do tego bundle Play z R8 — łapie błędy minifikacji wariantu sklepowego.
+      # Bez keystore.properties / upload.properties build podpisuje kluczem debug — wystarczy do sprawdzenia, że się składa.
+      - name: Test, lint, assembleDebug, bundlePlayRelease
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug bundlePlayRelease --stacktrace
+
+      # Wariant „play" nie może mieć ani INTERNET, ani instalatora APK, ani integracji ze Szpilą
+      # (Google Play tego nie dopuszcza); wariant „github" musi je zachować.
+      - name: Sprawdź uprawnienia wariantów
+        run: |
+          set -eu
+          # Szukamy we wszystkich manifestach danego wariantu (scalony, spakowany itd.): dla
+          # oczekiwanego 0 żaden nie może mieć uprawnienia, dla 1 przynajmniej jeden musi.
+          check() {
+            variant="$1"; expected="$2"
+            files=$(find app/build/intermediates -path "*${variant}*" -name AndroidManifest.xml | grep -v -i test || true)
+            [ -n "$files" ] || { echo "::error::Brak manifestu dla $variant"; exit 1; }
+            echo "== $variant"; echo "$files"
+            for perm in android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES com.kropi.hydration.permission.READ_HYDRATION; do
+              found=0
+              for f in $files; do
+                if grep -q "$perm" "$f"; then found=1; fi
+              done
+              echo "$variant $perm present=$found (oczekiwano $expected)"
+              [ "$found" = "$expected" ] || { echo "::error::$variant: $perm present=$found, oczekiwano $expected"; exit 1; }
+            done
+          }
+          check playRelease 0
+          check githubDebug 1
 
       - name: Raporty z testów i lintu
         if: failure()
@@ -44,13 +69,13 @@ jobs:
           name: raporty
           path: |
             android/app/build/reports/tests/
-            android/app/build/reports/lint-results-debug.html
+            android/app/build/reports/lint-results-*.html
 
-      - name: APK debug
+      - name: APK debug (github)
         uses: actions/upload-artifact@v4
         with:
           name: kropi-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/github/debug/app-github-debug.apk
           if-no-files-found: error
 
   # Testy na prawdziwej bazie i DataStore (cofanie, kopie zapasowe, akcje widgetu) na emulatorze.

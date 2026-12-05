@@ -347,15 +347,20 @@ Where the interesting parts live:
 | [`widget/HydrationWidget.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/HydrationWidget.kt) | The Glance widget in `SizeMode.Exact`; state collected as a `Flow` **inside** `provideContent` |
 | [`widget/WidgetGraphics.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/WidgetGraphics.kt) | `IntakeChart` — the day's chart drawn by the same code onto a bitmap (widget) and a `Canvas` (app) |
 | [`backup/BackupStore.kt`](android/app/src/main/kotlin/com/kropi/hydration/backup/BackupStore.kt) | Copies in `Download/Kropi/Kopie` via MediaStore, daily copy rotated to 14; format in `BackupFormat.kt` |
-| [`update/UpdateManager.kt`](android/app/src/main/kotlin/com/kropi/hydration/update/UpdateManager.kt) | Updates from GitHub releases: download, SHA-256, package/version/signature check, system installer |
+| [`update/UpdateManager.kt`](android/app/src/github/kotlin/com/kropi/hydration/update/UpdateManager.kt) | `github` flavor only (the `play` flavor has a stub): updates from GitHub releases: download, SHA-256, package/version/signature check, system installer |
 | [`export/HydrationExportProvider.kt`](android/app/src/main/kotlin/com/kropi/hydration/export/HydrationExportProvider.kt) | Read-only provider for Szpila, guarded by a signature-level permission |
 
 ```bash
 cd android
-./gradlew :app:assembleRelease
-./gradlew :app:testReleaseUnitTest
-adb install -r app/build/outputs/apk/release/app-release.apk
+./gradlew :app:assembleGithubRelease        # APK for GitHub releases (self-update, Szpila integration)
+./gradlew :app:testDebugUnitTest
+adb install -r app/build/outputs/apk/github/release/app-github-release.apk
+./gradlew :app:bundlePlayRelease            # bundle (AAB) for Google Play — no INTERNET, no APK installer
 ```
+
+Two flavors: **`github`** (release APKs, own updater, Szpila integration over a signature-level
+permission) and **`play`** (Google Play updates the app; no `INTERNET`, no APK installer, no Szpila
+integration). Privacy policy: [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 JDK 21 and Android SDK 36 required. **Signing:** `android/keystore.properties`
 (git-ignored; `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) — the same
