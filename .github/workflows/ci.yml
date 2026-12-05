@@ -23,20 +23,24 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       # Testy jednostkowe (w tym testy interfejsu Compose na Robolectric), lint i build debug obu wariantów
       # (github i play), a do tego bundle Play z R8 — łapie błędy minifikacji wariantu sklepowego.
       # Bez keystore.properties / upload.properties build podpisuje kluczem debug — wystarczy do sprawdzenia, że się składa.
-      - name: Test, lint, assembleDebug, bundlePlayRelease
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug bundlePlayRelease --stacktrace
+      - name: Test, lint, assembleDebug (github i play), bundlePlayRelease
+        run: >-
+          ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
+          lintGithubDebug lintPlayDebug
+          assembleGithubDebug assemblePlayDebug bundlePlayRelease
+          --stacktrace
 
       # Wariant „play" nie może mieć ani INTERNET, ani instalatora APK, ani integracji ze Szpilą
       # (Google Play tego nie dopuszcza); wariant „github" musi je zachować.
@@ -64,7 +68,7 @@ jobs:
 
       - name: Raporty z testów i lintu
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: raporty
           path: |
@@ -72,7 +76,7 @@ jobs:
             android/app/build/reports/lint-results-*.html
 
       - name: APK debug (github)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kropi-debug-apk
           path: android/app/build/outputs/apk/github/debug/app-github-debug.apk
@@ -89,14 +93,14 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Włącz KVM
         working-directory: .
@@ -112,4 +116,4 @@ jobs:
           arch: x86_64
           target: google_apis
           working-directory: android
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
+          script: ./gradlew connectedGithubDebugAndroidTest connectedPlayDebugAndroidTest --stacktrace

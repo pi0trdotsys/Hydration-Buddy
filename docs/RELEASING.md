@@ -74,6 +74,6 @@ klasy, więc ich konstruktory muszą zostać. Po zmianie zależności albo dodan
 
 ```bash
 cd android
-./gradlew testDebugUnitTest lintDebug assembleDebug bundlePlayRelease   # to samo co CI
-./gradlew connectedDebugAndroidTest                          # testy na urządzeniu/emulatorze
+./gradlew testGithubDebugUnitTest testPlayDebugUnitTest lintGithubDebug lintPlayDebug assembleGithubDebug assemblePlayDebug bundlePlayRelease   # to samo co CI
+./gradlew connectedGithubDebugAndroidTest connectedPlayDebugAndroidTest   # testy na urządzeniu/emulatorze
 ```

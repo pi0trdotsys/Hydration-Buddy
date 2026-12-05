@@ -353,7 +353,7 @@ Where the interesting parts live:
 ```bash
 cd android
 ./gradlew :app:assembleGithubRelease        # APK for GitHub releases (self-update, Szpila integration)
-./gradlew :app:testDebugUnitTest
+./gradlew :app:testGithubDebugUnitTest
 adb install -r app/build/outputs/apk/github/release/app-github-release.apk
 ./gradlew :app:bundlePlayRelease            # bundle (AAB) for Google Play — no INTERNET, no APK installer
 ```

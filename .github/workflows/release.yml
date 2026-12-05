@@ -22,16 +22,16 @@ jobs:
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Klucz podpisu z sekretów
         env:
@@ -54,7 +54,7 @@ jobs:
 
       - name: Testy i build release
         working-directory: android
-        run: ./gradlew testDebugUnitTest assembleGithubRelease --stacktrace
+        run: ./gradlew testGithubDebugUnitTest assembleGithubRelease --stacktrace
 
       # Szpila czyta dane Kropi tylko przy tym samym podpisie — inny klucz po cichu zerwałby integrację.
       - name: Sprawdź odcisk klucza
@@ -70,7 +70,7 @@ jobs:
 
       # Bez mapping.txt ślady stosu z wydania (R8 zmienia nazwy klas) są nieczytelne — zachowaj go.
       - name: Mapa R8 (do czytania śladów stosu)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mapping-${{ env.TAG }}
           path: android/app/build/outputs/mapping/githubRelease/mapping.txt

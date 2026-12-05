@@ -351,7 +351,7 @@ Wybrane miejsca w kodzie:
 ```bash
 cd android
 ./gradlew :app:assembleGithubRelease        # APK z wydań GitHuba (samoaktualizacja, integracja ze Szpilą)
-./gradlew :app:testDebugUnitTest
+./gradlew :app:testGithubDebugUnitTest
 adb install -r app/build/outputs/apk/github/release/app-github-release.apk
 ./gradlew :app:bundlePlayRelease            # bundle (AAB) dla Google Play — bez INTERNET i instalatora
 ```
