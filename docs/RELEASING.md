@@ -41,6 +41,30 @@ Klucz nigdy nie trafia do repozytorium — lokalnie leży w `android/keystore.pr
 3. Poczekaj na zielony bieg „Wydanie" — APK pojawi się w wydaniu jako `kropi-hydration-v1.10.1.apk`.
    Opis wydania można potem dopisać ręcznie albo wskazać własny przy `gh release create`.
 
+## Wariant `play` (Google Play)
+
+Pełny przewodnik publikacji (konto, klucz uploadu, wpis w sklepie, odpowiedzi do formularzy):
+[`PLAY-STORE.md`](PLAY-STORE.md).
+
+Aplikacja ma dwa warianty (`flavor`): `github` (APK z wydań, opisany wyżej) i `play`. Wariant `play`
+nie ma `INTERNET`, instalatora APK ani integracji ze Szpilą (Google Play zabrania samoaktualizacji i
+podpisuje aplikację własnym kluczem), a w Ustawieniach zamiast karty aktualizacji ma tylko link do
+[polityki prywatności](PRIVACY.md). CI sprawdza te uprawnienia w scalonych manifestach obu wariantów.
+
+Bundle (AAB) buduje ręczny workflow **Bundle Play** (`play-bundle.yml`, „Run workflow"). Wymaga
+sekretów z kluczem **uploadu** (to nie jest klucz Szpili — ten zostaje tylko dla wariantu `github`):
+
+| Sekret | Wartość |
+| --- | --- |
+| `UPLOAD_KEYSTORE_BASE64` | plik `.jks` klucza uploadu w base64 |
+| `UPLOAD_KEYSTORE_PASSWORD` | hasło keystore |
+| `UPLOAD_KEY_ALIAS` | alias klucza |
+| `UPLOAD_KEY_PASSWORD` | hasło klucza |
+
+Lokalnie: `android/upload.properties` (poza gitem; te same cztery pola co `keystore.properties`) i
+`./gradlew bundlePlayRelease`. Bez niego bundle podpisuje się kluczem debug — Play go nie przyjmie.
+Przy pierwszym wgraniu włącz Play App Signing. Pamiętaj o rosnącym `versionCode` w każdym uploadzie.
+
 ## R8 i zmniejszony APK
 
 Wydanie jest minifikowane (R8) i ma zmniejszone zasoby — APK ma ok. 2 MB zamiast ok. 8 MB. Reguły są w
@@ -53,6 +77,6 @@ klasy, więc ich konstruktory muszą zostać. Po zmianie zależności albo dodan
 
 ```bash
 cd android
-./gradlew testDebugUnitTest lintDebug assembleDebug          # to samo co CI
-./gradlew connectedDebugAndroidTest                          # testy na urządzeniu/emulatorze
+./gradlew testGithubDebugUnitTest testPlayDebugUnitTest lintGithubDebug lintPlayDebug assembleGithubDebug assemblePlayDebug bundlePlayRelease   # to samo co CI
+./gradlew connectedGithubDebugAndroidTest connectedPlayDebugAndroidTest   # testy na urządzeniu/emulatorze
 ```

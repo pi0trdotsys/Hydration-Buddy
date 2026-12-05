@@ -3,18 +3,12 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Tylko do sprawdzania i pobierania aktualizacji z GitHuba (zakładka Ustawienia). -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
-    <!-- Odczyt dzisiejszego nawodnienia przez aplikacje podpisane tym samym kluczem (Szpila). -->
-    <permission
-        android:name="com.kropi.hydration.permission.READ_HYDRATION"
-        android:description="@string/permission_read_hydration_desc"
-        android:label="@string/permission_read_hydration_label"
-        android:protectionLevel="signature" />
-    <!-- Kropi sam wysyła broadcasty wymagające tego uprawnienia. -->
-    <uses-permission android:name="com.kropi.hydration.permission.READ_HYDRATION" />
+    <!--
+      INTERNET, REQUEST_INSTALL_PACKAGES, FileProvider (aktualizacje z GitHuba) oraz integracja
+      ze Szpilą (uprawnienie READ_HYDRATION i HydrationExportProvider) są tylko w wariancie
+      „github": patrz src/github/AndroidManifest.xml. Wariant „play" ich nie ma — Google Play
+      zabrania samoaktualizacji poza sklepem, a podpisuje APK własnym kluczem.
+    -->
 
     <!-- Opcjonalnie: wyciszanie przypomnień na czas spotkań z kalendarza. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
@@ -180,22 +174,5 @@
             android:name=".notifications.WifiAnchorReceiver"
             android:exported="false" />
 
-        <!-- Oddaje systemowemu instalatorowi pobrany APK aktualizacji (cache/updates). -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-
-        <!-- Tylko do odczytu: dzisiejsze nawodnienie i ostatnie 60 dni dla Szpili. -->
-        <provider
-            android:name=".export.HydrationExportProvider"
-            android:authorities="com.kropi.hydration.export"
-            android:exported="true"
-            android:readPermission="com.kropi.hydration.permission.READ_HYDRATION" />
     </application>
 </manifest>

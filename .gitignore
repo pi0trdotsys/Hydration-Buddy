@@ -43,5 +43,6 @@ android/captures/
 
 # Podpis (wspólny klucz z Szpilą)
 android/keystore.properties
+android/upload.properties
 *.keystore
 *.jks

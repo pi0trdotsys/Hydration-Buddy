@@ -1,5 +1,7 @@
 package com.kropi.hydration.data
 
+import com.kropi.hydration.BuildConfig
+
 /**
  * Drugi charakter Kropi — zaczepny.
  *
@@ -368,6 +370,15 @@ val SNARK_JABS: Map<Level, List<String>> get() = if (Lang.isEnglish) SNARK_JABS_
 val SNARK_GAP_JABS: List<String> get() = if (Lang.isEnglish) SNARK_GAP_JABS_EN else SNARK_GAP_JABS_PL
 val SNARK_CLOSERS: List<String> get() = if (Lang.isEnglish) SNARK_CLOSERS_EN else SNARK_CLOSERS_PL
 val SNARK_JABS_MILD: List<String> get() = if (Lang.isEnglish) SNARK_JABS_MILD_EN else SNARK_JABS_MILD_PL
-val SNARK_JABS_SAVAGE: List<String> get() = if (Lang.isEnglish) SNARK_JABS_SAVAGE_EN else SNARK_JABS_SAVAGE_PL
-val SNARK_TITLES_SAVAGE: List<String> get() = if (Lang.isEnglish) SNARK_TITLES_SAVAGE_EN else SNARK_TITLES_SAVAGE_PL
+val SNARK_JABS_SAVAGE: List<String> get() = cleaned(if (Lang.isEnglish) SNARK_JABS_SAVAGE_EN else SNARK_JABS_SAVAGE_PL)
+val SNARK_TITLES_SAVAGE: List<String> get() = cleaned(if (Lang.isEnglish) SNARK_TITLES_SAVAGE_EN else SNARK_TITLES_SAVAGE_PL)
 val SNARK_MASCOT_LINES: Map<Level, List<String>> get() = if (Lang.isEnglish) SNARK_MASCOT_LINES_EN else SNARK_MASCOT_LINES_PL
+
+/**
+ * Wariant „play" (BuildConfig.CLEAN_CONTENT) pomija docinki z przekleństwami; wariant „github"
+ * zostawia je bez zmian (poziom „ostro" jest tam świadomym wyborem użytkownika).
+ */
+private val CRUDE_WORDS = Regex("kurw|chuj|jeb|pierd|fuck|shit", RegexOption.IGNORE_CASE)
+
+private fun cleaned(lines: List<String>): List<String> =
+    if (BuildConfig.CLEAN_CONTENT) lines.filterNot { CRUDE_WORDS.containsMatchIn(it) } else lines

@@ -25,20 +25,46 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Szpila czyta dane Kropi przez uprawnienie na poziomie podpisu, więc Kropi
-    // MUSI być podpisane tym samym kluczem co Szpila. Klucz podaje
-    // android/keystore.properties (poza gitem: storeFile, storePassword,
-    // keyAlias, keyPassword). Bez niego build wraca do klucza debug —
-    // instaluje się, ale Szpila nie dostanie wtedy żadnych danych.
-    val keystoreProps = Properties().apply {
-        val f = rootProject.file("keystore.properties")
+    // Wydania z GitHuba (flavor „github"): Szpila czyta dane Kropi przez uprawnienie na poziomie
+    // podpisu, więc Kropi MUSI być podpisane tym samym kluczem co Szpila. Klucz podaje
+    // android/keystore.properties (poza gitem: storeFile, storePassword, keyAlias, keyPassword).
+    // Bez niego build wraca do klucza debug — instaluje się, ale Szpila nie dostanie wtedy żadnych danych.
+    fun loadProps(name: String) = Properties().apply {
+        val f = rootProject.file(name)
         if (f.exists()) f.inputStream().use { load(it) }
     }
-    val sharedSigning = if (keystoreProps.isEmpty) null else signingConfigs.create("shared") {
-        storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-        storePassword = keystoreProps.getProperty("storePassword")
-        keyAlias = keystoreProps.getProperty("keyAlias")
-        keyPassword = keystoreProps.getProperty("keyPassword")
+    fun signingFrom(configName: String, props: Properties) =
+        if (props.isEmpty) null else signingConfigs.create(configName) {
+            storeFile = rootProject.file(props.getProperty("storeFile"))
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias")
+            keyPassword = props.getProperty("keyPassword")
+        }
+
+    val sharedSigning = signingFrom("shared", loadProps("keystore.properties"))
+    // Wydania w Google Play (flavor „play"): to klucz UPLOADU (Play podpisuje potem własnym kluczem
+    // aplikacji). Plik android/upload.properties ma te same cztery pola co keystore.properties.
+    val uploadSigning = signingFrom("upload", loadProps("upload.properties"))
+
+    // Dwa warianty tej samej aplikacji (ten sam applicationId, ale inne podpisy — nie da się
+    // przechodzić między nimi bez odinstalowania):
+    //  - github: APK z wydań GitHuba, samoaktualizacja z GitHuba i integracja ze Szpilą;
+    //  - play:   bundle dla Google Play, bez INTERNET, instalatora APK i integracji ze Szpilą.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") {
+            dimension = "distribution"
+            buildConfigField("boolean", "UPDATER_ENABLED", "true")
+            buildConfigField("boolean", "CLEAN_CONTENT", "false")
+            signingConfig = sharedSigning ?: signingConfigs.getByName("debug")
+        }
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("boolean", "UPDATER_ENABLED", "false")
+            // Bez przekleństw w trybie „ostro" (wymóg przejrzystości oceny wiekowej w Google Play).
+            buildConfigField("boolean", "CLEAN_CONTENT", "true")
+            signingConfig = uploadSigning ?: signingConfigs.getByName("debug")
+        }
     }
 
     buildTypes {
@@ -49,7 +75,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = sharedSigning ?: signingConfigs.getByName("debug")
+            // Podpis wybiera flavor (github → shared, play → upload).
         }
     }
 
@@ -64,6 +90,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -75,6 +102,12 @@ android {
     sourceSets {
         getByName("main") {
             kotlin.srcDirs("src/main/kotlin")
+        }
+        getByName("github") {
+            kotlin.srcDirs("src/github/kotlin")
+        }
+        getByName("play") {
+            kotlin.srcDirs("src/play/kotlin")
         }
         getByName("test") {
             kotlin.srcDirs("src/test/kotlin")

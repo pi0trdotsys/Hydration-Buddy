@@ -393,15 +393,20 @@ Wybrane miejsca w kodzie:
 | [`widget/HydrationWidget.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/HydrationWidget.kt) | Widget Glance w `SizeMode.Exact`; stan zbierany jako `Flow` **wewnątrz** `provideContent` |
 | [`widget/WidgetGraphics.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/WidgetGraphics.kt) | `IntakeChart` - wykres dnia rysowany tym samym kodem na bitmapie (widget) i na `Canvas` (aplikacja) |
 | [`backup/BackupStore.kt`](android/app/src/main/kotlin/com/kropi/hydration/backup/BackupStore.kt) | Kopie w `Download/Kropi/Kopie` przez MediaStore, kopia dzienna z rotacją 14; format w `BackupFormat.kt` |
-| [`update/UpdateManager.kt`](android/app/src/main/kotlin/com/kropi/hydration/update/UpdateManager.kt) | Aktualizacje z wydań GitHuba: pobranie, SHA-256, kontrola pakietu/wersji/podpisu, instalator systemu |
+| [`update/UpdateManager.kt`](android/app/src/github/kotlin/com/kropi/hydration/update/UpdateManager.kt) | Tylko wariant `github`: aktualizacje z wydań GitHuba (pobranie, SHA-256, kontrola pakietu/wersji/podpisu, instalator systemu). Wariant `play` ma atrapę ([`src/play`](android/app/src/play/kotlin/com/kropi/hydration/update/UpdateManager.kt)) |
 | [`export/HydrationExportProvider.kt`](android/app/src/main/kotlin/com/kropi/hydration/export/HydrationExportProvider.kt) | Dostawca tylko do odczytu dla Szpili, chroniony uprawnieniem na poziomie podpisu |
 
 ```bash
 cd android
-./gradlew :app:assembleRelease
-./gradlew :app:testReleaseUnitTest
-adb install -r app/build/outputs/apk/release/app-release.apk
+./gradlew :app:assembleGithubRelease        # APK z wydań GitHuba (samoaktualizacja, integracja ze Szpilą)
+./gradlew :app:testGithubDebugUnitTest
+adb install -r app/build/outputs/apk/github/release/app-github-release.apk
+./gradlew :app:bundlePlayRelease            # bundle (AAB) dla Google Play — bez INTERNET i instalatora
 ```
+
+Dwa warianty: **`github`** (APK z wydań, własne aktualizacje, integracja ze Szpilą na uprawnieniu
+podpisu) i **`play`** (Google Play: aktualizuje sklep, brak `INTERNET`, instalatora APK i integracji
+ze Szpilą). Polityka prywatności: [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 Wymagany JDK 21 i Android SDK 36. **Podpis:** `android/keystore.properties`
 (poza gitem; `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) - ten sam

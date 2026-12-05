@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.kropi.hydration.data.formatMl
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import com.kropi.hydration.BuildConfig
 import com.kropi.hydration.R
 import androidx.compose.ui.res.stringResource
 import android.content.ComponentName
@@ -98,7 +99,34 @@ fun SettingsScreen(
         item { HealthConnectCard(initial) }
         item { NfcTagCard() }
         item { DataBackupCard() }
-        item { UpdateCard() }
+        // Samoaktualizacja z GitHuba tylko w wariancie „github"; w „play" aktualizuje Google Play.
+        if (BuildConfig.UPDATER_ENABLED) {
+            item { UpdateCard() }
+        }
+        item { PrivacyCard() }
+    }
+}
+
+private const val PRIVACY_URL = "https://github.com/pi0trdotsys/Hydration-Buddy/blob/main/docs/PRIVACY.md"
+
+/** Link do polityki prywatności (wymóg Google Play, pożyteczny też poza nim). */
+@Composable
+private fun PrivacyCard() {
+    val context = LocalContext.current
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.settings_privacy_title), color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.settings_privacy_body), color = KropiColors.mutedForeground, fontSize = 12.sp)
+        Button(
+            onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = KropiColors.secondary, contentColor = KropiColors.foreground),
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.settings_privacy_open)) }
     }
 }
 
