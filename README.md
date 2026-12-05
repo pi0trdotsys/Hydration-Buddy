@@ -4,10 +4,10 @@
 
 # Kropi (Hydration-Buddy)
 
-**Kropi — offline Android water tracker with a plan · Kropi — offline'owy tracker nawodnienia na Androida z planem**
+**Kropi - offline Android water tracker with a plan · Kropi - offline'owy tracker nawodnienia na Androida z planem**
 
 **Woda z planem.**
-Nie „pamiętaj o piciu". Konkret: wypij 250 ml o 15:10, i jeszcze 4× do 22:00 — wtedy cel będzie zrobiony.
+Nie „pamiętaj o piciu". Konkret: wypij 250 ml o 15:10, i jeszcze 4× do 22:00 - wtedy cel będzie zrobiony.
 
 [🇬🇧 English](README.en.md) · 🇵🇱 Polski
 
@@ -64,7 +64,7 @@ Nie „pamiętaj o piciu". Konkret: wypij 250 ml o 15:10, i jeszcze 4× do 22:00
 2. Otwórz go na telefonie i zezwól na instalację z tego źródła.
 3. Uruchom Kropi, zgódź się na powiadomienia i wejdź w Ustawienia.
 
-Wymagany Android 8.0 lub nowszy. Aktualizacje instalują się przez nadpisanie —
+Wymagany Android 8.0 lub nowszy. Aktualizacje instalują się przez nadpisanie -
 dane zostają.
 
 ### Budowanie ze źródeł
@@ -83,7 +83,7 @@ Aktywny.
 
 ## Licencja
 
-MIT — zobacz [LICENSE](LICENSE).
+MIT - zobacz [LICENSE](LICENSE).
 
 <br />
 
@@ -93,7 +93,7 @@ Każda apka do wody umie napisać „napij się". Kropi liczy, **ile i o której
 żeby dzień się domknął:
 
 > **💧 Serio, tak trudno?** · 10% • cel 2 500 ml
-> Wypij 250 ml o 15:40 — i jeszcze 8× do 22:00, a cel 2 500 ml będzie zrobiony.
+> Wypij 250 ml o 15:40 - i jeszcze 8× do 22:00, a cel 2 500 ml będzie zrobiony.
 
 Plan bierze Twój cel, okno picia i rozmiar szklanki, rozkłada brakujące
 mililitry na równe porcje i podaje godziny. Gdy do końca dnia zostało mało
@@ -102,7 +102,7 @@ rozwinięciu powiadomienia widzisz cały rozkład, bilans względem planu na tę
 porę i czas od ostatniego łyka.
 
 Przycisk w powiadomieniu dolewa **dokładnie tyle, ile przewiduje najbliższa
-porcja** — jedno dotknięcie i wracasz do swoich spraw.
+porcja** - jedno dotknięcie i wracasz do swoich spraw.
 
 ## ◉ Widget, który naprawdę coś mówi
 
@@ -112,7 +112,7 @@ porcja** — jedno dotknięcie i wracasz do swoich spraw.
 
 Nie sam procent i nie anonimowe słupki. Duży kafelek pokazuje **schodkową
 linię nawodnienia**: każdy skok to jeden łyk, podpisany objętością, na osi z
-godzinami i znacznikiem „teraz". Obok biegnie przerywana **linia planu** — od
+godzinami i znacznikiem „teraz". Obok biegnie przerywana **linia planu** - od
 razu widać, czy jesteś nad nią, czy pod.
 
 Do tego dwie pigułki stanu: `PONIŻEJ PLANU / 507 ml` (na pomarańczowo, gdy
@@ -120,10 +120,10 @@ odstajesz) i `NASTĘPNE / 250 ml o 12:30` z paskiem pokazującym, ile jeszcze mo
 ile porcji zostało do końca dnia.
 
 Cztery przyciski dolewania są na kafelku, więc **woda loguje się bez
-otwierania aplikacji**. Pomyłkę cofasz strzałką obok. Pasek pod przyciskami pozwala **wybrać napój** (herbata, kawa, sok…) na najbliższe dolanie, a „**＋ wpis**" otwiera pełny edytor — także na łyk z przeszłości. Widget ma trzy układy:
-pasek 4×1, kafelek 2×1 i duży 2×2 — każdy pokazuje tyle, ile się mieści.
+otwierania aplikacji**. Pomyłkę cofasz strzałką obok. Pasek pod przyciskami pozwala **wybrać napój** (herbata, kawa, sok…) na najbliższe dolanie, a „**＋ wpis**" otwiera pełny edytor - także na łyk z przeszłości. Widget ma trzy układy:
+pasek 4×1, kafelek 2×1 i duży 2×2 - każdy pokazuje tyle, ile się mieści.
 
-Widget **dopasujesz do siebie**: przytrzymaj go i wybierz „Konfiguruj", żeby każdy z czterech przycisków zapisywał to, co chcesz (np. „kawa 200" jednym dotknięciem), oraz wybrać styl — własna paleta Kropi (jasna lub ciemna wg systemu) albo **Material You** z kolorów tapety (jest też wariant „Kropi ciemny", zawsze ciemny). Napój ma też „typową porcję": kawa zapamiętuje, ile zwykle pijesz. Dotknięcie wykresu otwiera listę dzisiejszych wpisów do poprawy, a po cofnięciu pojawia się „**Przywróć**" na kilka sekund. Dolewanie na widgecie jest **płynne**: liczby, pierścień i wykres dojeżdżają do nowej wartości w ułamku sekundy zamiast przeskakiwać (także przy dolewaniu z powiadomienia i kafelka). Gdy jesteś za planem, widget mówi wprost „Wypij teraz 250 ml", a o północy sam się zeruje. Są też dwa mniejsze widgety: **1×1 „dolej szklankę"** i **tygodniowy** z siedmioma słupkami i serią.
+Widget **dopasujesz do siebie**: przytrzymaj go i wybierz „Konfiguruj", żeby każdy z czterech przycisków zapisywał to, co chcesz (np. „kawa 200" jednym dotknięciem), oraz wybrać styl - własna paleta Kropi (jasna lub ciemna wg systemu) albo **Material You** z kolorów tapety (jest też wariant „Kropi ciemny", zawsze ciemny). Napój ma też „typową porcję": kawa zapamiętuje, ile zwykle pijesz. Dotknięcie wykresu otwiera listę dzisiejszych wpisów do poprawy, a po cofnięciu pojawia się „**Przywróć**" na kilka sekund. Dolewanie na widgecie jest **płynne**: liczby, pierścień i wykres dojeżdżają do nowej wartości w ułamku sekundy zamiast przeskakiwać (także przy dolewaniu z powiadomienia i kafelka). Gdy jesteś za planem, widget mówi wprost „Wypij teraz 250 ml", a o północy sam się zeruje. Są też dwa mniejsze widgety: **1×1 „dolej szklankę"** i **tygodniowy** z siedmioma słupkami i serią.
 
 **Ustawienia widgetu zostają w Kropi nawet po jego usunięciu**: własne kubki, stałe napoje i styl są zapamiętane osobno dla każdego rodzaju widgetu, więc nowy widget zaczyna od nich, a nie od zera (widać to w zakładce Widget, można też „zapomnieć" zapamiętane). Trafiają także do kopii zapasowej, więc wrócą po przeniesieniu na nowy telefon.
 
@@ -131,7 +131,7 @@ Widget **dopasujesz do siebie**: przytrzymaj go i wybierz „Konfiguruj", żeby 
 <img src="docs/screenshots/widget-large.png" width="330" alt="Duży widget 2×2 z wykresem dnia" />
 </div>
 
-## ◉ Kropi dogryza. Albo nie — Ty decydujesz
+## ◉ Kropi dogryza. Albo nie - Ty decydujesz
 
 Maskotka ma dwa charaktery. **Wspierający** mówi jak przyjaciel po treningu.
 **Zaczepny** nie owija w bawełnę:
@@ -141,9 +141,9 @@ Maskotka ma dwa charaktery. **Wspierający** mówi jak przyjaciel po treningu.
 > Nie będę powtarzał.
 
 Ton zaczepny ma trzy poziomy: 🙂 **delikatnie** (przytyk bez ostrych słów),
-😏 **normalnie** i 🔥 **ostro** — ten ostatni bez cenzury, więc włączasz go
+😏 **normalnie** i 🔥 **ostro** - ten ostatni bez cenzury, więc włączasz go
 świadomie. Docinek dobiera się do tego, jak daleko jesteś od celu i jak długo
-nie piłeś. Liczby i plan zostają te same, zmienia się tylko ton — także
+nie piłeś. Liczby i plan zostają te same, zmienia się tylko ton - także
 maskotki w aplikacji.
 
 Wieczorem, po zamknięciu okna picia, przychodzi **podsumowanie dnia**: bilans,
@@ -153,12 +153,12 @@ liczba łyków, seria i komentarz w wybranym tonie.
 
 Przypomnienie nie przerywa spotkania: Kropi zagląda do kalendarza w telefonie
 (tylko lokalnie, za Twoją zgodą) i czeka, aż się skończy. To samo robi, gdy masz
-włączone „Nie przeszkadzać". Przypomnienie nie przepada — odezwie się po
+włączone „Nie przeszkadzać". Przypomnienie nie przepada - odezwie się po
 wszystkim.
 
 ## ◉ Uczy się Twoich godzin
 
-Kropi zapamiętuje, o której **naprawdę** pijesz, i tam przesuwa porcje —
+Kropi zapamiętuje, o której **naprawdę** pijesz, i tam przesuwa porcje -
 zamiast rozkładać je równo co tyle samo. Ten sam cel, dwie różne osoby:
 
 ```text
@@ -166,30 +166,30 @@ ranny ptaszek   08:00  08:30  09:00  12:00  13:00  17:30
 wieczorny       09:20  16:30  18:30  19:00  19:30  20:15
 ```
 
-Pierwsza porcja nigdy nie wypada później, niż wynikałoby z równego rozkładu —
+Pierwsza porcja nigdy nie wypada później, niż wynikałoby z równego rozkładu -
 żeby „piję dopiero wieczorem" nie utrwaliło się na stałe. Nie podoba Ci się?
 Jeden przełącznik w Ustawieniach i wracasz do równego rytmu.
 
 ## ◉ Woda bez otwierania aplikacji
 
-- **Widget** — cztery przyciski na ekranie głównym, pojemności ustawiasz sam.
-- **Kafelek w Szybkich ustawieniach** — jedno dotknięcie z rozwijanego paska,
+- **Widget** - cztery przyciski na ekranie głównym, pojemności ustawiasz sam.
+- **Kafelek w Szybkich ustawieniach** - jedno dotknięcie z rozwijanego paska,
   bilans dnia w podtytule.
-- **Skróty spod ikony** — przytrzymaj ikonę i wybierz „Szklanka" albo „500 ml".
-- **Powiadomienie** — przycisk dolewa zaplanowaną porcję, drugi odkłada
+- **Skróty spod ikony** - przytrzymaj ikonę i wybierz „Szklanka" albo „500 ml".
+- **Powiadomienie** - przycisk dolewa zaplanowaną porcję, drugi odkłada
   przypomnienie o 20 minut.
 
 ## ◉ Cel policzony pod Ciebie
 
 Cel dotyczy **napojów**, nie całej wody z jedzeniem: opiera się na zaleceniach
 EFSA i NASEM (ok. 28 ml na kg z napojów), plus dodatek za ruch i upał. Jest
-**realny do wykonania** — nie przekracza ok. 300 ml na godzinę aktywnego okna, a
+**realny do wykonania** - nie przekracza ok. 300 ml na godzinę aktywnego okna, a
 w Ustawieniach widać, z czego się składa. Plan nie każe wypić więcej niż 500 ml
 naraz (nerki wydalają ok. 0,8–1 l na godzinę), a karta **Regularność** pokazuje,
 w ilu dwugodzinnych oknach faktycznie piłeś, jaka była najdłuższa przerwa i
 ostrzega, gdy wlewasz w siebie za dużo naraz.
 
-Podajesz wagę i poziom aktywności — Kropi liczy cel (28 ml na kilogram z
+Podajesz wagę i poziom aktywności - Kropi liczy cel (28 ml na kilogram z
 napojów, plus bonus za upał i wysiłek). Wolisz własną liczbę?
 Tryb ręczny i suwak. Do tego **aktywne godziny picia**, np. 8–22: w tym oknie
 działają przypomnienia i liczy się tempo, poza nim Kropi daje spokój.
@@ -200,7 +200,7 @@ Health Connect jako nawodnienie (alkohol pomijamy).
 
 ## ◉ Cel, który się dopasowuje
 
-Automatyczny cel zmienia się w ciągu dnia razem z tym, co się dzieje — i w
+Automatyczny cel zmienia się w ciągu dnia razem z tym, co się dzieje - i w
 Ustawieniach widać każdy składnik:
 
 - **Pogoda z Homebrew Weather.** Jeśli masz moją aplikację pogodową, Kropi
@@ -210,26 +210,26 @@ Ustawieniach widać każdy składnik:
 - **Trening z Health Connect.** Sesje treningowe dodają ok. 600 ml na godzinę
   (środek widełek ACSM), a po treningu przychodzi przypomnienie z konkretną
   porcją.
-- **Pytanie „jak dziś?"** — raz dziennie od południa: jak wygląda mocz (skala
+- **Pytanie „jak dziś?"** - raz dziennie od południa: jak wygląda mocz (skala
   Armstronga: jasny = dobrze nawodniony). Ciemny po wypitym celu podnosi Twój cel
-  o 3%, a bardzo jasny trzeci raz z rzędu go obniża — maksymalnie ±10%, od
+  o 3%, a bardzo jasny trzeci raz z rzędu go obniża - maksymalnie ±10%, od
   następnego dnia. Ciemny po niewypitym celu nic nie zmienia: winna jest ilość,
   nie cel.
 - **Ruch ponad zwykłą dobę.** Ten sam przełącznik (Health Connect) bierze też kroki i
   spalone kalorie z dzisiaj, odlicza te z treningów (liczy je osobny dodatek) i
   dodaje wodę za to, co przekracza Twoją zwykłą dobę (średnia z tygodnia): ok. 60 ml
-  na dodatkowy tysiąc kroków albo 0,8 ml na dodatkową kilokalorię — większa z dwóch
+  na dodatkowy tysiąc kroków albo 0,8 ml na dodatkową kilokalorię - większa z dwóch
   wartości, nie suma, do 600 ml.
 - **Alkohol i kofeina.** Alkohol się nie liczy i **podnosi dzisiejszy cel** o
   połowę swojej objętości (do 600 ml), do tego karta z ostrzeżeniem. Kawa i
   herbata liczą się normalnie do ok. 400 mg kofeiny dziennie (granica EFSA), a
-  nadwyżka — w połowie.
+  nadwyżka - w połowie.
 
 ## ◉ Podsumowanie tygodnia
 
 W niedzielę wieczorem przychodzi powiadomienie: ile dni z celem, średnia (z porównaniem
 do poprzedniego tygodnia), regularność, najlepszy dzień i **jedna konkretna wskazówka**
-wybrana z danych — np. „najsłabiej pijesz między 14:00 a 16:00”, „pierwszy łyk wypada
+wybrana z danych - np. „najsłabiej pijesz między 14:00 a 16:00”, „pierwszy łyk wypada
 średnio o 11:20” albo „alkohol w 4 dniach”. To samo jest w Historii, w karcie
 „Podsumowanie tygodnia”. Wyłączysz je w Ustawieniach.
 
@@ -268,7 +268,7 @@ Wszystkie szanują „Nie przeszkadzać", spotkania, okno aktywności i odroczen
 ## ◉ Tagi NFC
 
 Naklejka na kubku albo butelce, która po **przyłożeniu telefonu** dolewa dokładnie
-to, co w niej zapisano — np. „kawa 200 ml". W Ustawieniach wybierasz napój i
+to, co w niej zapisano - np. „kawa 200 ml". W Ustawieniach wybierasz napój i
 ilość, przykładasz telefon do tagu i gotowe (potrzebny tag co najmniej NTAG213).
 Odczyt nie wymaga żadnych uprawnień, a dwa przyłożenia tego samego tagu w ciągu
 6 sekund liczą się jako jedno. Zawartość to zwykły adres
@@ -280,7 +280,7 @@ tagów.
 Każdy zamknięty dzień ląduje w historii: ile wypite, jaki był cel, czy się
 udało. Tydzień, **kalendarz miesiąca** (każdy dzień zabarwiony wg realizacji
 celu, strzałkami cofasz się do starszych miesięcy), **ostatnie 30 dni**,
-najlepszy dzień i **seria** — liczone z prawdziwych zapisów, nie z
+najlepszy dzień i **seria** - liczone z prawdziwych zapisów, nie z
 przykładowych danych. Dotknij dnia w kalendarzu, żeby zobaczyć jego łyki,
 poprawić je albo **dopisać zapomniany**. Karta **Trendy** porównuje tydzień z
 poprzednim, pokazuje, o której zwykle pijesz pierwszą szklankę, w których
@@ -302,7 +302,7 @@ wszystko 1:1? Wyłącz „Nawodnienie netto" w Ustawieniach. Historia pokazuje,
 Jak w Szpili: **kopia codziennie** (ostatnie 14) i kopia na żądanie ląduje w
 `Pobrane/Kropi/Kopie`, a Ustawienia pokazują listę z przywracaniem. Przed
 odinstalowaniem zrób kopię, a po ponownej instalacji wybierz ją przez
-**Przywróć z pliku…** (nowa instalacja nie widzi plików poprzedniej — tak działa
+**Przywróć z pliku…** (nowa instalacja nie widzi plików poprzedniej - tak działa
 Android). To samo okno wczyta też **CSV z eksportu historii**, jeśli używasz
 starszej wersji bez kopii.
 
@@ -313,7 +313,7 @@ sumę, pakiet, wersję i podpis. Zostaje ci jedno potwierdzenie w oknie systemu.
 ## ◉ Działa ze Szpilą
 
 Masz [Szpilę](https://github.com/pi0trdotsys/Glow-Habit-Widget)? Woda logowana
-w Kropi **trafia do niej sama** — koniec z wpisywaniem tego samego dwa razy.
+w Kropi **trafia do niej sama** - koniec z wpisywaniem tego samego dwa razy.
 Każde dolanie odświeża zadanie i widżety Szpili od razu, nawet gdy jest
 zamknięta. Dane przechodzą lokalnie, przez dostawcę chronionego podpisem
 aplikacji: czyta je wyłącznie Szpila, nic nie wychodzi z telefonu. Warunek: obie
@@ -335,7 +335,7 @@ mają opisy dla TalkBacka, a elementy dotykowe mają co najmniej 48 dp.
 ## ▸ Pierwsze 2 minuty, które robią różnicę
 
 Przy pierwszym uruchomieniu Kropi przeprowadzi Cię przez to samo w czterech
-ekranach (cel, godziny, ton, powiadomienia, widget) — poniżej ściąga, gdzie
+ekranach (cel, godziny, ton, powiadomienia, widget) - poniżej ściąga, gdzie
 wszystko potem zmienisz.
 
 |     | Gdzie                                                        | Po co                                                 |
@@ -377,10 +377,10 @@ bierze z Homebrew Weather lokalnie, bez internetu.
 
 Repozytorium trzyma dwie rzeczy renderujące ten sam design:
 
-- **`android/`** — właściwa aplikacja: Kotlin, Jetpack Compose, widget w
+- **`android/`** - właściwa aplikacja: Kotlin, Jetpack Compose, widget w
   Glance, stan w DataStore, przypomnienia na WorkManagerze. Sieć tylko do
   sprawdzania i pobierania aktualizacji z GitHuba.
-- **`src/`** — makieta webowa (TanStack Start + React), z której wziął się
+- **`src/`** - makieta webowa (TanStack Start + React), z której wziął się
   design systemu: paleta, pierścień postępu, maskotka i układ kafelków.
 
 Wybrane miejsca w kodzie:
@@ -391,7 +391,7 @@ Wybrane miejsca w kodzie:
 | [`data/HydrationRepository.kt`](android/app/src/main/kotlin/com/kropi/hydration/data/HydrationRepository.kt) | Stan dnia, historia 400 dni, seria, profil godzinowy |
 | [`data/SnarkContent.kt`](android/app/src/main/kotlin/com/kropi/hydration/data/SnarkContent.kt) | Druga osobowość Kropi: tytuły, docinki i zamknięcia w trzech poziomach ostrości |
 | [`widget/HydrationWidget.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/HydrationWidget.kt) | Widget Glance w `SizeMode.Exact`; stan zbierany jako `Flow` **wewnątrz** `provideContent` |
-| [`widget/WidgetGraphics.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/WidgetGraphics.kt) | `IntakeChart` — wykres dnia rysowany tym samym kodem na bitmapie (widget) i na `Canvas` (aplikacja) |
+| [`widget/WidgetGraphics.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/WidgetGraphics.kt) | `IntakeChart` - wykres dnia rysowany tym samym kodem na bitmapie (widget) i na `Canvas` (aplikacja) |
 | [`backup/BackupStore.kt`](android/app/src/main/kotlin/com/kropi/hydration/backup/BackupStore.kt) | Kopie w `Download/Kropi/Kopie` przez MediaStore, kopia dzienna z rotacją 14; format w `BackupFormat.kt` |
 | [`update/UpdateManager.kt`](android/app/src/main/kotlin/com/kropi/hydration/update/UpdateManager.kt) | Aktualizacje z wydań GitHuba: pobranie, SHA-256, kontrola pakietu/wersji/podpisu, instalator systemu |
 | [`export/HydrationExportProvider.kt`](android/app/src/main/kotlin/com/kropi/hydration/export/HydrationExportProvider.kt) | Dostawca tylko do odczytu dla Szpili, chroniony uprawnieniem na poziomie podpisu |
@@ -404,7 +404,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
 Wymagany JDK 21 i Android SDK 36. **Podpis:** `android/keystore.properties`
-(poza gitem; `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) — ten sam
+(poza gitem; `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) - ten sam
 klucz co w Szpili, bo uprawnienie `READ_HYDRATION` ma poziom `signature` i bez
 zgodnego podpisu Szpila nie dostanie żadnych danych. Bez tego pliku build
 wraca do klucza debug (instaluje się, ale z Szpilą nie rozmawia). Jeden klucz
