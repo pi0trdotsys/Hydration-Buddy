@@ -4,10 +4,10 @@
 
 # Kropi (Hydration-Buddy)
 
-**Kropi — offline Android water tracker with a plan · Kropi — offline'owy tracker nawodnienia na Androida z planem**
+**Kropi - offline Android water tracker with a plan · Kropi - offline'owy tracker nawodnienia na Androida z planem**
 
 **Water, with a plan.**
-Not "remember to drink". Something you can act on: 250 ml at 3:10 pm, four more by 10 pm — and the day is done.
+Not "remember to drink". Something you can act on: 250 ml at 3:10 pm, four more by 10 pm - and the day is done.
 
 🇬🇧 English · [🇵🇱 Polski](README.md)
 
@@ -64,7 +64,7 @@ Not "remember to drink". Something you can act on: 250 ml at 3:10 pm, four more 
 2. Open it on your phone and allow installs from that source.
 3. Launch Kropi, accept notifications and head into Settings.
 
-Android 8.0 or newer. Updates install over the top — your data stays put.
+Android 8.0 or newer. Updates install over the top - your data stays put.
 
 ### Build from source
 
@@ -82,12 +82,12 @@ Active.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
 
 <br />
 
 > **Heads up:** the app itself speaks Polish only for now. The screenshots and
-> quotes below are translated. English is next on the list — the groundwork is
+> quotes below are translated. English is next on the list - the groundwork is
 > there, the strings just need a second language.
 
 <br />
@@ -98,7 +98,7 @@ Every water app can type "drink something". Kropi works out **how much and
 when**, so the day actually closes:
 
 > **💧 Really, is it that hard?** · 10% • goal 2,500 ml
-> Drink 250 ml at 3:40 pm — plus eight more by 10 pm, and 2,500 ml is done.
+> Drink 250 ml at 3:40 pm - plus eight more by 10 pm, and 2,500 ml is done.
 
 The plan takes your goal, your drinking window and your glass size, splits what
 is missing into even portions and hands you the times. When the day is running
@@ -106,7 +106,7 @@ out, it makes the portions bigger instead of promising a goal you cannot hit.
 Expand the notification and you get the whole schedule, where you stand against
 the pace for this hour, and how long it has been since your last sip.
 
-The action button logs **exactly the portion the plan calls for** — one tap and
+The action button logs **exactly the portion the plan calls for** - one tap and
 you are back to whatever you were doing.
 
 ## ◉ A widget that actually tells you something
@@ -125,10 +125,10 @@ and `NEXT / 250 ml at 12:30`. The footer carries your streak, the last logged
 sip and how many portions are left today.
 
 Four log buttons live on the tile, so **water gets logged without opening the
-app**. Tapped the wrong one? Undo sits right next to them. A strip below the buttons lets you **pick a drink** (tea, coffee, juice…) for the next pour, and "**＋ wpis**" opens the full editor — past sips included. Three layouts —
-a 4×1 bar, a 2×1 tile and a full 2×2 — each showing as much as it can fit.
+app**. Tapped the wrong one? Undo sits right next to them. A strip below the buttons lets you **pick a drink** (tea, coffee, juice…) for the next pour, and "**＋ wpis**" opens the full editor - past sips included. Three layouts -
+a 4×1 bar, a 2×1 tile and a full 2×2 - each showing as much as it can fit.
 
-The widget is **yours to tune**: long-press it and pick "Configure" to decide what each of the four buttons logs (say, "coffee 200" in one tap) and to choose a style — Kropi's own palette (light or dark per system) or **Material You** colours from your wallpaper (plus an always-dark "Kropi dark" variant). Drinks also remember a "typical portion". Tapping the chart opens today's entries for fixing, and after an undo a **Restore** option sits there for a few seconds. Pouring on the widget is **smooth**: the numbers, the ring and the chart glide to the new value in a fraction of a second instead of jumping (also when you pour from the notification or the tile). When you're behind plan the widget says plainly "Drink 250 ml now", and it resets itself at midnight. Two smaller widgets are available too: a **1×1 "pour a glass"** and a **weekly** one with seven bars and your streak.
+The widget is **yours to tune**: long-press it and pick "Configure" to decide what each of the four buttons logs (say, "coffee 200" in one tap) and to choose a style - Kropi's own palette (light or dark per system) or **Material You** colours from your wallpaper (plus an always-dark "Kropi dark" variant). Drinks also remember a "typical portion". Tapping the chart opens today's entries for fixing, and after an undo a **Restore** option sits there for a few seconds. Pouring on the widget is **smooth**: the numbers, the ring and the chart glide to the new value in a fraction of a second instead of jumping (also when you pour from the notification or the tile). When you're behind plan the widget says plainly "Drink 250 ml now", and it resets itself at midnight. Two smaller widgets are available too: a **1×1 "pour a glass"** and a **weekly** one with seven bars and your streak.
 
 **The widget's settings stay in Kropi even after you remove it**: your own bottles, fixed drinks and style are remembered per kind of widget, so a new widget starts from them instead of from scratch (see the Widget tab, where you can also "forget" them). They are part of the backup too, so they come back when you move to a new phone.
 
@@ -136,7 +136,7 @@ The widget is **yours to tune**: long-press it and pick "Configure" to decide wh
 <img src="docs/screenshots/widget-large.png" width="330" alt="Large 2×2 widget with the day's chart" />
 </div>
 
-## ◉ Kropi bites. Or doesn't — your call
+## ◉ Kropi bites. Or doesn't - your call
 
 The mascot has two personalities. **Supportive** talks to you like a friend
 after a workout. **Snarky** does not sugar-coat anything:
@@ -146,9 +146,9 @@ after a workout. **Snarky** does not sugar-coat anything:
 > myself.
 
 Snark comes in three levels: 🙂 **mild** (a jab, no harsh words), 😏 **normal**
-and 🔥 **savage** — that last one is uncensored, so you turn it on deliberately.
+and 🔥 **savage** - that last one is uncensored, so you turn it on deliberately.
 The line is picked from how far you are from your goal and how long you have
-gone dry. The numbers and the plan stay the same; only the tone changes — the
+gone dry. The numbers and the plan stay the same; only the tone changes - the
 mascot inside the app included.
 
 In the evening, once your drinking window closes, a **daily wrap-up** arrives:
@@ -159,7 +159,7 @@ picked.
 
 A reminder won't interrupt a meeting: Kropi peeks at the calendar on your phone
 (locally only, with your permission) and waits until it ends. It does the same
-while "Do not disturb" is on. The reminder isn't lost — it speaks up afterwards.
+while "Do not disturb" is on. The reminder isn't lost - it speaks up afterwards.
 
 ## ◉ It learns your hours
 
@@ -172,30 +172,30 @@ early riser   08:00  08:30  09:00  12:00  13:00  17:30
 night owl     09:20  16:30  18:30  19:00  19:30  20:15
 ```
 
-The first portion never lands later than an even split would put it — so "I
+The first portion never lands later than an even split would put it - so "I
 only drink in the evening" doesn't get baked in for good. Not your thing? One
 switch in Settings and the even rhythm is back.
 
 ## ◉ Water without opening the app
 
-- **Widget** — four buttons on your home screen, volumes are yours to set.
-- **Quick Settings tile** — one tap from the shade, with the day's balance in
+- **Widget** - four buttons on your home screen, volumes are yours to set.
+- **Quick Settings tile** - one tap from the shade, with the day's balance in
   the subtitle.
-- **Launcher shortcuts** — long-press the icon and pick "Glass" or "500 ml".
-- **Notification** — one button logs the planned portion, the other snoozes the
+- **Launcher shortcuts** - long-press the icon and pick "Glass" or "500 ml".
+- **Notification** - one button logs the planned portion, the other snoozes the
   reminder for 20 minutes.
 
 ## ◉ A goal calculated for you
 
 The goal covers **drinks**, not all water including food: it follows EFSA and
 NASEM recommendations (about 28 ml per kg from drinks), plus an allowance for
-activity and heat. It is **realistic to actually do** — capped at about 300 ml
-per hour of your active window — and Settings shows what it's made of. The plan
+activity and heat. It is **realistic to actually do** - capped at about 300 ml
+per hour of your active window - and Settings shows what it's made of. The plan
 never asks for more than 500 ml at once (kidneys clear about 0.8–1 l an hour),
 and the **Regularity** card shows in how many two-hour windows you really drank,
 your longest gap, and warns when you pour in too much at once.
 
-Give it your weight and your activity level — Kropi works out the goal (28 ml
+Give it your weight and your activity level - Kropi works out the goal (28 ml
 per kilogram from drinks, plus a bump for heat and effort). Prefer your own number? Manual mode with a slider. On top of that,
 **active drinking hours**, say 8 am to 10 pm: reminders and pace only count
 inside that window, outside it Kropi leaves you alone.
@@ -206,7 +206,7 @@ to Health Connect as hydration (alcohol is skipped).
 
 ## ◉ A goal that adapts
 
-The automatic goal changes during the day with what's going on — and Settings
+The automatic goal changes during the day with what's going on - and Settings
 shows every component:
 
 - **Weather from Homebrew Weather.** If you run my weather app, Kropi reads the
@@ -215,16 +215,16 @@ shows every component:
   the forecast is older than 36 hours, your manual temperature choice stays.
 - **Workouts from Health Connect.** Sessions add about 600 ml an hour (the middle
   of the ACSM range), and a reminder with a concrete portion follows the workout.
-- **The "how are you today?" question** — once a day from noon: what colour is
+- **The "how are you today?" question** - once a day from noon: what colour is
   your urine (Armstrong scale: pale = well hydrated). Dark after hitting the goal
-  raises your goal by 3%, and very pale three times in a row lowers it — at most
+  raises your goal by 3%, and very pale three times in a row lowers it - at most
   ±10%, from the next day. Dark after missing the goal changes nothing: the
   amount is to blame, not the goal.
 - **Movement above your usual day.** The same Health Connect switch also takes
   today's steps and active calories, subtracts the ones from workouts (a separate
   allowance covers those) and adds water for whatever goes beyond your usual day (the
   week's average): about 60 ml per extra thousand steps or 0.8 ml per extra kilocalorie
-  — the larger of the two, not the sum, up to 600 ml.
+  - the larger of the two, not the sum, up to 600 ml.
 - **Alcohol and caffeine.** Alcohol doesn't count and **raises today's goal** by
   half its volume (up to 600 ml), plus a warning card. Coffee and tea count
   normally up to about 400 mg of caffeine a day (EFSA's limit), and the excess at
@@ -233,7 +233,7 @@ shows every component:
 ## ◉ A weekly summary
 
 On Sunday evening a notification arrives: days on goal, the average (compared with the
-week before), regularity, your best day and **one concrete tip** picked from the data —
+week before), regularity, your best day and **one concrete tip** picked from the data -
 say "you drink least between 2 pm and 4 pm", "your first sip comes at 11:20 on average" or
 "alcohol on 4 days". The same is in History, in the "Weekly summary" card. You can turn it
 off in Settings.
@@ -272,7 +272,7 @@ All of them respect Do Not Disturb, meetings, your active window and snoozing.
 ## ◉ NFC tags
 
 A sticker on a cup or bottle that logs exactly what's written on it when you
-**tap your phone** — say "coffee 200 ml". In Settings you pick the drink and the
+**tap your phone** - say "coffee 200 ml". In Settings you pick the drink and the
 amount, hold the phone to the tag, done (you need at least an NTAG213). Reading
 needs no permissions, and two taps of the same tag within 6 seconds count as one.
 The content is a plain address, `kropi://add?ml=250&drink=COFFEE`, so any tag app
@@ -283,7 +283,7 @@ can write one too.
 Every closed day goes into history: how much you drank, what the goal was,
 whether you made it. The week, a **month calendar** (every day tinted by how
 close you got, arrows take you back through older months), the **last 30
-days**, your best day and your **streak** — all computed from real entries, not
+days**, your best day and your **streak** - all computed from real entries, not
 from sample data. Tap a day in the calendar to see its sips, fix them or **add
 a forgotten one**; a **Trends** card compares this week with the last, shows when you usually
 have your first glass, which hours you drink the most in and which weekdays go
@@ -304,7 +304,7 @@ drink** over the last 30 days.
 Same as Szpila: a **daily copy** (last 14) and on-demand copies go to
 `Download/Kropi/Kopie`, and Settings lists them with restore. Make a copy before
 uninstalling, and after reinstalling pick it with **Restore from file…** (a fresh
-install can't see the previous one's files — that's how Android works). The same
+install can't see the previous one's files - that's how Android works). The same
 dialog also loads a **CSV from the history export**, if you were on an older
 version without backups.
 
@@ -316,7 +316,7 @@ dialog.
 ## ◉ Works with Szpila
 
 Running [Szpila](https://github.com/pi0trdotsys/Glow-Habit-Widget)? Water logged
-in Kropi **lands there by itself** — no more typing the same thing twice. Every
+in Kropi **lands there by itself** - no more typing the same thing twice. Every
 entry refreshes Szpila's habit and widgets right away, even while it is closed.
 The data travels locally, through a provider guarded by a signature-level
 permission: only Szpila can read it, and nothing leaves your phone. The one
@@ -338,7 +338,7 @@ targets are at least 48 dp.
 ## ▸ The first two minutes that matter
 
 On first launch Kropi walks you through the same in four screens (goal, hours,
-tone, notifications, widget) — below is a cheat sheet of where to change it all later.
+tone, notifications, widget) - below is a cheat sheet of where to change it all later.
 
 |     | Where                                                        | Why                                                |
 | --- | ------------------------------------------------------------ | -------------------------------------------------- |
@@ -352,7 +352,7 @@ tone, notifications, widget) — below is a cheat sheet of where to change it al
 
 ## ▸ Your data is yours
 
-Everything stays on the phone. **No account, no cloud, no ads, no tracking** —
+Everything stays on the phone. **No account, no cloud, no ads, no tracking** -
 the internet is used only to ask GitHub whether a newer version exists (no data
 about you). Export your history to CSV whenever you like, and back everything up
 with one tap. The only thing that ever leaves Kropi is the water handed locally
@@ -379,10 +379,10 @@ Weather locally, without the internet.
 
 The repository holds two things rendering the same design:
 
-- **`android/`** — the real app: Kotlin, Jetpack Compose, a Glance widget,
+- **`android/`** - the real app: Kotlin, Jetpack Compose, a Glance widget,
   state in DataStore, reminders on WorkManager. The network is used only to
   check for and download updates from GitHub.
-- **`src/`** — the web mockup (TanStack Start + React) the design system came
+- **`src/`** - the web mockup (TanStack Start + React) the design system came
   from: palette, progress ring, mascot and tile layout.
 
 Where the interesting parts live:
@@ -393,7 +393,7 @@ Where the interesting parts live:
 | [`data/HydrationRepository.kt`](android/app/src/main/kotlin/com/kropi/hydration/data/HydrationRepository.kt) | Today's state, 400 days of history, streak, hourly profile |
 | [`data/SnarkContent.kt`](android/app/src/main/kotlin/com/kropi/hydration/data/SnarkContent.kt) | Kropi's second personality: titles, jabs and closers across three snark levels |
 | [`widget/HydrationWidget.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/HydrationWidget.kt) | The Glance widget in `SizeMode.Exact`; state collected as a `Flow` **inside** `provideContent` |
-| [`widget/WidgetGraphics.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/WidgetGraphics.kt) | `IntakeChart` — the day's chart drawn by the same code onto a bitmap (widget) and a `Canvas` (app) |
+| [`widget/WidgetGraphics.kt`](android/app/src/main/kotlin/com/kropi/hydration/widget/WidgetGraphics.kt) | `IntakeChart` - the day's chart drawn by the same code onto a bitmap (widget) and a `Canvas` (app) |
 | [`backup/BackupStore.kt`](android/app/src/main/kotlin/com/kropi/hydration/backup/BackupStore.kt) | Copies in `Download/Kropi/Kopie` via MediaStore, daily copy rotated to 14; format in `BackupFormat.kt` |
 | [`update/UpdateManager.kt`](android/app/src/main/kotlin/com/kropi/hydration/update/UpdateManager.kt) | Updates from GitHub releases: download, SHA-256, package/version/signature check, system installer |
 | [`export/HydrationExportProvider.kt`](android/app/src/main/kotlin/com/kropi/hydration/export/HydrationExportProvider.kt) | Read-only provider for Szpila, guarded by a signature-level permission |
@@ -406,7 +406,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
 JDK 21 and Android SDK 36 required. **Signing:** `android/keystore.properties`
-(git-ignored; `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) — the same
+(git-ignored; `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) - the same
 key as Szpila's, because the `READ_HYDRATION` permission is `signature`-level and
 Szpila gets no data without a matching signature. Without that file the build
 falls back to the debug key (it installs, but won't talk to Szpila). One key for
