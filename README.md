@@ -2,12 +2,14 @@
 
 <img src="docs/kropi.svg" width="104" alt="Kropi" />
 
-# Kropi
+# Kropi (Hydration-Buddy)
+
+**Kropi — offline Android water tracker with a plan · Kropi — offline'owy tracker nawodnienia na Androida z planem**
 
 **Woda z planem.**
 Nie „pamiętaj o piciu". Konkret: wypij 250 ml o 15:10, i jeszcze 4× do 22:00 — wtedy cel będzie zrobiony.
 
-**Polski** · [English](README.en.md)
+[🇬🇧 English](README.en.md) · 🇵🇱 Polski
 
 <br />
 
@@ -16,6 +18,10 @@ Nie „pamiętaj o piciu". Konkret: wypij 250 ml o 15:10, i jeszcze 4× do 22:00
 ![Android](https://img.shields.io/badge/Android-8%2B-00DFE8?style=for-the-badge&labelColor=020F19)
 &nbsp;
 ![Offline](https://img.shields.io/badge/100%25-offline-00DFE8?style=for-the-badge&labelColor=020F19)
+&nbsp;
+[![CI](https://github.com/pi0trdotsys/Hydration-Buddy/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Hydration-Buddy/actions/workflows/ci.yml)
+&nbsp;
+[![License](https://img.shields.io/github/license/pi0trdotsys/Hydration-Buddy)](LICENSE)
 
 <br />
 
@@ -26,6 +32,58 @@ Nie „pamiętaj o piciu". Konkret: wypij 250 ml o 15:10, i jeszcze 4× do 22:00
 <img src="docs/screenshots/app-settings.png" width="240" alt="Ton powiadomień i ostrość docinków" />
 
 </div>
+
+<br />
+
+## Funkcje
+
+- Plan zamiast przypomnień: konkretne ilości i godziny na resztę dnia; porcje rosną, gdy zostaje mało czasu.
+- Przycisk w powiadomieniu dolewa dokładnie najbliższą zaplanowaną porcję.
+- Widgety na ekran główny: pasek 4×1, kafelek 2×1 i duży 2×2 z wykresem dnia oraz widgety 1×1 i tygodniowy; konfigurowalne przyciski, Material You.
+- Woda bez otwierania aplikacji: kafelek w Szybkich ustawieniach, skróty spod ikony, tagi NFC (`kropi://add?ml=250&drink=COFFEE`).
+- Dwie osobowości maskotki: wspierająca albo zaczepna (trzy poziomy).
+- Cel policzony z wagi i aktywności (ok. 28 ml/kg z napojów), korygowany o pogodę (Homebrew Weather), trening i kroki (Health Connect), rodzaj napoju, alkohol i kofeinę.
+- Uczy się Twoich godzin picia; przypomnienia szanują spotkania, „Nie przeszkadzać” i okno aktywności.
+- Seria z tarczami, podsumowanie tygodnia, historia z kalendarzem miesiąca i trendami, eksport CSV.
+- Codzienne kopie zapasowe (ostatnie 14) z przywracaniem; aktualizacje w aplikacji weryfikowane sumą SHA-256, pakietem, wersją i podpisem.
+- Przekazuje wodę do [Szpili](https://github.com/pi0trdotsys/Glow-Habit-Widget) lokalnie na telefonie.
+- 100% offline: bez konta, chmury, reklam i śledzenia.
+
+## Technologie
+
+- **Aplikacja Android (`android/`):** Kotlin, Jetpack Compose (Material 3), widgety Glance, Room, DataStore, WorkManager, klient Health Connect. minSdk 26, compile/target SDK 36.
+- **Makieta webowa (`src/`):** TanStack Start + React, uruchamiana przez Bun.
+- **CI/CD:** GitHub Actions (testy, lint, build debug; workflow wydań).
+
+## Jak zacząć
+
+### Instalacja APK
+
+1. Pobierz plik **`kropi-hydration-….apk`** z
+   [Releases](https://github.com/pi0trdotsys/Hydration-Buddy/releases/latest).
+2. Otwórz go na telefonie i zezwól na instalację z tego źródła.
+3. Uruchom Kropi, zgódź się na powiadomienia i wejdź w Ustawienia.
+
+Wymagany Android 8.0 lub nowszy. Aktualizacje instalują się przez nadpisanie —
+dane zostają.
+
+### Budowanie ze źródeł
+
+```bash
+cd android
+./gradlew :app:assembleRelease
+./gradlew :app:testReleaseUnitTest
+```
+
+Wymagany JDK 21 i Android SDK 36. Podpis i makietę webową (`bun install && bun run dev`) opisuje sekcja *Dla programistów* na końcu strony.
+
+## Status projektu
+
+Aktywny.
+
+## Licencja
+
+MIT — zobacz [LICENSE](LICENSE).
 
 <br />
 
@@ -273,16 +331,6 @@ Interfejs, powiadomienia, widgety i teksty maskotki są w dwóch językach. Jęz
 wybierzesz w ustawieniach Androida (**Aplikacje → Kropi → Język**) albo
 zostawisz taki jak w telefonie. Aplikacja uwzględnia czytniki ekranu: przyciski
 mają opisy dla TalkBacka, a elementy dotykowe mają co najmniej 48 dp.
-
-## ▸ Instalacja
-
-1. Pobierz plik **`kropi-hydration-….apk`** z
-   [Releases](https://github.com/pi0trdotsys/Hydration-Buddy/releases/latest).
-2. Otwórz go na telefonie i zezwól na instalację z tego źródła.
-3. Uruchom Kropi, zgódź się na powiadomienia i wejdź w Ustawienia.
-
-Wymagany Android 8.0 lub nowszy. Aktualizacje instalują się przez nadpisanie —
-dane zostają.
 
 ## ▸ Pierwsze 2 minuty, które robią różnicę
 
