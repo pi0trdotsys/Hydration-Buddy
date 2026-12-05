@@ -2,12 +2,14 @@
 
 <img src="docs/kropi.svg" width="104" alt="Kropi" />
 
-# Kropi
+# Kropi (Hydration-Buddy)
+
+**Kropi — offline Android water tracker with a plan · Kropi — offline'owy tracker nawodnienia na Androida z planem**
 
 **Water, with a plan.**
 Not "remember to drink". Something you can act on: 250 ml at 3:10 pm, four more by 10 pm — and the day is done.
 
-[Polski](README.md) · **English**
+🇬🇧 English · [🇵🇱 Polski](README.md)
 
 <br />
 
@@ -16,6 +18,10 @@ Not "remember to drink". Something you can act on: 250 ml at 3:10 pm, four more 
 ![Android](https://img.shields.io/badge/Android-8%2B-00DFE8?style=for-the-badge&labelColor=020F19)
 &nbsp;
 ![Offline](https://img.shields.io/badge/100%25-offline-00DFE8?style=for-the-badge&labelColor=020F19)
+&nbsp;
+[![CI](https://github.com/pi0trdotsys/Hydration-Buddy/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Hydration-Buddy/actions/workflows/ci.yml)
+&nbsp;
+[![License](https://img.shields.io/github/license/pi0trdotsys/Hydration-Buddy)](LICENSE)
 
 <br />
 
@@ -26,6 +32,57 @@ Not "remember to drink". Something you can act on: 250 ml at 3:10 pm, four more 
 <img src="docs/screenshots/app-settings.png" width="240" alt="Notification tone and snark level" />
 
 </div>
+
+<br />
+
+## Features
+
+- A plan instead of nagging: concrete amounts and times for the rest of the day; portions grow when little time is left.
+- The notification button logs exactly the next planned portion.
+- Home-screen widgets: 4×1 bar, 2×1 tile and large 2×2 with the day's intake chart, plus 1×1 and weekly widgets; configurable buttons, Material You.
+- Water without opening the app: Quick Settings tile, launcher shortcuts, NFC tags (`kropi://add?ml=250&drink=COFFEE`).
+- Two mascot personalities: supportive or snarky (three levels).
+- A goal calculated from weight and activity (about 28 ml/kg of drinks), adjusted for weather (Homebrew Weather), workouts and steps (Health Connect), drink type, alcohol and caffeine.
+- Learns your drinking hours; reminders respect meetings, Do Not Disturb and your active window.
+- Streak with shields, weekly summary, history with month calendar and trends, CSV export.
+- Daily backups (last 14) with restore; in-app updates verified by SHA-256, package, version and signature.
+- Shares water with [Szpila](https://github.com/pi0trdotsys/Glow-Habit-Widget) locally on the phone.
+- 100% offline: no account, no cloud, no ads, no tracking.
+
+## Tech stack
+
+- **Android app (`android/`):** Kotlin, Jetpack Compose (Material 3), Glance app widgets, Room, DataStore, WorkManager, Health Connect client. minSdk 26, compile/target SDK 36.
+- **Web mockup (`src/`):** TanStack Start + React, run with Bun.
+- **CI/CD:** GitHub Actions (tests, lint, debug build; release workflow).
+
+## Getting started
+
+### Install the APK
+
+1. Grab the **`kropi-hydration-….apk`** file from
+   [Releases](https://github.com/pi0trdotsys/Hydration-Buddy/releases/latest).
+2. Open it on your phone and allow installs from that source.
+3. Launch Kropi, accept notifications and head into Settings.
+
+Android 8.0 or newer. Updates install over the top — your data stays put.
+
+### Build from source
+
+```bash
+cd android
+./gradlew :app:assembleRelease
+./gradlew :app:testReleaseUnitTest
+```
+
+JDK 21 and Android SDK 36 required. Signing and the web mockup (`bun install && bun run dev`) are described in *For developers* at the bottom of this page.
+
+## Project status
+
+Active.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 <br />
 
@@ -277,15 +334,6 @@ The interface, notifications, widgets and the mascot's lines come in two languag
 Pick one in Android's settings (**Apps → Kropi → Language**) or leave it to follow
 the phone. Screen readers are supported: buttons have TalkBack labels and touch
 targets are at least 48 dp.
-
-## ▸ Install
-
-1. Grab the **`kropi-hydration-….apk`** file from
-   [Releases](https://github.com/pi0trdotsys/Hydration-Buddy/releases/latest).
-2. Open it on your phone and allow installs from that source.
-3. Launch Kropi, accept notifications and head into Settings.
-
-Android 8.0 or newer. Updates install over the top — your data stays put.
 
 ## ▸ The first two minutes that matter
 
