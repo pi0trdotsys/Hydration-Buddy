@@ -1,0 +1,1 @@
+First release on Google Play: a drinking plan with exact times, widgets, a Quick Settings tile, NFC tags and optional Health Connect. No account and no internet access.

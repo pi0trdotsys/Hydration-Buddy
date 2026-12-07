@@ -13,4 +13,7 @@
     <string name="shortcut_bottle_long">Dolej 500 ml wody</string>
     <string name="permission_read_hydration_label">Odczyt nawodnienia z Kropi</string>
     <string name="permission_read_hydration_desc">Pozwala odczytać dzisiejszą ilość wypitej wody i cel z aplikacji Kropi.</string>
+    <string name="settings_privacy_title">Prywatność</string>
+    <string name="settings_privacy_body">Dane zostają na telefonie: bez konta, bez reklam, bez analityki. Szczegóły w polityce prywatności.</string>
+    <string name="settings_privacy_open">Polityka prywatności</string>
 </resources>

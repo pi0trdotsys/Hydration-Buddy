@@ -1,0 +1,36 @@
+Kropi doesn't say "remember to drink". Kropi works out how much and when: "Drink 250 ml at 15:10, plus 4 more by 22:00, and your goal is done."
+
+A PLAN INSTEAD OF REMINDERS
+• The missing millilitres are spread into portions with exact times; when little of the day is left, portions grow instead of promising an impossible goal
+• A button in the notification pours exactly the planned portion, another snoozes the reminder
+• Kropi learns when you really drink and shifts portions there
+
+WATER WITHOUT OPENING THE APP
+• 4×1, 2×1 and 2×2 widgets with a day chart and quick-add buttons
+• A Quick Settings tile and shortcuts from the app icon
+• Your own cups and drinks on the buttons, Material You theming
+
+A GOAL WORKED OUT FOR YOU
+• Goal from drinks (about 28 ml per kg, following EFSA and NASEM guidance) plus extra for activity and heat; Settings shows every component
+• Active drinking hours: outside them you get peace and quiet
+• Optional Health Connect: weight, steps and workouts set the goal, and the water you drink is written back
+
+TWO PERSONALITIES
+• Supportive or snarky: you pick the tone and how sharp the jabs are. Numbers and plan stay the same.
+
+QUIET WHEN IT MATTERS
+• Reminders wait until a calendar meeting ends and respect Do Not Disturb (calendar is read locally only, with your consent)
+
+HISTORY AND MOTIVATION
+• Month calendar, last 30 days, trends and a weekly summary
+• Streak with shields: one bad day doesn't reset your streak
+• Different drinks with their own hydration factor, notes, CSV export
+• Backups on your phone and restore from file
+
+NFC TAGS
+• A sticker on your cup or bottle logs a saved portion when you tap your phone
+
+PRIVACY
+No account, no ads, no analytics. Your data stays on your phone, and the Google Play version has no internet access.
+
+Kropi is not a medical device and does not replace a doctor's advice.

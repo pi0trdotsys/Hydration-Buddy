@@ -13,4 +13,7 @@
     <string name="shortcut_bottle_long">Pour 500 ml of water</string>
     <string name="permission_read_hydration_label">Read hydration from Kropi</string>
     <string name="permission_read_hydration_desc">Lets an app read today\'s amount of water drunk and the goal from Kropi.</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_body">Your data stays on your phone: no account, no ads, no analytics. Details in the privacy policy.</string>
+    <string name="settings_privacy_open">Privacy policy</string>
 </resources>
