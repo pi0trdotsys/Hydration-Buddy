@@ -23,21 +23,21 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       # Robolectric pobiera android-all z Maven Central w trakcie testów, a Maven potrafi odpowiedzieć 429
       # (limit zapytań dla adresów runnerów) i wtedy padają wszystkie testy UI. Trzymamy jary w cache;
       # zapis także po nieudanym biegu, żeby kolejny bieg nie zaczynał od zera.
       - name: Cache Robolectric (android-all)
         id: robolectric-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-android-all-${{ hashFiles('android/app/build.gradle.kts') }}
@@ -55,7 +55,7 @@ jobs:
 
       - name: Zapisz cache Robolectric
         if: always() && steps.robolectric-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-android-all-${{ hashFiles('android/app/build.gradle.kts') }}
@@ -86,7 +86,7 @@ jobs:
 
       - name: Raporty z testów i lintu
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: raporty
           path: |
@@ -94,7 +94,7 @@ jobs:
             android/app/build/reports/lint-results-*.html
 
       - name: APK debug (github)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: kropi-debug-apk
           path: android/app/build/outputs/apk/github/debug/app-github-debug.apk
@@ -111,14 +111,14 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
       - name: Włącz KVM
         working-directory: .
@@ -128,7 +128,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: connectedDebugAndroidTest
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           arch: x86_64
