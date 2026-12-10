@@ -56,7 +56,7 @@ jobs:
         run: |
           stable=0
           for i in $(seq 1 160); do
-            runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=100" --jq '[.workflow_runs[] | select(.id != ( | tonumber))]')
+            runs=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=100" --jq '[.workflow_runs[] | select(.id != (env.SELF | tonumber))]')
             total=$(jq 'length' <<<"$runs")
             pending=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
             failed=$(jq '[.[] | select(.status == "completed" and ((.conclusion == "success" or .conclusion == "skipped" or .conclusion == "neutral") | not))] | length' <<<"$runs")
