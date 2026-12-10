@@ -322,7 +322,7 @@ private val SNARK_JABS_MILD_EN: List<String> = listOf(
 )
 
 private val SNARK_JABS_SAVAGE_EN: List<String> = listOf(
-    "Damn it, this is water, not a quantum physics exam. Pour it and drink it.",
+    "Fuck, this is water, not a quantum physics exam. Pour it and drink it.",
     "Your body is sending an SOS and you decide it can wait. Brilliant.",
     "If laziness hydrated, you'd be an ocean. Sadly it doesn't.",
     "You're seriously going to lose to a task a two-year-old can do?",
