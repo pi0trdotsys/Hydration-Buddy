@@ -1,7 +1,9 @@
 name: Wydanie
 
 # Tag vX.Y.Z buduje podpisany APK i dołącza go do wydania na GitHubie.
-# Potrzebne sekrety — patrz docs/RELEASING.md.
+# Potrzebne sekrety — patrz docs/RELEASING.md. Pierwszy krok sprawdza (tylko obecność, nigdy wartości),
+# czy wszystkie cztery są ustawione, i od razu wymienia brakujące. Obok APK wydanie dostaje SBOM
+# (CycloneDX) i poświadczenie pochodzenia buildu — patrz „Weryfikacja wydania" w docs/RELEASING.md.
 on:
   push:
     tags: ["v*"]
@@ -27,12 +29,43 @@ jobs:
     name: Podpisany APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # id-token i attestations: tylko do poświadczenia pochodzenia APK (tylko ten job).
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Sprawdź, czy sekrety podpisu są ustawione
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=""
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Brak sekretów repozytorium:$missing. Ustaw je w Settings > Secrets and variables > Actions (patrz docs/RELEASING.md)."
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      # Wypisuje zależności z plików lock (bun.lock); zależności Gradle nie są w nim ujęte.
+      - name: SBOM zależności
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: ${{ runner.temp }}/sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
@@ -83,15 +116,24 @@ jobs:
           name: mapping-${{ env.TAG }}
           path: android/app/build/outputs/mapping/githubRelease/mapping.txt
 
+      - name: Nazwij pliki wydania
+        run: |
+          cp android/app/build/outputs/apk/github/release/app-github-release.apk "kropi-hydration-${TAG}.apk"
+          cp "$RUNNER_TEMP/sbom.cdx.json" "kropi-hydration-${TAG}.sbom.cdx.json"
+
+      - name: Poświadczenie pochodzenia APK
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: kropi-hydration-${{ env.TAG }}.apk
+
       - name: Dołącz do wydania
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/github/release/app-github-release.apk "kropi-hydration-${TAG}.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "kropi-hydration-${TAG}.apk" --clobber
+            gh release upload "$TAG" "kropi-hydration-${TAG}.apk" "kropi-hydration-${TAG}.sbom.cdx.json" --clobber
           else
-            gh release create "$TAG" "kropi-hydration-${TAG}.apk" --title "Kropi ${TAG}" --generate-notes
+            gh release create "$TAG" "kropi-hydration-${TAG}.apk" "kropi-hydration-${TAG}.sbom.cdx.json" --title "Kropi ${TAG}" --generate-notes
           fi
 
       - name: Sprzątanie klucza
