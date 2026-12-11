@@ -34,7 +34,20 @@ wpisany odcisk klucza Szpili (`94148ac3…`).
 
 Klucz nigdy nie trafia do repozytorium — lokalnie leży w `android/keystore.properties` (poza gitem).
 
-## Wydanie krok po kroku
+## Wydania automatyczne (release-please)
+
+Wersje, `CHANGELOG.md` i tagi powstają z commitów w konwencji [Conventional Commits](https://www.conventionalcommits.org/):
+`feat:` podbija wersję minor, `fix:` i `perf:` patch, `feat!:` lub stopka `BREAKING CHANGE:` major;
+`docs:`, `ci:`, `chore:`, `test:` same nie wydają nic. Przy squash-merge liczy się **tytuł PR**, więc
+workflow `PR title` pilnuje, żeby miał taki format.
+
+Po wejściu zmian do `main` workflow `release-please.yml` otwiera (i aktualizuje) PR „chore(main): release X.Y.Z"
+z podbitym `versionName` w `android/app/build.gradle.kts` i `CHANGELOG.md`; dokłada też jeden commit
+podnoszący `versionCode` o 1. Zmerge'owanie tego PR zakłada tag `vX.Y.Z` i wydanie, a potem woła `release.yml`
+(ten sam podpisany build co przy ręcznym tagu). Wymaga ustawienia *Settings → Actions → General →
+Allow GitHub Actions to create and approve pull requests*. Ręczny tag (poniżej) nadal działa.
+
+## Wydanie krok po kroku (ręcznie)
 
 1. Podbij `versionCode` i `versionName` w `android/app/build.gradle.kts`, zrób commit i wypchnij `main`.
 2. `git tag v1.10.1 && git push origin v1.10.1`

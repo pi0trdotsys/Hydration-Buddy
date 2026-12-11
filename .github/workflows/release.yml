@@ -10,6 +10,14 @@ on:
       tag:
         description: "Tag wydania (np. v1.10.1)"
         required: true
+  # Wywoływany z release-please.yml z tagiem, który ten właśnie utworzył (tag założony domyślnym
+  # GITHUB_TOKEN nie uruchamia wyzwalacza push na tag powyżej).
+  workflow_call:
+    inputs:
+      tag:
+        description: "Tag wydania do zbudowania i opublikowania"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -20,11 +28,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
