@@ -22,6 +22,8 @@ Nie „pamiętaj o piciu". Konkret: wypij 250 ml o 15:10, i jeszcze 4× do 22:00
 [![CI](https://github.com/pi0trdotsys/Hydration-Buddy/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Hydration-Buddy/actions/workflows/ci.yml)
 &nbsp;
 [![License](https://img.shields.io/github/license/pi0trdotsys/Hydration-Buddy)](LICENSE)
+&nbsp;
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/Hydration-Buddy?style=for-the-badge)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/Hydration-Buddy)
 
 <br />
 
