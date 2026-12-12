@@ -34,6 +34,21 @@ wpisany odcisk klucza Szpili (`94148ac3…`).
 
 Klucz nigdy nie trafia do repozytorium — lokalnie leży w `android/keystore.properties` (poza gitem).
 
+## Weryfikacja wydania
+
+Każde wydanie zbudowane przez `release.yml` ma poświadczenie pochodzenia buildu (kto, z którego commita i
+workflow zbudował APK) oraz obok APK plik SBOM w formacie CycloneDX (`kropi-hydration-vX.Y.Z.sbom.cdx.json`,
+zależności z plików lock, bez zależności Gradle). Pobierz APK i sprawdź:
+
+```bash
+gh attestation verify kropi-hydration-vX.Y.Z.apk --repo pi0trdotsys/Hydration-Buddy
+```
+
+Podpisywanie się nie zmieniło. Pierwszy krok `release.yml` (i `play-bundle.yml`) sprawdza, czy wszystkie
+cztery sekrety danego przepływu są ustawione, i wymienia brakujące, zamiast zawieść dopiero przy podpisie.
+`release.yml` uruchomiony ręcznie wymaga tagu i **publikuje** wydanie (nie ma próby bez publikacji), więc
+nie służy do suchego testu; brakujące sekrety wyjdą od razu w pierwszym kroku.
+
 ## Wydania automatyczne (release-please)
 
 Wersje, `CHANGELOG.md` i tagi powstają z commitów w konwencji [Conventional Commits](https://www.conventionalcommits.org/):
