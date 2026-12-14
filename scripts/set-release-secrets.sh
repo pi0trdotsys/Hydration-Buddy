@@ -11,7 +11,12 @@ command -v gh >/dev/null || { echo "Potrzebny jest GitHub CLI (gh) zalogowany do
 
 prop() { grep -E "^$1=" "$PROPS" | head -1 | cut -d= -f2-; }
 STORE_FILE="$(prop storeFile)"
-JKS="android/$STORE_FILE"
+# storeFile może być ścieżką bezwzględną, z ~ albo względną względem katalogu android/ (tak jak czyta ją Gradle).
+case "$STORE_FILE" in
+  "~"*) JKS="${HOME}${STORE_FILE#\~}" ;;
+  /*)   JKS="$STORE_FILE" ;;
+  *)    JKS="android/$STORE_FILE" ;;
+esac
 [ -f "$JKS" ] || { echo "Nie znaleziono keystore: $JKS" >&2; exit 1; }
 
 REPO="${KROPI_REPO:-pi0trdotsys/Hydration-Buddy}"
