@@ -2,12 +2,12 @@
 rules:
   artipacked:
     ignore:
-      - play-bundle.yml:17:9 # release workflow, left unchanged by the lint rollout; revisit separately
+      - play-bundle.yml:33:9 # release workflow, left unchanged by the lint rollout; revisit separately
       - release-please.yml:42:9 # the job pushes a commit and needs the checkout credentials
-      - release.yml:33:9 # release workflow, left unchanged by the lint rollout; revisit separately
+      - release.yml:56:9 # release workflow, left unchanged by the lint rollout; revisit separately
   cache-poisoning:
     ignore:
-      - release.yml:42:9 # release build, left unchanged by the lint rollout; revisit separately
+      - release.yml:75:9 # release build, left unchanged by the lint rollout; revisit separately
   secrets-inherit:
     ignore:
-      - release-please.yml:66:11 # calls a workflow of this same repository (./), which needs the repo secrets
+      - release-please.yml:68:11 # calls a workflow of this same repository (./), which needs the repo secrets
