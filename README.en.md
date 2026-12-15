@@ -66,6 +66,16 @@ Not "remember to drink". Something you can act on: 250 ml at 3:10 pm, four more 
 
 Android 8.0 or newer. Updates install over the top - your data stays put.
 
+### Verify the release
+
+Each release APK has a build provenance attestation (who built it, from which commit and workflow). With [GitHub CLI](https://cli.github.com/) 2.49.0 or newer, download the APK and run:
+
+```bash
+gh attestation verify kropi-hydration-vX.Y.Z.apk --repo pi0trdotsys/Hydration-Buddy
+```
+
+Success means the file is byte for byte what this repository's release workflow built. The CycloneDX SBOM next to it (`kropi-hydration-vX.Y.Z.sbom.cdx.json`) is attached as a plain file and is not attested.
+
 ### Build from source
 
 ```bash
