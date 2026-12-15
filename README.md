@@ -69,6 +69,16 @@ Nie „pamiętaj o piciu". Konkret: wypij 250 ml o 15:10, i jeszcze 4× do 22:00
 Wymagany Android 8.0 lub nowszy. Aktualizacje instalują się przez nadpisanie -
 dane zostają.
 
+### Zweryfikuj wydanie
+
+Każdy APK z wydania ma poświadczenie pochodzenia buildu (kto, z którego commita i workflow go zbudował). Mając [GitHub CLI](https://cli.github.com/) w wersji 2.49.0 lub nowszej, pobierz APK i uruchom:
+
+```bash
+gh attestation verify kropi-hydration-vX.Y.Z.apk --repo pi0trdotsys/Hydration-Buddy
+```
+
+Sukces oznacza, że plik jest bajt w bajt tym, co zbudował workflow wydań tego repozytorium. SBOM w formacie CycloneDX obok (`kropi-hydration-vX.Y.Z.sbom.cdx.json`) jest zwykłym załącznikiem i nie ma poświadczenia.
+
 ### Budowanie ze źródeł
 
 ```bash
