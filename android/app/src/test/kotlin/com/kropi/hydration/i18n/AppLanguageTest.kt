@@ -1,6 +1,7 @@
 package com.kropi.hydration.i18n
 
 import android.content.Context
+import android.os.LocaleList
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kropi.hydration.AppLanguage
@@ -40,5 +41,18 @@ class AppLanguageTest {
         assertEquals("en", AppLanguage.shown)
         assertEquals("Same as the phone", app.getString(R.string.settings_language_system))
         assertTrue("widgety są jeszcze po polsku", AppLanguage.apply(app))
+    }
+
+    @Test
+    @Config(sdk = [34])
+    fun screenRestoredInThePreviousLanguageIsOutdated() {
+        val pl = LocaleList.forLanguageTags("pl-PL")
+        val en = LocaleList.forLanguageTags("en-US")
+        val none = LocaleList.getEmptyLocaleList()
+
+        assertTrue("wybrano angielski, ekran wrócił po polsku", AppLanguage.outdated(screen = pl, own = en, phone = pl))
+        assertTrue("wrócono do języka telefonu", AppLanguage.outdated(screen = pl, own = none, phone = en))
+        assertFalse(AppLanguage.outdated(screen = pl, own = pl, phone = en))
+        assertFalse(AppLanguage.outdated(screen = en, own = none, phone = en))
     }
 }

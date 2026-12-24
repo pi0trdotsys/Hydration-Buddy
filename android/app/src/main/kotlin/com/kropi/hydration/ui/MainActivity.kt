@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         showAppSplash()
         super.onCreate(savedInstanceState)
+        com.kropi.hydration.AppLanguage.correctRestoredScreen(this)
         val repo = HydrationRepository(applicationContext)
         NotificationHelper.ensureChannel(applicationContext)
         NotificationScheduler.schedule(applicationContext)

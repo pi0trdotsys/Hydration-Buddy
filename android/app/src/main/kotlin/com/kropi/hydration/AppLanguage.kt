@@ -1,5 +1,6 @@
 package com.kropi.hydration
 
+import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
@@ -66,6 +67,25 @@ object AppLanguage {
         shown = current()
         return prefs(app).getString(KEY_WIDGETS, null) != shown
     }
+
+    /**
+     * Android pamięta język razem z ekranem z listy ostatnich. Gdy zmieniono go w ustawieniach telefonu, a Kropi nie było
+     * w pamięci, ekran wracał w poprzednim i cofał też język widgetów. Ponowne ustawienie tego samego wyboru to naprawia.
+     */
+    fun correctRestoredScreen(screen: Activity) {
+        if (screenChecked || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        screenChecked = true
+        val manager = screen.getSystemService(LocaleManager::class.java)
+        val own = manager.applicationLocales
+        if (outdated(screen.resources.configuration.locales, own, manager.systemLocales)) manager.applicationLocales = own
+    }
+
+    /** Raz na uruchomienie procesu: później Android sam zmienia język ekranu, a ekran nie może odtwarzać się w kółko. */
+    private var screenChecked = false
+
+    /** Czy ekran jest w innym języku niż wybrany, a bez wyboru: niż telefon. */
+    internal fun outdated(screen: LocaleList, own: LocaleList, phone: LocaleList): Boolean =
+        screen[0].language != (if (own.isEmpty) phone else own)[0].language
 
     fun widgetsRedrawn(app: Context) = prefs(app).edit().putString(KEY_WIDGETS, shown).apply()
 
