@@ -65,7 +65,7 @@ All the rules and numbers are described in [Kropi in detail](docs/features.md).
 
 ### Update
 
-Kropi asks GitHub about new versions in the background, at most every 6 hours, and shows one notification for each. Under **Settings → Updates** you see everything that has changed since the version you have, including the versions you skipped. Tap **Download and install** and confirm in Android's window; your data stays. After the update the same list opens once by itself.
+Kropi asks GitHub about new versions in the background, at most every 6 hours, also when reminders are off. It shows one notification for each version, with the list of changes: **Update** starts the download, and a tap anywhere else only opens the list. You can turn this off under **Settings → Updates**, where you also see everything that has changed since the version you have, including the versions you skipped. Tap **Download and install** and confirm in Android's window; your data stays. After the update the same list opens once by itself.
 
 Before installing, the app checks the file's SHA-256 checksum, package name, version and signature.
 
@@ -101,7 +101,7 @@ The APK is written to `app/build/outputs/apk/github/debug/`. It is signed with a
 ## Privacy
 
 - No account, no ads and no analytics. Entries, settings and backups stay on the phone. Android's own backup may include them.
-- The version from GitHub uses the internet only for updates: it asks GitHub about new versions, and it downloads one when you agree. It sends nothing from the app; like every website, GitHub sees your IP address.
+- The version from GitHub uses the internet only for updates: it asks GitHub about new versions, also in the background unless you turn off **Notifications about new versions**, and it downloads one when you ask for it. It sends nothing from the app; like every website, GitHub sees your IP address.
 - Health Connect, calendar and location are optional. Android does not show the name of a Wi-Fi network without the location permission, so Kropi needs it for one thing: the reminder after you come home. It does not save where you are.
 
 The full [privacy policy](docs/PRIVACY.md) is in Polish and English.

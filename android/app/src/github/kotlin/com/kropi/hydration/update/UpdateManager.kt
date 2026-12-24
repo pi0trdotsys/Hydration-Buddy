@@ -1,6 +1,7 @@
 package com.kropi.hydration.update
 
 import com.kropi.hydration.R
+import com.kropi.hydration.ui.MainActivity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -31,11 +32,10 @@ object UpdateManager {
     private const val KEY_CHECKED = "checked_at"
     private const val KEY_FOUND = "found"
     private const val KEY_NOTIFIED = "notified"
+    private const val KEY_FAILED = "failed_at"
+    private const val KEY_NOTICES_OFF = "notices_off"
     private const val KEY_ALL_NOTES = "all_notes"
     private const val KEY_SEEN = "seen_version"
-
-    /** Tło pyta GitHuba najwyżej tak często (każdy tick workera może to wywołać). */
-    const val CHECK_EVERY_MS = 6L * 60 * 60 * 1000
 
     /** Dziś lista wszystkich wydań z opisami ma ok. 100 kB, więc to granica na wypadek błędnej odpowiedzi. */
     private const val MAX_LIST_BYTES = 8 * 1024 * 1024
@@ -123,6 +123,7 @@ object UpdateManager {
         val installed = installedVersionName(c)
         val seen = p.getString(KEY_SEEN, "").orEmpty()
         if (seen == installed) return null
+        if (hint(c).isEmpty()) UpdateNotice.clear(c) // właśnie zainstalowana wersja nie jest już nowością
         val known = seen.isEmpty() || savedNotes(c).any { UpdateLogic.compare(it.version, installed) == 0 }
         if (!known && runCatching { checkNow(c) }.isFailure) return null
         p.edit().putString(KEY_SEEN, installed).apply()
@@ -131,20 +132,55 @@ object UpdateManager {
         return if (notes.isBlank()) null else installed to notes
     }
 
-    /**
-     * Sprawdzenie w tle (najwyżej co 6 h): zapamiętuje nowszą wersję i zwraca ją
-     * tylko za pierwszym razem, żeby powiadomić raz na wersję. null = nic nowego.
-     */
-    fun backgroundCheck(c: Context): String? {
-        val p = prefs(c)
-        val now = System.currentTimeMillis()
-        val last = p.getLong(KEY_CHECKED, 0L)
-        if (last > 0 && now >= last && now - last < CHECK_EVERY_MS) return null
-        val newer = runCatching { checkNow(c) }.getOrNull() ?: return null
-        if (newer.version == p.getString(KEY_NOTIFIED, "")) return null
-        p.edit().putString(KEY_NOTIFIED, newer.version).apply()
-        return newer.version
+    /** Opis zmian w czekającej wersji (i w pominiętych), zapamiętany przy ostatnim sprawdzeniu — do pokazania bez sieci. */
+    fun notesForWaiting(c: Context): String? {
+        val waiting = hint(c)
+        return if (waiting.isEmpty()) null else UpdateLogic.document(changesUpTo(c, waiting)).ifBlank { null }
     }
+
+    private fun changesUpTo(c: Context, version: String): List<UpdateLogic.Notes> =
+        UpdateLogic.between(savedNotes(c), after = installedVersionName(c), upTo = version)
+
+    /** Sprawdzenie w tle przy każdym tiku przypomnień; reguły (jak często, kiedy powiadomić) są w [UpdateWatch]. */
+    fun backgroundCheck(c: Context): UpdateWatch.Result = UpdateWatch.check(object : UpdateWatch.Phone {
+        private val p = prefs(c)
+        override val now = System.currentTimeMillis()
+        override val wanted get() = noticesOn(c)
+        override val allowed get() = UpdateNotice.allowed(c)
+        override val inUse get() = MainActivity.onScreen
+        override val checkedAt get() = lastCheckedMs(c)
+        override var failedAt: Long
+            get() = p.getLong(KEY_FAILED, 0L)
+            set(value) = p.edit().putLong(KEY_FAILED, value).apply()
+        override var said: String
+            get() = p.getString(KEY_NOTIFIED, "").orEmpty()
+            set(value) = p.edit().putString(KEY_NOTIFIED, value).apply()
+
+        override fun fetch() {
+            checkNow(c)
+        }
+
+        override fun newer() = hint(c)
+        override fun say(version: String) = UpdateNotice.show(c, version, changesUpTo(c, version))
+        override fun clear() = UpdateNotice.clear(c)
+    })
+
+    /** Użytkownik zobaczył tę wersję w aplikacji, więc powiadomienie o niej jest już zbędne. */
+    fun markKnown(c: Context, version: String) {
+        prefs(c).edit().putString(KEY_NOTIFIED, version).apply()
+        UpdateNotice.clear(c)
+    }
+
+    /** Przełącznik sprawdzania w tle z powiadomieniem, domyślnie włączony. */
+    fun noticesOn(c: Context): Boolean = !prefs(c).getBoolean(KEY_NOTICES_OFF, false)
+
+    fun setNotices(c: Context, on: Boolean) {
+        prefs(c).edit().putBoolean(KEY_NOTICES_OFF, !on).apply()
+        if (!on) UpdateNotice.clear(c)
+    }
+
+    /** Android nie pozwala pokazać powiadomienia o nowej wersji. */
+    fun noticesBlocked(c: Context): Boolean = !UpdateNotice.allowed(c)
 
     private fun updatesDir(c: Context): File = File(c.cacheDir, "updates").also { it.mkdirs() }
 

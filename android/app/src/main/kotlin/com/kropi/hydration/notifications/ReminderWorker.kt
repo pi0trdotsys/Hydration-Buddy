@@ -76,7 +76,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         maybeWeeklySummary(repo, fresh, force)
         // Niezależne od przypomnień: dzienna kopia zapasowa i wieść o nowej wersji.
         BackupStore.autoBackupIfDue(applicationContext, repo)
-        maybeUpdateNotice()
+        withContext(Dispatchers.IO) { UpdateManager.backgroundCheck(applicationContext) }
         return Result.success()
     }
 
@@ -106,18 +106,6 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 com.kropi.hydration.ui.WeeklyText.headline(applicationContext, summary),
                 com.kropi.hydration.ui.WeeklyText.body(applicationContext, summary),
             ),
-        )
-    }
-
-    /** Sprawdza GitHuba (najwyżej co 6 h) i raz na wersję powiadamia, że czeka aktualizacja. */
-    @SuppressLint("MissingPermission")
-    private suspend fun maybeUpdateNotice() {
-        val version = withContext(Dispatchers.IO) { UpdateManager.backgroundCheck(applicationContext) } ?: return
-        if (!hasNotificationPermission()) return
-        NotificationHelper.ensureUpdateChannel(applicationContext)
-        NotificationManagerCompat.from(applicationContext).notify(
-            NotificationHelper.UPDATE_NOTIFICATION_ID,
-            NotificationHelper.buildUpdateNotification(applicationContext, version),
         )
     }
 

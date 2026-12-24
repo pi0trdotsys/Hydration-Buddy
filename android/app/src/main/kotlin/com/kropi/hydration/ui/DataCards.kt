@@ -3,6 +3,8 @@ package com.kropi.hydration.ui
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.kropi.hydration.R
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import com.kropi.hydration.widget.updateAllWidgets
@@ -24,6 +26,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,9 +38,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.kropi.hydration.backup.BackupFormat
 import com.kropi.hydration.backup.BackupStore
 import com.kropi.hydration.backup.CsvHistory
@@ -45,6 +51,7 @@ import com.kropi.hydration.data.HydrationRepository
 import com.kropi.hydration.notifications.NotificationScheduler
 import com.kropi.hydration.update.UpdateLogic
 import com.kropi.hydration.update.UpdateManager
+import com.kropi.hydration.update.UpdateRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -213,7 +220,7 @@ fun DataBackupCard() {
 
 /**
  * Aktualizacje jak w Szpili: najnowsze wydanie GitHuba to kanał; aplikacja sama
- * sprawdza (raz na parę godzin, także w tle z powiadomieniem), pobiera APK,
+ * sprawdza (raz na parę godzin, także w tle z powiadomieniem, które można wyłączyć), pobiera APK,
  * weryfikuje sumę, pakiet, wersję i podpis, po czym oddaje go instalatorowi systemu.
  */
 @Composable
@@ -227,25 +234,25 @@ fun UpdateCard() {
     var progress by remember { mutableStateOf<Float?>(null) }
     val hint = remember { UpdateManager.hint(context) }
 
-    fun check(silent: Boolean) {
-        scope.launch {
-            busy = true
-            if (!silent) status = context.getString(R.string.update_checking)
-            runCatching { withContext(Dispatchers.IO) { UpdateManager.checkNow(context) } }
-                .onSuccess {
-                    release = it
-                    status = when {
-                        it != null -> context.getString(R.string.update_new, it.version)
-                        silent -> null
-                        else -> context.getString(R.string.update_latest)
-                    }
+    suspend fun check(silent: Boolean) {
+        busy = true
+        if (!silent) status = context.getString(R.string.update_checking)
+        runCatching { withContext(Dispatchers.IO) { UpdateManager.checkNow(context) } }
+            .onSuccess {
+                release = it
+                if (it != null && !silent) UpdateManager.markKnown(context, it.version)
+                status = when {
+                    it != null -> context.getString(R.string.update_new, it.version)
+                    silent -> null
+                    else -> context.getString(R.string.update_latest)
                 }
-                .onFailure { if (!silent) status = context.getString(R.string.update_check_failed) }
-            busy = false
-        }
+            }
+            .onFailure { if (!silent) status = context.getString(R.string.update_check_failed) }
+        busy = false
     }
 
     fun install(r: UpdateLogic.Release) {
+        UpdateManager.markKnown(context, r.version)
         if (!UpdateManager.canInstall(context)) {
             status = context.getString(R.string.update_allow_install)
             UpdateManager.openInstallPermission(context)
@@ -277,7 +284,30 @@ fun UpdateCard() {
     }
 
     LaunchedEffect(Unit) {
-        if (System.currentTimeMillis() - UpdateManager.lastCheckedMs(context) > 3L * 60 * 60 * 1000) check(silent = true)
+        val stale = System.currentTimeMillis() - UpdateManager.lastCheckedMs(context) > 3L * 60 * 60 * 1000
+        if (!UpdateRequest.download && (stale || hint.isNotEmpty())) check(silent = true)
+    }
+    // „Zaktualizuj" w powiadomieniu: to samo co przycisk niżej, razem z kontrolą pliku i pytaniem Androida.
+    LaunchedEffect(UpdateRequest.download) {
+        if (UpdateRequest.download) {
+            UpdateRequest.download = false
+            scope.launch {
+                check(silent = false)
+                release?.let { install(it) }
+            }
+        }
+    }
+
+    var notices by remember { mutableStateOf(UpdateManager.noticesOn(context)) }
+    var blocked by remember { mutableStateOf(UpdateManager.noticesBlocked(context)) }
+    // Zgodę zmienia się w ustawieniach Androida, więc po powrocie do Kropi sprawdzamy ją ponownie.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) blocked = UpdateManager.noticesBlocked(context)
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
     }
 
     GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -294,7 +324,9 @@ fun UpdateCard() {
             if (r.notes.isNotBlank()) MarkdownText(r.notes, baseSize = 12)
         }
         // Bez nowszej wersji: opis tej zainstalowanej („Co nowego"), jeśli Kropi go zna.
-        if (release == null) {
+        val waitingNotes = remember { UpdateManager.notesForWaiting(context) }
+        if (release == null && waitingNotes != null) MarkdownText(waitingNotes, baseSize = 12)
+        if (release == null && waitingNotes == null) {
             val installedNotes = remember { UpdateManager.notesForInstalled(context) }
             if (installedNotes != null) {
                 var open by rememberSaveable { mutableStateOf(false) }
@@ -320,11 +352,33 @@ fun UpdateCard() {
                 ) { Text(stringResource(R.string.data_pobierz_i_zainstaluj), fontWeight = FontWeight.Bold) }
             }
             Button(
-                onClick = { check(silent = false) },
+                onClick = { scope.launch { check(silent = false) } },
                 enabled = !busy,
                 colors = ButtonDefaults.buttonColors(containerColor = KropiColors.secondary, contentColor = KropiColors.foreground),
                 modifier = Modifier.weight(1f),
             ) { Text(stringResource(R.string.data_sprawdz_aktualizacje)) }
+        }
+
+        ToggleRow(
+            title = stringResource(R.string.update_notices),
+            detail = stringResource(R.string.update_notices_detail),
+            checked = notices,
+            enabled = true,
+        ) { on ->
+            UpdateManager.setNotices(context, on)
+            notices = on
+        }
+        if (notices && blocked) {
+            Text(stringResource(R.string.update_notices_blocked), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 17.sp)
+            ChipButton(stringResource(R.string.update_notices_settings), selected = false) {
+                runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            }
         }
     }
 }
@@ -403,7 +457,7 @@ fun HealthConnectCard(settings: com.kropi.hydration.data.HydrationSettings) {
                     ) { Text(stringResource(R.string.data_polacz_z_health_connect), fontWeight = FontWeight.Bold) }
                 }
 
-                HealthToggle(
+                ToggleRow(
                     title = stringResource(R.string.data_zapisuj_nawodnienie),
                     detail = lastSync?.let { (at, count) ->
                         stringResource(R.string.data_ostatnio_wpisow_z_dni, WHEN.format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())), context.entriesText(count))
@@ -417,7 +471,7 @@ fun HealthConnectCard(settings: com.kropi.hydration.data.HydrationSettings) {
                         reload()
                     }
                 }
-                HealthToggle(
+                ToggleRow(
                     title = stringResource(R.string.data_waga_i_aktywnosc_z_health),
                     detail = profileNote ?: stringResource(R.string.data_ostatnia_waga_i_srednia_krokow),
                     checked = settings.healthSyncProfile,
@@ -428,7 +482,7 @@ fun HealthConnectCard(settings: com.kropi.hydration.data.HydrationSettings) {
                         if (on) profileNote = describeProfile(context, repository.refreshProfileFromHealth(force = true))
                     }
                 }
-                HealthToggle(
+                ToggleRow(
                     title = stringResource(R.string.health_workouts_title),
                     detail = stringResource(R.string.health_workouts_detail, com.kropi.hydration.data.Workout.ML_PER_HOUR),
                     checked = settings.healthWorkouts,
@@ -463,7 +517,7 @@ private fun describeProfile(context: android.content.Context, result: com.kropi.
 }
 
 @Composable
-private fun HealthToggle(title: String, detail: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun ToggleRow(title: String, detail: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
