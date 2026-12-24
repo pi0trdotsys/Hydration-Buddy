@@ -27,6 +27,7 @@ import java.time.ZoneId
  * Zawartość tagu jest nieufna: ilość jest przycinana, a nieznany napój to woda.
  */
 class QuickAddActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

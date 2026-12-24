@@ -7,7 +7,7 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Pilnuje, żeby polskie (domyślne) i angielskie zasoby nie rozjechały się: te same klucze, te same
+ * Pilnuje, żeby angielskie (domyślne) i polskie zasoby nie rozjechały się: te same klucze, te same
  * podstawienia (%1$s…) i kompletne liczby mnogie. Bez tego brakujące tłumaczenie wychodzi dopiero u
  * użytkownika, jako polski napis w środku angielskiego ekranu.
  */
@@ -42,8 +42,8 @@ class StringResourcesTest {
         return Res(strings, plurals)
     }
 
-    private val pl = load("values")
-    private val en = load("values-en")
+    private val pl = load("values-pl")
+    private val en = load("values")
 
     private fun placeholders(text: String) =
         Regex("%(\\d+\\$)?[sd]").findAll(text).map { it.value.replace(Regex("^%\\d+\\$"), "%") }.sorted().toList()

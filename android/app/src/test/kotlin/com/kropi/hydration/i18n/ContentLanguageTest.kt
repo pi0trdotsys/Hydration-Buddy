@@ -60,6 +60,12 @@ class ContentLanguageTest {
     } + Daypart.entries.map { "DAYPART_NOTES[$it]" to DAYPART_NOTES.getValue(it) }
 
     @Test
+    fun everyLanguageButPolishGetsEnglish() {
+        for (tag in listOf("de-DE", "uk-UA", "en-GB")) assertEquals(tag, "Water", inLanguage(tag) { tr("Woda", "Water") })
+        assertEquals("Woda", inLanguage("pl-PL") { tr("Woda", "Water") })
+    }
+
+    @Test
     fun englishTablesAreCompleteAndFreeOfPolishLetters() = inLanguage("en-US") {
         for ((name, lines) in allTables()) {
             assertTrue("$name jest puste", lines.isNotEmpty())

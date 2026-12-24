@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.sp
 
 /** Ekran „po co Kropi prosi o te uprawnienia" — Health Connect pokazuje go przy zgodach. */
 class HealthRationaleActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
