@@ -84,7 +84,7 @@ Sukces oznacza, że plik jest bajt w bajt tym, co zbudował workflow wydań tego
 ```bash
 cd android
 ./gradlew :app:assembleRelease
-./gradlew :app:testReleaseUnitTest
+./gradlew :app:testGithubReleaseUnitTest
 ```
 
 Wymagany JDK 21 i Android SDK 36. Podpis i makietę webową (`bun install && bun run dev`) opisuje sekcja *Dla programistów* na końcu strony.
