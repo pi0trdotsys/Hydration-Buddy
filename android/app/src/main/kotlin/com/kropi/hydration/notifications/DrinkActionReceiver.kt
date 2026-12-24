@@ -1,11 +1,9 @@
 package com.kropi.hydration.notifications
 
-import android.app.NotificationManager
 import com.kropi.hydration.widget.updateAllWidgets
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.getSystemService
 import com.kropi.hydration.data.HydrationRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,10 +33,7 @@ class DrinkActionReceiver : BroadcastReceiver() {
                         repo.snoozeFor(20)
                     }
                 }
-                context.getSystemService<NotificationManager>()?.apply {
-                    cancel(NotificationHelper.REMINDER_NOTIFICATION_ID)
-                    cancel(NotificationHelper.NUDGE_NOTIFICATION_ID)
-                }
+                NotificationHelper.cancelReminders(context)
             } finally {
                 pending.finish()
             }
