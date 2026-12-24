@@ -242,7 +242,8 @@ Ustawieniach widać każdy składnik:
 W niedzielę wieczorem przychodzi powiadomienie: ile dni z celem, średnia (z porównaniem
 do poprzedniego tygodnia), regularność, najlepszy dzień i **jedna konkretna wskazówka**
 wybrana z danych - np. „najsłabiej pijesz między 14:00 a 16:00”, „pierwszy łyk wypada
-średnio o 11:20” albo „alkohol w 4 dniach”. To samo jest w Historii, w karcie
+średnio o 11:20” albo „alkohol w 4 dniach”. Liczy się siedem ostatnich zakończonych dni,
+więc trwająca niedziela nie zaniża wyniku. To samo jest w Historii, w karcie
 „Podsumowanie tygodnia”. Wyłączysz je w Ustawieniach.
 
 ## ◉ Dopracowane w użyciu
@@ -296,7 +297,8 @@ najlepszy dzień i **seria** - liczone z prawdziwych zapisów, nie z
 przykładowych danych. Dotknij dnia w kalendarzu, żeby zobaczyć jego łyki,
 poprawić je albo **dopisać zapomniany**. Karta **Trendy** porównuje tydzień z
 poprzednim, pokazuje, o której zwykle pijesz pierwszą szklankę, w których
-godzinach pijesz najwięcej i które dni tygodnia wychodzą Ci najlepiej. Całość
+godzinach pijesz najwięcej i które dni tygodnia wychodzą Ci najlepiej (bez
+dzisiejszego dnia, bo ten jeszcze trwa). Całość
 (dni albo pojedyncze wpisy z napojem i notatką) wyeksportujesz do **CSV** jednym
 dotknięciem, bez żadnych uprawnień do pamięci.
 

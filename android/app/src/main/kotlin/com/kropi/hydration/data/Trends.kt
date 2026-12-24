@@ -30,6 +30,7 @@ data class Trends(
         if (now == null || before == null || before <= 0) null else Math.round((now - before) * 100f / before)
 }
 
+/** Trendy liczymy z zakończonych dni: dzisiejszy jeszcze trwa, więc rano każdy tydzień wyglądałby na słabszy. */
 object TrendCalculator {
     /** Ile dni z zapisami potrzeba, żeby uczciwie wskazać najlepszy/najgorszy dzień tygodnia i godziny. */
     private const val MIN_DAYS_FOR_PATTERNS = 7
@@ -50,7 +51,7 @@ object TrendCalculator {
             return if (days.size >= 2) days.sum() / days.size else null
         }
 
-        val recent = intakes.filter { it.epochDay in (todayEpoch - 29)..todayEpoch }
+        val recent = intakes.filter { it.epochDay in (todayEpoch - 30)..(todayEpoch - 1) }
         val byDay = recent.groupBy { it.epochDay }
 
         val firstSips = byDay.values.map { list -> list.minOf { it.minuteOfDay } }
@@ -71,7 +72,7 @@ object TrendCalculator {
 
         var best: DayOfWeek? = null
         var worst: DayOfWeek? = null
-        val last60 = tracked.filterKeys { it in (todayEpoch - 59)..todayEpoch }
+        val last60 = tracked.filterKeys { it in (todayEpoch - 60)..(todayEpoch - 1) }
         if (last60.size >= MIN_DAYS_FOR_PATTERNS) {
             val perWeekday = last60.entries
                 .groupBy { LocalDate.ofEpochDay(it.key).dayOfWeek }
@@ -83,7 +84,7 @@ object TrendCalculator {
             }
         }
 
-        val regularityDays = (0..13).mapNotNull { back ->
+        val regularityDays = (1..14).mapNotNull { back ->
             val day = byDay[todayEpoch - back]
             if (day == null || day.size < 3 || windowEndHour <= windowStartHour) null
             else Regularity.dayPercent(day, windowStartHour, windowEndHour)
@@ -91,10 +92,10 @@ object TrendCalculator {
         val regularity = if (regularityDays.size >= 3) Math.round(regularityDays.average().toFloat()) else null
 
         return Trends(
-            weekAvgMl = avg(0, 6),
-            prevWeekAvgMl = avg(7, 13),
-            monthAvgMl = avg(0, 29),
-            prevMonthAvgMl = avg(30, 59),
+            weekAvgMl = avg(1, 7),
+            prevWeekAvgMl = avg(8, 14),
+            monthAvgMl = avg(1, 30),
+            prevMonthAvgMl = avg(31, 60),
             avgFirstSipMinute = avgFirst,
             strongestHour = strongest,
             weakestHour = weakest,
