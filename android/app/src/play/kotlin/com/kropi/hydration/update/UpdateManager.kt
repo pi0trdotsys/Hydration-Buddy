@@ -10,8 +10,6 @@ import java.io.File
  * karta aktualizacji i tak jest w tym wariancie ukryta (BuildConfig.UPDATER_ENABLED).
  */
 object UpdateManager {
-    const val CHECK_EVERY_MS = Long.MAX_VALUE
-
     fun hint(c: Context): String = ""
 
     fun lastCheckedMs(c: Context): Long = Long.MAX_VALUE
@@ -25,7 +23,17 @@ object UpdateManager {
 
     fun pendingWhatsNew(c: Context): Pair<String, String>? = null
 
-    fun backgroundCheck(c: Context): String? = null
+    fun notesForWaiting(c: Context): String? = null
+
+    fun backgroundCheck(c: Context): UpdateWatch.Result = UpdateWatch.Result.SWITCHED_OFF
+
+    fun markKnown(c: Context, version: String) = Unit
+
+    fun noticesOn(c: Context): Boolean = false
+
+    fun setNotices(c: Context, on: Boolean) = Unit
+
+    fun noticesBlocked(c: Context): Boolean = false
 
     fun download(c: Context, release: UpdateLogic.Release, onProgress: (received: Long, total: Long) -> Unit): File =
         throw UnsupportedOperationException("Updates are handled by Google Play")

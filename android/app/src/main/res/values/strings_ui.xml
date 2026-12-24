@@ -269,9 +269,14 @@
     <string name="w_week_summary">Average %1$s ml · goal reached %2$s / %3$s</string>
     <string name="w_week_cd">Hydration over the last 7 days</string>
     <string name="notif_update_channel_name">Kropi updates</string>
-    <string name="notif_update_channel_desc">Lets you know a new Kropi version is waiting on GitHub</string>
+    <string name="notif_update_channel_desc">Tells you that a new version of Kropi is waiting and lists the changes</string>
     <string name="notif_update_title">Kropi %1$s is ready</string>
-    <string name="notif_update_text">Open Settings → Updates to download and install.</string>
+    <string name="notif_update_text">Tap to see what has changed.</string>
+    <string name="notif_update_action">Update</string>
+    <string name="update_notices">Notifications about new versions</string>
+    <string name="update_notices_detail">Every few hours Kropi asks GitHub in the background and tells you about each new version once. Off: it checks only on this card.</string>
+    <string name="update_notices_blocked">Android blocks Kropi\'s notifications, so you will learn about a new version only here.</string>
+    <string name="update_notices_settings">Open notification settings</string>
     <string name="notif_reminder_channel_name">Hydration reminders</string>
     <string name="notif_reminder_channel_desc">Kropi reminds you to drink water during the day</string>
     <string name="notif_subtext">%1$s%% • goal %2$s</string>
@@ -525,4 +530,8 @@
         <item quantity="other">Added %d days to history from the CSV.</item>
     </plurals>
     <string name="settings_language_system">Same as the phone</string>
+    <plurals name="notif_update_more">
+        <item quantity="one">and %d more change</item>
+        <item quantity="other">and %d more changes</item>
+    </plurals>
 </resources>

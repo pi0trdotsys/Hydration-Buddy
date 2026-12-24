@@ -122,6 +122,7 @@ jobs:
           cp "$RUNNER_TEMP/sbom.cdx.json" "kropi-hydration-${TAG}.sbom.cdx.json"
 
       - name: Poświadczenie pochodzenia APK
+        id: provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: kropi-hydration-${{ env.TAG }}.apk
@@ -129,11 +130,16 @@ jobs:
       - name: Dołącz do wydania
         env:
           GH_TOKEN: ${{ github.token }}
+          PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
         run: |
+          # To samo poświadczenie co na GitHubie, jako plik do pobrania razem z APK. Sprawdzenie z pliku:
+          # gh attestation verify kropi-hydration-vX.Y.Z.apk --bundle kropi-hydration-vX.Y.Z.intoto.jsonl --repo pi0trdotsys/Hydration-Buddy
+          cp "$PROVENANCE" "kropi-hydration-${TAG}.intoto.jsonl"
+          files=("kropi-hydration-${TAG}.apk" "kropi-hydration-${TAG}.sbom.cdx.json" "kropi-hydration-${TAG}.intoto.jsonl")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "kropi-hydration-${TAG}.apk" "kropi-hydration-${TAG}.sbom.cdx.json" --clobber
+            gh release upload "$TAG" "${files[@]}" --clobber
           else
-            gh release create "$TAG" "kropi-hydration-${TAG}.apk" "kropi-hydration-${TAG}.sbom.cdx.json" --title "Kropi ${TAG}" --generate-notes
+            gh release create "$TAG" "${files[@]}" --title "Kropi ${TAG}" --generate-notes
           fi
 
       - name: Sprzątanie klucza

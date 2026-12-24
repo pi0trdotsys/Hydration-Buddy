@@ -120,7 +120,7 @@ It has three levels: **Gentle**, **Normal** and **Savage**. The last one is unce
 
 | Where | What for |
 |---|---|
-| Permission for notifications | Reminders with the plan, and the summaries |
+| Permission for notifications | Reminders with the plan, the summaries, and news about a new version (in the version from GitHub) |
 | Settings → **Daily goal** | Weight, activity and temperature, or your own number |
 | Settings → **Active drinking hours** | Reminders only when you want them |
 | Settings → **Notification tone** | Supportive or snarky, in three levels |

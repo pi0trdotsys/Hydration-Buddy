@@ -63,6 +63,25 @@ class MainActivity : ComponentActivity() {
         requestedTab = intent.getStringExtra(NotificationHelper.EXTRA_OPEN_TAB)
     }
 
+    override fun onStart() {
+        super.onStart()
+        started++
+    }
+
+    override fun onStop() {
+        started--
+        super.onStop()
+    }
+
+    companion object {
+        /** Licznik, bo przy otwarciu drugiego ekranu Kropi nowy startuje, zanim poprzedni się zatrzyma. */
+        @Volatile
+        private var started = 0
+
+        /** Kropi jest na ekranie, więc powiadomienie o nowej wersji poczeka. */
+        val onScreen: Boolean get() = started > 0
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         showAppSplash()
         super.onCreate(savedInstanceState)

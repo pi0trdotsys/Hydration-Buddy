@@ -20,6 +20,14 @@
     <uses-permission android:name="com.kropi.hydration.permission.READ_HYDRATION" />
 
     <application>
+        <!-- Otwierana z powiadomienia o nowej wersji: prowadzi do karty Aktualizacje. -->
+        <activity
+            android:name="com.kropi.hydration.update.UpdateOpenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Oddaje systemowemu instalatorowi pobrany APK aktualizacji (cache/updates). -->
         <provider
             android:name="androidx.core.content.FileProvider"

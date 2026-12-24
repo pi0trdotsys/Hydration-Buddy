@@ -120,7 +120,7 @@ Ma trzy poziomy: **Delikatnie**, **Normalnie** i **Ostro**. Ostatni jest bez cen
 
 | Gdzie | Po co |
 |---|---|
-| Zgoda na powiadomienia | Przypomnienia z planem i podsumowania |
+| Zgoda na powiadomienia | Przypomnienia z planem, podsumowania i wieść o nowej wersji (w wersji z GitHuba) |
 | Ustawienia → **Cel dzienny** | Waga, aktywność i temperatura albo własna liczba |
 | Ustawienia → **Aktywne godziny picia** | Przypomnienia tylko wtedy, kiedy chcesz |
 | Ustawienia → **Ton powiadomień** | Wspierający albo zaczepny, w trzech poziomach |

@@ -65,7 +65,7 @@ Wszystkie zasady i liczby opisuje [Kropi w szczegółach](docs/features.pl.md).
 
 ### Aktualizacja
 
-Kropi pyta GitHuba o nowe wersje w tle, najwyżej co 6 godzin, i o każdej powiadamia raz. W **Ustawienia → Aktualizacje** widać wszystko, co się zmieniło od wersji, którą masz, także w wersjach pominiętych. Dotknij **Pobierz i zainstaluj** i potwierdź w oknie Androida; dane zostają. Po aktualizacji ta sama lista otworzy się raz sama.
+Kropi pyta GitHuba o nowe wersje w tle, najwyżej co 6 godzin, także przy wyłączonych przypomnieniach. O każdej powiadamia raz i pokazuje listę zmian: **Zaktualizuj** zaczyna pobieranie, a dotknięcie powiadomienia tylko otwiera listę. Wyłączysz to w **Ustawienia → Aktualizacje**, gdzie też widać wszystko, co się zmieniło od wersji, którą masz, także w wersjach pominiętych. Dotknij **Pobierz i zainstaluj** i potwierdź w oknie Androida; dane zostają. Po aktualizacji ta sama lista otworzy się raz sama.
 
 Przed instalacją aplikacja sprawdza sumę SHA-256 pliku, nazwę pakietu, wersję i podpis.
 
@@ -101,7 +101,7 @@ Plik APK powstaje w `app/build/outputs/apk/github/debug/`. Ma podpis kluczem deb
 ## Prywatność
 
 - Bez konta, bez reklam i bez analityki. Wpisy, ustawienia i kopie zostają na telefonie. Może je objąć kopia zapasowa Androida.
-- Wersja z GitHuba używa internetu tylko do aktualizacji: pyta GitHuba o nowe wersje, a pobiera je za Twoją zgodą. Nie wysyła niczego z aplikacji; jak każda strona, GitHub widzi Twój adres IP.
+- Wersja z GitHuba używa internetu tylko do aktualizacji: pyta GitHuba o nowe wersje, także w tle, dopóki nie wyłączysz **Powiadomień o nowych wersjach**, a pobiera je dopiero na Twoje polecenie. Nie wysyła niczego z aplikacji; jak każda strona, GitHub widzi Twój adres IP.
 - Health Connect, kalendarz i lokalizacja są opcjonalne. Android nie pokazuje nazwy sieci Wi-Fi bez zgody na lokalizację, więc Kropi potrzebuje jej do jednej rzeczy: przypomnienia po powrocie do domu. Nie zapisuje, gdzie jesteś.
 
 Pełna [polityka prywatności](docs/PRIVACY.md) jest po polsku i po angielsku.
