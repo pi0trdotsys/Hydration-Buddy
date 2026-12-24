@@ -19,8 +19,6 @@ object UpdateManager {
     fun installedVersionName(c: Context): String =
         runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull().orEmpty()
 
-    fun fetchLatest(): UpdateLogic.Release? = null
-
     fun checkNow(c: Context): UpdateLogic.Release? = null
 
     fun notesForInstalled(c: Context): String? = null

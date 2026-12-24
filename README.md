@@ -320,9 +320,11 @@ odinstalowaniem zrób kopię, a po ponownej instalacji wybierz ją przez
 Android). To samo okno wczyta też **CSV z eksportu historii**, jeśli używasz
 starszej wersji bez kopii.
 
-Aktualizacje przychodzą z tego repozytorium: Kropi sprawdza ostatnie wydanie,
-**powiadamia, gdy jest nowsze**, pobiera APK i przed instalacją weryfikuje
-sumę, pakiet, wersję i podpis. Zostaje ci jedno potwierdzenie w oknie systemu.
+Aktualizacje przychodzą z tego repozytorium: Kropi sprawdza wydania,
+**powiadamia, gdy jest nowsze**, i wypisuje wszystkie zmiany od Twojej wersji,
+także z wersji pominiętych po drodze. Potem pobiera APK i przed instalacją
+weryfikuje sumę, pakiet, wersję i podpis. Zostaje ci jedno potwierdzenie w oknie
+systemu.
 
 ## ◉ Działa ze Szpilą
 

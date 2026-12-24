@@ -10,7 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
-import org.json.JSONObject
+import org.json.JSONArray
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -19,7 +19,7 @@ import java.net.URL
 import java.security.MessageDigest
 
 /**
- * Aktualizacje z poziomu aplikacji (jak w Szpili): ostatnie wydanie GitHuba to kanał,
+ * Aktualizacje z poziomu aplikacji (jak w Szpili): najnowsze wydanie GitHuba to kanał,
  * APK ląduje w cache, przechodzi kontrolę (SHA-256 z GitHuba, nazwa pakietu, nowszy
  * versionCode, ten sam podpis) i dopiero wtedy trafia do systemowego instalatora.
  * Wszystko blokujące — wołać z wątku w tle.
@@ -31,13 +31,14 @@ object UpdateManager {
     private const val KEY_CHECKED = "checked_at"
     private const val KEY_FOUND = "found"
     private const val KEY_NOTIFIED = "notified"
-    private const val KEY_FOUND_NOTES = "found_notes"
-    private const val KEY_NOTES_VERSION = "notes_version"
-    private const val KEY_NOTES = "notes"
+    private const val KEY_ALL_NOTES = "all_notes"
     private const val KEY_SEEN = "seen_version"
 
     /** Tło pyta GitHuba najwyżej tak często (każdy tick workera może to wywołać). */
     const val CHECK_EVERY_MS = 6L * 60 * 60 * 1000
+
+    /** Dziś lista wszystkich wydań z opisami ma ok. 100 kB, więc to granica na wypadek błędnej odpowiedzi. */
+    private const val MAX_LIST_BYTES = 8 * 1024 * 1024
 
     private fun prefs(c: Context): SharedPreferences = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -58,11 +59,10 @@ object UpdateManager {
     private fun installedVersionCode(c: Context): Long = codeOf(c.packageManager.getPackageInfo(c.packageName, 0))
 
     /**
-     * Pyta GitHuba o ostatnie wydanie. null = nie ma użytecznego wydania (szkic,
-     * pre-release, brak APK); błąd sieci albo HTTP rzuca wyjątek, żeby UI mogło
+     * Pyta GitHuba o wydania. Błąd sieci albo HTTP rzuca wyjątek, żeby UI mogło
      * odróżnić „jesteś na bieżąco" od „nie udało się sprawdzić".
      */
-    fun fetchLatest(): UpdateLogic.Release? {
+    private fun fetchReleases(): JSONArray {
         val con = URL(UpdateLogic.RELEASES_API).openConnection() as HttpURLConnection
         try {
             con.connectTimeout = 10_000
@@ -72,53 +72,63 @@ object UpdateManager {
             val buf = ByteArrayOutputStream()
             con.inputStream.use { input ->
                 val chunk = ByteArray(8192)
-                while (buf.size() < 512 * 1024) {
+                while (true) {
                     val n = input.read(chunk)
                     if (n <= 0) break
                     buf.write(chunk, 0, n)
+                    if (buf.size() > MAX_LIST_BYTES) throw IOException("Release list too long")
                 }
             }
-            return UpdateLogic.parseRelease(JSONObject(buf.toString("UTF-8")))
+            return JSONArray(buf.toString("UTF-8"))
         } finally {
             con.disconnect()
         }
     }
 
-    /** Ręczne sprawdzenie: wydanie nowsze od zainstalowanego albo null (na bieżąco). Błąd sieci rzuca wyjątek. */
+    /**
+     * Ręczne sprawdzenie: wydanie nowsze od zainstalowanego albo null (na bieżąco). Błąd sieci rzuca wyjątek.
+     * Opis wydania obejmuje zmiany ze wszystkich pominiętych wersji.
+     */
     fun checkNow(c: Context): UpdateLogic.Release? {
-        val release = fetchLatest()
-        prefs(c).edit().putLong(KEY_CHECKED, System.currentTimeMillis()).apply()
-        val newer = release?.takeIf { UpdateLogic.compare(it.version, installedVersionName(c)) > 0 }
-        val e = prefs(c).edit().putString(KEY_FOUND, newer?.version.orEmpty())
-        // Opis zapamiętujemy zawsze: nowszego, żeby pokazać go po aktualizacji, a obecnego, żeby „Co nowego"
+        val releases = fetchReleases()
+        val installed = installedVersionName(c)
+        val notes = UpdateLogic.notes(releases)
+        val newer = UpdateLogic.newest(releases)?.takeIf { UpdateLogic.compare(it.version, installed) > 0 }
+        // Opisy zapamiętujemy zawsze: nowszych wersji, żeby pokazać je po aktualizacji, a obecnej, żeby „Co nowego"
         // było dostępne bez sieci.
-        if (release != null) e.putString(KEY_NOTES_VERSION, release.version).putString(KEY_NOTES, release.notes)
-        e.apply()
-        return newer
+        prefs(c).edit()
+            .putLong(KEY_CHECKED, System.currentTimeMillis())
+            .putString(KEY_FOUND, newer?.version.orEmpty())
+            .putString(KEY_ALL_NOTES, UpdateLogic.encode(notes))
+            .apply()
+        return newer?.copy(notes = UpdateLogic.document(UpdateLogic.between(notes, after = installed, upTo = newer.version)))
     }
 
-    /** Opis wydania dla zainstalowanej wersji, jeśli kiedykolwiek go widzieliśmy (para: wersja do opisu). */
+    private fun savedNotes(c: Context): List<UpdateLogic.Notes> =
+        UpdateLogic.decode(prefs(c).getString(KEY_ALL_NOTES, "").orEmpty())
+
+    /** Opis zainstalowanej wersji, jeśli kiedykolwiek go widzieliśmy. */
     fun notesForInstalled(c: Context): String? {
-        val p = prefs(c)
         val installed = installedVersionName(c)
-        val notes = p.getString(KEY_NOTES, "").orEmpty()
-        return notes.takeIf { notes.isNotBlank() && UpdateLogic.compare(p.getString(KEY_NOTES_VERSION, "").orEmpty(), installed) == 0 }
+        return savedNotes(c).firstOrNull { UpdateLogic.compare(it.version, installed) == 0 }?.text?.ifBlank { null }
     }
 
     /**
      * „Co nowego" po aktualizacji: gdy zainstalowana wersja różni się od tej, którą aplikacja widziała ostatnio,
-     * zwraca jej opis (jeśli został zapamiętany przy sprawdzaniu) i od razu oznacza wersję jako widzianą.
-     * Świeża instalacja niczego nie pokazuje.
+     * zwraca opis wszystkich wersji od tamtej pory i oznacza zainstalowaną jako widzianą. Gdy opisu nie ma jeszcze
+     * na telefonie, pobiera go, a bez sieci spróbuje przy następnym otwarciu. Świeża instalacja niczego nie pokazuje.
      */
     fun pendingWhatsNew(c: Context): Pair<String, String>? {
         val p = prefs(c)
         val installed = installedVersionName(c)
         val seen = p.getString(KEY_SEEN, "").orEmpty()
         if (seen == installed) return null
+        val known = seen.isEmpty() || savedNotes(c).any { UpdateLogic.compare(it.version, installed) == 0 }
+        if (!known && runCatching { checkNow(c) }.isFailure) return null
         p.edit().putString(KEY_SEEN, installed).apply()
         if (seen.isEmpty()) return null
-        val notes = notesForInstalled(c) ?: return null
-        return installed to notes
+        val notes = UpdateLogic.document(UpdateLogic.between(savedNotes(c), after = seen, upTo = installed))
+        return if (notes.isBlank()) null else installed to notes
     }
 
     /**

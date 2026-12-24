@@ -1,11 +1,10 @@
 package com.kropi.hydration.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,14 +36,10 @@ class MarkdownTextTest {
     }
 
     @Test
-    fun longNotesCollapseWithAShowAllButton() {
-        val long = (1..12).joinToString("\n") { "- punkt numer $it" }
-        rule.setContent { MaterialTheme { MarkdownText(long, collapsedBlocks = 3) } }
-        rule.onNodeWithText("punkt numer 3").assertExists()
-        rule.onNodeWithText("punkt numer 4").assertDoesNotExist()
-        rule.onNodeWithText("Show all").performClick()
-        rule.onNodeWithText("punkt numer 12").assertExists()
-        assertTrue(true)
+    fun longNotesAreShownInFull() {
+        val long = (1..40).joinToString("\n") { "- punkt numer $it" }
+        rule.setContent { MaterialTheme { Column { MarkdownText(long) } } }
+        (1..40).forEach { rule.onNodeWithText("punkt numer $it").assertExists() }
     }
 
     @Test

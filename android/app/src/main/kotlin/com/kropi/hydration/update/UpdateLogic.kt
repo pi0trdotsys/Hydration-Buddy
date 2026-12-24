@@ -1,16 +1,17 @@
 package com.kropi.hydration.update
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
 /**
  * Czysta logika aktualizacji z GitHuba (bez Androida, testowana na JVM) — ta sama
- * co w UpdateManager/update.ts Szpili: kanałem jest ostatnie wydanie (nie
+ * co w UpdateManager/update.ts Szpili: kanałem jest najnowsze wydanie (nie
  * szkic, nie pre-release), a pobieramy wyłącznie APK z wydań tego repozytorium.
  */
 object UpdateLogic {
     const val REPO = "pi0trdotsys/Hydration-Buddy"
-    const val RELEASES_API = "https://api.github.com/repos/$REPO/releases/latest"
+    const val RELEASES_API = "https://api.github.com/repos/$REPO/releases?per_page=100"
     const val ALLOWED_PREFIX = "https://github.com/$REPO/releases/download/"
 
     data class Release(
@@ -24,6 +25,9 @@ object UpdateLogic {
         /** Mała litera hex SHA-256 podawany przez GitHuba dla pliku albo „". */
         val sha256: String,
     )
+
+    /** Opis zmian jednej wersji. [date] w postaci „2026-12-24" albo „". */
+    data class Notes(val version: String, val date: String, val text: String)
 
     /** Repo było już przemianowane (Hydration-Buddy / hydration-buddy), więc porównujemy bez wielkości liter. */
     fun allowedUrl(url: String?): Boolean {
@@ -51,12 +55,52 @@ object UpdateLogic {
         return 0
     }
 
-    /** Wydanie jako aktualizacja albo null (szkic, pre-release, dziwny tag, brak dozwolonego APK). */
-    fun parseRelease(r: JSONObject?): Release? {
+    /** Wersja opublikowanego wydania albo null (szkic, pre-release, dziwny tag). */
+    private fun versionOf(r: JSONObject?): String? {
         if (r == null || r.optBoolean("draft") || r.optBoolean("prerelease")) return null
         val version = r.optString("tag_name", "").removePrefix("v").removePrefix("V")
-        if (!Regex("\\d+(\\.\\d+)*").matches(version)) return null
-        val assets = r.optJSONArray("assets") ?: return null
+        return version.takeIf { Regex("\\d+(\\.\\d+)*").matches(it) }
+    }
+
+    /** Najnowsze wydanie, które da się zainstalować. */
+    fun newest(releases: JSONArray): Release? =
+        releases.objects().mapNotNull(::parseRelease).maxWithOrNull { a, b -> compare(a.version, b.version) }
+
+    /** Opisy wszystkich opublikowanych wersji, od najnowszej — także tych bez APK, bo ich zmiany są w następnych. */
+    fun notes(releases: JSONArray): List<Notes> = releases.objects().mapNotNull { r ->
+        versionOf(r)?.let { version ->
+            Notes(version, r.optString("published_at").take(10), withoutVersionHeading(r.optString("body"), version))
+        }
+    }.sortedWith { a, b -> compare(b.version, a.version) }
+
+    /** Wersje nowsze niż [after], do [upTo] włącznie: wszystko, czego użytkownik jeszcze nie widział. */
+    fun between(notes: List<Notes>, after: String, upTo: String): List<Notes> =
+        notes.filter { compare(it.version, after) > 0 && compare(it.version, upTo) <= 0 }
+
+    /** Opisy jako jeden dokument, przy kilku wersjach każda pod własnym nagłówkiem. Nic nie jest skracane. */
+    fun document(notes: List<Notes>): String = notes.singleOrNull()?.text ?: notes.joinToString("\n\n") { n ->
+        "# ${n.version}" + (if (n.date.isEmpty()) "" else " (${n.date})") + "\n\n" + n.text
+    }
+
+    /** Zapis listy opisów na telefonie, żeby „Co nowego" działało bez sieci. */
+    fun encode(notes: List<Notes>): String =
+        JSONArray(notes.map { JSONArray(listOf(it.version, it.date, it.text)) }).toString()
+
+    fun decode(saved: String): List<Notes> = runCatching {
+        val all = JSONArray(saved)
+        List(all.length()) { i -> all.getJSONArray(i).let { Notes(it.getString(0), it.getString(1), it.getString(2)) } }
+    }.getOrDefault(emptyList())
+
+    /** release-please zaczyna opis nagłówkiem z numerem wersji, który ekran i tak pokazuje. */
+    private fun withoutVersionHeading(body: String, version: String): String =
+        body.trim().replaceFirst(Regex("^#{1,6}\\s+\\[?v?${Regex.escape(version)}\\b.*"), "").trim()
+
+    private fun JSONArray.objects(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }
+
+    /** Wydanie jako aktualizacja albo null (szkic, pre-release, dziwny tag, brak dozwolonego APK). */
+    fun parseRelease(r: JSONObject?): Release? {
+        val version = versionOf(r) ?: return null
+        val assets = r?.optJSONArray("assets") ?: return null
         for (i in 0 until assets.length()) {
             val a = assets.optJSONObject(i) ?: continue
             val url = a.optString("browser_download_url")

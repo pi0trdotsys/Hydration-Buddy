@@ -1,5 +1,6 @@
 package com.kropi.hydration.update
 
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,6 +34,68 @@ class UpdateLogicTest {
         assertNull(UpdateLogic.parseRelease(release(pre = true)))
         assertNull(UpdateLogic.parseRelease(release(tag = "nightly")))
         assertNull(UpdateLogic.parseRelease(null))
+    }
+
+    private fun published(version: String, notes: String, apk: Boolean = true, pre: Boolean = false) = JSONObject()
+        .put("tag_name", "v$version").put("name", "Kropi $version").put("body", notes).put("prerelease", pre)
+        .put("published_at", "2026-12-${version.substringAfterLast('.').padStart(2, '0')}T10:00:00Z")
+        .put("assets", JSONArray().apply {
+            if (apk) put(JSONObject().put("browser_download_url", "https://github.com/pi0trdotsys/Hydration-Buddy/releases/download/v$version/kropi.apk"))
+        })
+
+    private val releases = JSONArray(
+        listOf(
+            published("1.18.4", "- wersja testowa", pre = true),
+            published("1.18.2", "## [1.18.2](https://github.com/x/compare/v1.18.1...v1.18.2) (2026-12-02)\n\n### Bug Fixes\n\n* druga poprawka"),
+            published("1.18.10", "- najnowsza zmiana", apk = false),
+            published("1.18.3", "- trzecia poprawka"),
+            published("1.18.1", "- pierwsza poprawka", apk = false),
+            published("1.18.0", "- stara zmiana"),
+        ),
+    )
+
+    @Test
+    fun offersTheNewestVersionThatHasAnApk() {
+        assertEquals("1.18.3", UpdateLogic.newest(releases)!!.version)
+        assertNull(UpdateLogic.newest(JSONArray()))
+    }
+
+    @Test
+    fun listsChangesOfEverySkippedVersion() {
+        val skipped = UpdateLogic.between(UpdateLogic.notes(releases), after = "1.18.0", upTo = "1.18.3")
+        assertEquals(
+            """
+            # 1.18.3 (2026-12-03)
+
+            - trzecia poprawka
+
+            # 1.18.2 (2026-12-02)
+
+            ### Bug Fixes
+
+            * druga poprawka
+
+            # 1.18.1 (2026-12-01)
+
+            - pierwsza poprawka
+            """.trimIndent(),
+            UpdateLogic.document(skipped),
+        )
+    }
+
+    @Test
+    fun aSingleVersionNeedsNoHeading() {
+        val one = UpdateLogic.between(UpdateLogic.notes(releases), after = "1.18.2", upTo = "1.18.3")
+        assertEquals("- trzecia poprawka", UpdateLogic.document(one))
+        assertEquals("", UpdateLogic.document(emptyList()))
+    }
+
+    @Test
+    fun savedNotesReadBackTheSame() {
+        val notes = UpdateLogic.notes(releases)
+        assertEquals(listOf("1.18.10", "1.18.3", "1.18.2", "1.18.1", "1.18.0"), notes.map { it.version })
+        assertEquals(notes, UpdateLogic.decode(UpdateLogic.encode(notes)))
+        assertEquals(emptyList<UpdateLogic.Notes>(), UpdateLogic.decode(""))
     }
 
     @Test

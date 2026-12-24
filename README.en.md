@@ -319,10 +319,10 @@ install can't see the previous one's files - that's how Android works). The same
 dialog also loads a **CSV from the history export**, if you were on an older
 version without backups.
 
-Updates come from this repository: Kropi checks the latest release, **notifies
-you when there is a newer one**, downloads the APK and verifies the checksum,
-package, version and signature before installing. You only confirm in the system
-dialog.
+Updates come from this repository: Kropi checks the releases, **notifies you when
+there is a newer one** and lists every change since your version, including the
+versions you skipped. Then it downloads the APK and verifies the checksum, package,
+version and signature before installing. You only confirm in the system dialog.
 
 ## ◉ Works with Szpila
 

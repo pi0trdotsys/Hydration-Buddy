@@ -14,11 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
@@ -43,29 +39,18 @@ private const val URL_TAG = "url"
 
 /**
  * Opis wydania z GitHuba pokazany jako sformatowany tekst (nagłówki, punkty, pogrubienia, odnośniki), a nie
- * surowe `**`, `##` i `-`. Przy [collapsedBlocks] dłuższy opis jest skrócony z przyciskiem „Pokaż całość".
+ * surowe `**`, `##` i `-`. Zawsze w całości: lista zmian ma być kompletna.
  */
 @Composable
 fun MarkdownText(
     source: String,
     modifier: Modifier = Modifier,
-    collapsedBlocks: Int? = null,
     baseSize: Int = 13,
 ) {
     val blocks = remember(source) { Markdown.parse(source) }
-    var expanded by rememberSaveable(source) { mutableStateOf(false) }
-    val limited = collapsedBlocks != null && blocks.size > collapsedBlocks && !expanded
-    val shown = if (limited) blocks.take(collapsedBlocks!!) else blocks
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier.fillMaxWidth()) {
-        shown.forEach { block -> MarkdownBlockView(block, baseSize) }
-        if (collapsedBlocks != null && blocks.size > collapsedBlocks) {
-            ChipButton(
-                stringResource(if (expanded) R.string.md_collapse else R.string.md_expand),
-                selected = false,
-                onClick = { expanded = !expanded },
-            )
-        }
+        blocks.forEach { block -> MarkdownBlockView(block, baseSize) }
     }
 }
 
