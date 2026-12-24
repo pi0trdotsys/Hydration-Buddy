@@ -104,6 +104,7 @@ fun SettingsScreen(
             item { UpdateCard() }
         }
         item { PrivacyCard() }
+        item { StudioBadge(color = KropiColors.foreground) }
     }
 }
 

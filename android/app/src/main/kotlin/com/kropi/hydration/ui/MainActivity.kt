@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        showAppSplash()
         super.onCreate(savedInstanceState)
         val repo = HydrationRepository(applicationContext)
         NotificationHelper.ensureChannel(applicationContext)
