@@ -37,6 +37,7 @@ class KropiApp : Application() {
 /** Zmiana języka telefonu, gdy aplikacja nie działa: samo uruchomienie procesu odświeża widgety. */
 class LanguageChangedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_LOCALE_CHANGED) return
         (context.applicationContext as? KropiApp)?.refreshLanguage()
     }
 }
