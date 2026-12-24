@@ -27,13 +27,7 @@ export function IntakeTimeline({ intakes }: { intakes: HydrationState["intakes"]
   );
 }
 
-export function WeekBar({
-  week,
-  todayPct,
-}: {
-  week: HydrationState["week"];
-  todayPct: number;
-}) {
+export function WeekBar({ week, todayPct }: { week: HydrationState["week"]; todayPct: number }) {
   const days = [...week, { day: "Nd", pct: todayPct }];
   return (
     <div className="glass flex items-end justify-between gap-2 rounded-3xl p-4">

@@ -57,7 +57,6 @@ function Index() {
         <InsightCard eyebrow="Ciekawostka" body={state.fact} />
       </div>
 
-
       <section className="mt-4 grid gap-5 sm:mt-6 lg:grid-cols-[1.2fr_1fr]">
         <div>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">

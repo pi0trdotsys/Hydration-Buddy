@@ -69,7 +69,12 @@ export function useHydrationMock() {
   const add = useCallback((ml: number) => {
     setIntakes((prev) => [
       ...prev,
-      { id: Date.now(), ml, hour: 15 + Math.floor(prev.length / 4), minute: (prev.length * 7) % 60 },
+      {
+        id: Date.now(),
+        ml,
+        hour: 15 + Math.floor(prev.length / 4),
+        minute: (prev.length * 7) % 60,
+      },
     ]);
     setLastAdded(ml);
   }, []);
