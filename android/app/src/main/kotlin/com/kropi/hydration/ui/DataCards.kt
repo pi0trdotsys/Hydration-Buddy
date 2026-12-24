@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
@@ -218,6 +219,15 @@ fun DataBackupCard() {
     }
 }
 
+/** Podczas pobierania przyciski są przygaszone. Domyślne kolory wyłączonego przycisku nikną na ciemnej karcie. */
+@Composable
+private fun updateButtonColors(container: Color, content: Color) = ButtonDefaults.buttonColors(
+    containerColor = container,
+    contentColor = content,
+    disabledContainerColor = KropiColors.secondary,
+    disabledContentColor = KropiColors.mutedForeground,
+)
+
 /**
  * Aktualizacje jak w Szpili: najnowsze wydanie GitHuba to kanał; aplikacja sama
  * sprawdza (raz na parę godzin, także w tle z powiadomieniem, które można wyłączyć), pobiera APK,
@@ -319,10 +329,30 @@ fun UpdateCard() {
             fontSize = 12.sp,
         )
 
-        release?.let { r ->
-            Text(r.title, color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            if (r.notes.isNotBlank()) MarkdownText(r.notes, baseSize = 12)
+        release?.let { r -> Text(r.title, color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+
+        // Nad listą zmian: po „Zaktualizuj" w powiadomieniu postęp widać od razu, choćby lista była długa.
+        progress?.let { LinearProgressIndicator(progress = { it }, color = KropiColors.aqua, trackColor = KropiColors.secondary, modifier = Modifier.fillMaxWidth().height(4.dp)) }
+        status?.let { Text(it, color = KropiColors.aqua, fontSize = 12.sp, lineHeight = 17.sp) }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            release?.let { r ->
+                Button(
+                    onClick = { install(r) },
+                    enabled = !busy,
+                    colors = updateButtonColors(KropiColors.aqua, KropiColors.background),
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.data_pobierz_i_zainstaluj), fontWeight = FontWeight.Bold) }
+            }
+            Button(
+                onClick = { scope.launch { check(silent = false) } },
+                enabled = !busy,
+                colors = updateButtonColors(KropiColors.secondary, KropiColors.foreground),
+                modifier = Modifier.weight(1f),
+            ) { Text(stringResource(R.string.data_sprawdz_aktualizacje)) }
         }
+
+        release?.let { r -> if (r.notes.isNotBlank()) MarkdownText(r.notes, baseSize = 12) }
         // Bez nowszej wersji: opis tej zainstalowanej („Co nowego"), jeśli Kropi go zna.
         val waitingNotes = remember { UpdateManager.notesForWaiting(context) }
         if (release == null && waitingNotes != null) MarkdownText(waitingNotes, baseSize = 12)
@@ -337,26 +367,6 @@ fun UpdateCard() {
                 )
                 if (open) MarkdownText(installedNotes, baseSize = 12)
             }
-        }
-
-        progress?.let { LinearProgressIndicator(progress = { it }, color = KropiColors.aqua, modifier = Modifier.fillMaxWidth().height(4.dp)) }
-        status?.let { Text(it, color = KropiColors.aqua, fontSize = 12.sp, lineHeight = 17.sp) }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            release?.let { r ->
-                Button(
-                    onClick = { install(r) },
-                    enabled = !busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = KropiColors.aqua, contentColor = KropiColors.background),
-                    modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.data_pobierz_i_zainstaluj), fontWeight = FontWeight.Bold) }
-            }
-            Button(
-                onClick = { scope.launch { check(silent = false) } },
-                enabled = !busy,
-                colors = ButtonDefaults.buttonColors(containerColor = KropiColors.secondary, contentColor = KropiColors.foreground),
-                modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.data_sprawdz_aktualizacje)) }
         }
 
         ToggleRow(
