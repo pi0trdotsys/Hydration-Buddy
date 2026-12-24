@@ -81,7 +81,7 @@ Success means the file is byte for byte what this repository's release workflow 
 ```bash
 cd android
 ./gradlew :app:assembleRelease
-./gradlew :app:testReleaseUnitTest
+./gradlew :app:testGithubReleaseUnitTest
 ```
 
 JDK 21 and Android SDK 36 required. Signing and the web mockup (`bun install && bun run dev`) are described in *For developers* at the bottom of this page.

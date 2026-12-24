@@ -14,7 +14,11 @@ export function HistoryWeekChart({ history }: { history: HydrationState["history
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile icon={Droplets} label="Suma" value={`${total.toLocaleString("pl-PL")} ml`} />
         <StatTile icon={TrendingUp} label="Średnio" value={`${avg.toLocaleString("pl-PL")} ml`} />
-        <StatTile icon={Target} label="Cel" value={`${history[0]?.goal.toLocaleString("pl-PL")} ml`} />
+        <StatTile
+          icon={Target}
+          label="Cel"
+          value={`${history[0]?.goal.toLocaleString("pl-PL")} ml`}
+        />
         <StatTile
           icon={Trophy}
           label="Dni z celem"
@@ -69,7 +73,9 @@ export function HistoryWeekChart({ history }: { history: HydrationState["history
               <div
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                  d.reached ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                  d.reached
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground",
                 )}
               >
                 {d.day}
@@ -129,7 +135,12 @@ function StatTile({
         <Icon className={cn("size-4", highlight ? "text-primary" : "text-muted-foreground")} />
         <span className="text-xs text-muted-foreground">{label}</span>
       </div>
-      <p className={cn("font-display mt-1 text-lg font-semibold tabular-nums", highlight && "text-primary")}>
+      <p
+        className={cn(
+          "font-display mt-1 text-lg font-semibold tabular-nums",
+          highlight && "text-primary",
+        )}
+      >
         {value}
       </p>
     </div>
