@@ -650,9 +650,15 @@ class HydrationRepository(private val context: Context) {
     ): Long {
         rollDayIfNeeded()
         rememberAmount(drink, ml)
-        val anchorEnabled = epochDay == null && minuteOfDay == null && drink in COFFEE_LIKE &&
-            context.hydrationStore.data.first()[Keys.ANCHOR_COFFEE] == true
-        if (anchorEnabled) AnchorWorker.scheduleAfterCoffee(context, nowMinuteOfDay())
+        if (drink in COFFEE_LIKE) {
+            // Edytor zawsze podaje dzień i godzinę, więc „teraz" poznajemy po dacie, a nie po ich braku.
+            val prefs = context.hydrationStore.data.first()
+            val isToday = epochDay == null || epochDay == prefs[Keys.LAST_EPOCH_DAY]
+            if (isToday && prefs[Keys.ANCHOR_COFFEE] == true) {
+                val now = nowMinuteOfDay()
+                AnchorWorker.scheduleAfterCoffee(context, coffeeMinute = minuteOfDay ?: now, nowMinute = now)
+            }
+        }
         return mutate {
             val prefs = context.hydrationStore.data.first()
             val currentDay = prefs[Keys.LAST_EPOCH_DAY] ?: LocalDate.now().toEpochDay()
