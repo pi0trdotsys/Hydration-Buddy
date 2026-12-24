@@ -24,6 +24,14 @@ object NotificationHelper {
     const val NUDGE_NOTIFICATION_ID = 1004
     const val UPDATE_CHANNEL_ID = "kropi_updates"
 
+    /** Zamyka powiadomienia z przyciskiem „Wypiłem": zwykłe przypomnienie i przypomnienia poza planem. */
+    fun cancelReminders(context: Context) {
+        context.getSystemService(NotificationManager::class.java)?.apply {
+            cancel(REMINDER_NOTIFICATION_ID)
+            cancel(NUDGE_NOTIFICATION_ID)
+        }
+    }
+
     /** Otwórz aplikację od razu na wskazanej zakładce (np. Ustawienia z kartą aktualizacji). */
     const val EXTRA_OPEN_TAB = "open_tab"
 

@@ -15,6 +15,7 @@ import com.kropi.hydration.export.ExportToday
 import com.kropi.hydration.export.HydrationExport
 import com.kropi.hydration.health.HealthConnect
 import com.kropi.hydration.notifications.AnchorWorker
+import com.kropi.hydration.notifications.NotificationHelper
 import com.kropi.hydration.weather.OutdoorWeatherSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -667,7 +668,7 @@ class HydrationRepository(private val context: Context) {
                 // Dzień z przeszłości bez zapisanego celu dostaje obecny, żeby trafił do historii.
                 dao.insertDayGoalIfAbsent(DayGoalEntity(day, prefs[Keys.GOAL] ?: DEFAULT_GOAL))
             }
-            dao.insert(
+            val id = dao.insert(
                 IntakeEntity(
                     epochDay = day,
                     minuteOfDay = (minuteOfDay ?: nowMinuteOfDay()).coerceIn(0, 24 * 60 - 1),
@@ -676,6 +677,10 @@ class HydrationRepository(private val context: Context) {
                     note = note?.trim()?.takeIf { it.isNotEmpty() },
                 ),
             )
+            // Wiszące przypomnienie ma przycisk „Wypiłem" i nieaktualny bilans: zostawione, doliczyłoby ten łyk
+            // drugi raz. Jeśli picia nadal brakuje, ReminderWorker wyśle nowe z dobrymi liczbami.
+            if (day == currentDay) NotificationHelper.cancelReminders(context)
+            id
         }
     }
 
