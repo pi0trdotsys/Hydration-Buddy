@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.19.0](https://github.com/pi0trdotsys/Hydration-Buddy/compare/v1.18.0...v1.19.0) (2026-12-24)
+
+
+### Features
+
+* list the changes in the update notification and add an Update button ([680b5d7](https://github.com/pi0trdotsys/Hydration-Buddy/commit/680b5d71c434127d560f6ef837cc3b98e1e24b37))
+
+
+### Bug Fixes
+
+* open in the language chosen in the phone's settings ([837416a](https://github.com/pi0trdotsys/Hydration-Buddy/commit/837416affe5acf849d804a08172937fecdee1fb7))
+* open in the language chosen in the phone's settings ([e847a4a](https://github.com/pi0trdotsys/Hydration-Buddy/commit/e847a4a5c2a87902c9164c757e8f136b625f4b3f))
+* show the update progress above the list of changes ([28857dc](https://github.com/pi0trdotsys/Hydration-Buddy/commit/28857dc980745252fa34e24d8d9ebdb0396c95fd))
+* show the update progress above the list of changes ([1af9674](https://github.com/pi0trdotsys/Hydration-Buddy/commit/1af9674f188204982a621e9eba2430b17ee00bb4))
+* speak English on phones in other languages, and in the widgets ([d698b63](https://github.com/pi0trdotsys/Hydration-Buddy/commit/d698b63d759a0c15add279f70a5c3c333e587c74))
+* speak English on phones in other languages, and in the widgets ([5dfc207](https://github.com/pi0trdotsys/Hydration-Buddy/commit/5dfc207fac0828dfae10db63479a058f50934037))
+* translate the add-entry button on the large widget ([97c8bd6](https://github.com/pi0trdotsys/Hydration-Buddy/commit/97c8bd6cbace8bb83669d73e26d5d19870e9904d))
+
 ## [1.18.0](https://github.com/pi0trdotsys/Hydration-Buddy/compare/v1.17.1...v1.18.0) (2026-12-24)
 
 
