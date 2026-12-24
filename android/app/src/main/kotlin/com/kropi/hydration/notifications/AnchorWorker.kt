@@ -44,12 +44,17 @@ class AnchorWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         const val DELAY_MINUTES = 20L
         private const val MIN_WATER_ML = 150
         private const val KEY_MINUTE = "coffee_minute"
-        private const val WORK_NAME = "anchor_after_coffee"
+        internal const val WORK_NAME = "anchor_after_coffee"
 
-        fun scheduleAfterCoffee(context: Context, coffeeMinuteOfDay: Int) {
+        /** Ile minut od teraz do przypomnienia, liczone od wypicia kawy; null, gdy ta chwila już minęła. */
+        fun delayMinutes(coffeeMinute: Int, nowMinute: Int): Long? =
+            (DELAY_MINUTES - (nowMinute - coffeeMinute)).takeIf { it in 1..DELAY_MINUTES }
+
+        fun scheduleAfterCoffee(context: Context, coffeeMinute: Int, nowMinute: Int) {
+            val delay = delayMinutes(coffeeMinute, nowMinute) ?: return
             val request = OneTimeWorkRequestBuilder<AnchorWorker>()
-                .setInitialDelay(DELAY_MINUTES, TimeUnit.MINUTES)
-                .setInputData(Data.Builder().putInt(KEY_MINUTE, coffeeMinuteOfDay).build())
+                .setInitialDelay(delay, TimeUnit.MINUTES)
+                .setInputData(Data.Builder().putInt(KEY_MINUTE, coffeeMinute).build())
                 .build()
             // REPLACE: druga kawa przesuwa przypomnienie, zamiast dawać dwa.
             WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.REPLACE, request)
