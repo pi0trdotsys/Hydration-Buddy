@@ -212,7 +212,7 @@ fun DataBackupCard() {
 }
 
 /**
- * Aktualizacje jak w Szpili: ostatnie wydanie GitHuba to kanał; aplikacja sama
+ * Aktualizacje jak w Szpili: najnowsze wydanie GitHuba to kanał; aplikacja sama
  * sprawdza (raz na parę godzin, także w tle z powiadomieniem), pobiera APK,
  * weryfikuje sumę, pakiet, wersję i podpis, po czym oddaje go instalatorowi systemu.
  */
@@ -291,7 +291,7 @@ fun UpdateCard() {
 
         release?.let { r ->
             Text(r.title, color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            if (r.notes.isNotBlank()) MarkdownText(r.notes, collapsedBlocks = 6, baseSize = 12)
+            if (r.notes.isNotBlank()) MarkdownText(r.notes, baseSize = 12)
         }
         // Bez nowszej wersji: opis tej zainstalowanej („Co nowego"), jeśli Kropi go zna.
         if (release == null) {

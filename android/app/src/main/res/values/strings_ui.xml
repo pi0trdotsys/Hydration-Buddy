@@ -479,8 +479,6 @@
     <string name="settings_hour_to">Do</string>
     <string name="wcfg_old_android">(Ten telefon ma starszy Android, więc zostanie paleta Kropi.)</string>
     <string name="wcfg_remembered_hint">Zapisane ustawienia zostają w Kropi nawet po usunięciu widgetu — nowy widget zacznie od nich.</string>
-    <string name="md_expand">Pokaż całość</string>
-    <string name="md_collapse">Zwiń</string>
     <string name="update_whats_new">Co nowego w %1$s</string>
     <string name="whatsnew_title">Co nowego</string>
     <string name="whatsnew_ok">Rozumiem</string>

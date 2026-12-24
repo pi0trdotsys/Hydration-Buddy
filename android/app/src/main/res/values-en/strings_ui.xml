@@ -479,8 +479,6 @@
     <string name="settings_hour_to">To</string>
     <string name="wcfg_old_android">(This phone runs an older Android, so Kropi\'s palette is used.)</string>
     <string name="wcfg_remembered_hint">Saved settings stay in Kropi even after you remove the widget — a new widget starts from them.</string>
-    <string name="md_expand">Show all</string>
-    <string name="md_collapse">Collapse</string>
     <string name="update_whats_new">What\'s new in %1$s</string>
     <string name="whatsnew_title">What\'s new</string>
     <string name="whatsnew_ok">Got it</string>
