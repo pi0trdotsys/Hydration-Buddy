@@ -600,9 +600,9 @@ private fun DayDetail(state: HydrationState, epochDay: Long, onAddEntryOn: (Long
 /** Trendy: tydzień do tygodnia, miesiąc do miesiąca, pora pierwszej szklanki, mocne i słabe godziny i dni. */
 @Composable
 private fun TrendsCard(state: HydrationState) {
-    val trends = remember(state.records, state.total, state.allIntakes, state.settings.activeStartHour, state.settings.activeEndHour) {
+    val trends = remember(state.records, state.allIntakes, state.settings.activeStartHour, state.settings.activeEndHour) {
         TrendCalculator.compute(
-            records = state.records + state.today,
+            records = state.records,
             intakes = state.allIntakes,
             today = LocalDate.now(),
             windowStartHour = state.settings.activeStartHour,
@@ -676,7 +676,7 @@ private fun weekdayName(day: java.time.DayOfWeek): String = day.getDisplayName(T
 @Composable
 private fun WeeklySummaryCard(state: HydrationState) {
     val context = LocalContext.current
-    val summary = remember(state.records, state.allIntakes, state.today) { state.weekly }
+    val summary = remember(state.records, state.allIntakes) { state.weekly }
     SectionCard(title = stringResource(R.string.weekly_card_title), spacing = 8) {
         if (summary.trackedDays < com.kropi.hydration.data.WeeklySummaryCalculator.MIN_TRACKED_DAYS) {
             Text(WeeklyText.tip(context, summary.tip), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 17.sp)

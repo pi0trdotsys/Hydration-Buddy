@@ -214,10 +214,10 @@ data class HydrationState(
     val alcoholMl: Int get() = intakes.filter { it.drink == Drink.ALCOHOL }.sumOf { it.ml }
     val caffeineMg: Int get() = intakes.sumOf { Caffeine.mg(it.drink, it.ml) }
 
-    /** Podsumowanie ostatnich 7 dni (razem z dzisiaj) z jedną wskazówką — karta w Historii i niedzielne powiadomienie. */
+    /** Podsumowanie ostatnich 7 zakończonych dni z jedną wskazówką — karta w Historii i niedzielne powiadomienie. */
     val weekly: WeeklySummary
         get() = WeeklySummaryCalculator.compute(
-            records, today, allIntakes, LocalDate.now().toEpochDay(), settings.activeStartHour, settings.activeEndHour,
+            records, allIntakes, LocalDate.now().toEpochDay(), settings.activeStartHour, settings.activeEndHour,
         )
 
     /** Typowe przerwy w piciu wyuczone z ostatnich tygodni. */

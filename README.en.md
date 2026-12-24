@@ -245,8 +245,9 @@ shows every component:
 On Sunday evening a notification arrives: days on goal, the average (compared with the
 week before), regularity, your best day and **one concrete tip** picked from the data -
 say "you drink least between 2 pm and 4 pm", "your first sip comes at 11:20 on average" or
-"alcohol on 4 days". The same is in History, in the "Weekly summary" card. You can turn it
-off in Settings.
+"alcohol on 4 days". It covers the last seven finished days, so the Sunday still in progress
+does not drag the result down. The same is in History, in the "Weekly summary" card. You can
+turn it off in Settings.
 
 ## ◉ Polished to use
 
@@ -297,7 +298,7 @@ days**, your best day and your **streak** - all computed from real entries, not
 from sample data. Tap a day in the calendar to see its sips, fix them or **add
 a forgotten one**; a **Trends** card compares this week with the last, shows when you usually
 have your first glass, which hours you drink the most in and which weekdays go
-best. Everything (days, or single entries with drink and note) exports to **CSV**
+best (today is left out, because it is not over yet). Everything (days, or single entries with drink and note) exports to **CSV**
 without any storage permissions.
 
 ## ◉ Not just water

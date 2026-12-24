@@ -33,8 +33,9 @@ data class WeeklySummary(
 }
 
 /**
- * Podsumowanie ostatnich 7 dni (razem z dzisiaj). Liczone wyłącznie z dni, w których coś wypito — puste dni to
- * „nie używałem aplikacji", nie „piłem zero", jak w trendach. Wskazówka jest jedna i konkretna: wybieramy pierwszą
+ * Podsumowanie ostatnich 7 zakończonych dni. Dzisiaj się nie liczy, bo dzień jeszcze trwa i zaniżałby średnią,
+ * regularność i liczbę dni z celem. Bierzemy tylko dni, w których coś wypito — puste dni to „nie używałem
+ * aplikacji", nie „piłem zero", jak w trendach. Wskazówka jest jedna i konkretna: wybieramy pierwszą
  * z listy powodów, który faktycznie wystąpił, od najpoważniejszego.
  */
 object WeeklySummaryCalculator {
@@ -44,21 +45,20 @@ object WeeklySummaryCalculator {
 
     fun compute(
         records: List<DayRecord>,
-        today: DayRecord,
         intakes: List<Intake>,
         todayEpoch: Long,
         startHour: Int,
         endHour: Int,
     ): WeeklySummary {
-        val byDay = (records + today).associateBy { it.epochDay }
-        val week = (0..6).mapNotNull { back -> byDay[todayEpoch - back]?.takeIf { it.ml > 0 } }
-        val prev = (7..13).mapNotNull { back -> byDay[todayEpoch - back]?.takeIf { it.ml > 0 } }
+        val byDay = records.associateBy { it.epochDay }
+        val week = (1..7).mapNotNull { back -> byDay[todayEpoch - back]?.takeIf { it.ml > 0 } }
+        val prev = (8..14).mapNotNull { back -> byDay[todayEpoch - back]?.takeIf { it.ml > 0 } }
         val avg = if (week.isEmpty()) 0 else week.sumOf { it.ml } / week.size
         val prevAvg = if (prev.isEmpty()) null else prev.sumOf { it.ml } / prev.size
         val onGoal = week.count { it.reached }
         val best = week.maxByOrNull { it.ml }
 
-        val dayIntakes = intakes.filter { it.epochDay > todayEpoch - 7 && it.epochDay <= todayEpoch }.groupBy { it.epochDay }
+        val dayIntakes = intakes.filter { it.epochDay in (todayEpoch - 7)..(todayEpoch - 1) }.groupBy { it.epochDay }
         val tracked = dayIntakes.filterKeys { day -> week.any { it.epochDay == day } }
         val regularity = tracked.values.mapNotNull { Regularity.dayPercent(it, startHour, endHour) }
             .takeIf { it.size >= MIN_TRACKED_DAYS }?.let { Math.round(it.average().toFloat()) }
