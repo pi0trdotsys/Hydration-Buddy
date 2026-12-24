@@ -258,6 +258,7 @@
     <string name="w_today_caps">DZIŚ</string>
     <string name="w_after_hours_caps">PO GODZINACH</string>
     <string name="w_next_caps">NASTĘPNE</string>
+    <string name="w_add_entry">＋ wpis</string>
     <string name="w_countdown_cd">Odliczanie do następnej szklanki</string>
     <string name="w_chart_cd">Wypita woda w czasie: %1$s ml z %2$s ml</string>
     <string name="w_mascot_cd">Kropi</string>

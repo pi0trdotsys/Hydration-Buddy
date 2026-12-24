@@ -258,6 +258,7 @@
     <string name="w_today_caps">TODAY</string>
     <string name="w_after_hours_caps">AFTER HOURS</string>
     <string name="w_next_caps">NEXT</string>
+    <string name="w_add_entry">＋ entry</string>
     <string name="w_countdown_cd">Countdown to the next glass</string>
     <string name="w_chart_cd">Water drunk over time: %1$s of %2$s ml</string>
     <string name="w_mascot_cd">Kropi</string>

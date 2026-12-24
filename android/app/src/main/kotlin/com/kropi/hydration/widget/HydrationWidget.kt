@@ -715,7 +715,7 @@ private fun ToolRow(state: HydrationState, width: Dp) {
                 .semantics { contentDescription = addEntryDescription },
             contentAlignment = Alignment.Center,
         ) {
-            Text("＋ wpis", style = TextStyle(color = Aqua, fontSize = 11.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            Text(str(R.string.w_add_entry), style = TextStyle(color = Aqua, fontSize = 11.sp, fontWeight = FontWeight.Bold), maxLines = 1)
         }
     }
 }
