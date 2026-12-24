@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Ten sam interfejs z angielskimi ustawieniami regionalnymi: zasoby `values-en` faktycznie się ładują. */
+/** Ten sam interfejs z angielskimi ustawieniami regionalnymi: domyślne zasoby są po angielsku. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "en-w411dp-h2400dp-xhdpi")

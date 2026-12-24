@@ -20,24 +20,24 @@
 
 Każda aplikacja do wody umie napisać „napij się”. Kropi rozpisuje resztę dnia: wypij 250 ml o 15:10, potem jeszcze cztery razy do 22:00 i cel jest zrobiony. Wodę zapisujesz jednym dotknięciem w powiadomieniu, na widgecie albo naklejką NFC na kubku, bez otwierania aplikacji.
 
-Kropi mówi po polsku i po angielsku, a to, co pijesz, zostaje na Twoim telefonie.
+Kropi mówi po polsku i po angielsku: tak jak telefon albo jak wybierzesz w ustawieniach. To, co pijesz, zostaje na Twoim telefonie.
 
 ## Zrzuty ekranu
 
-| ![Dziś: 250 z 2000 ml, najbliższa porcja o 12:30, cztery przyciski dolewania i wykres dnia](docs/screenshots/app-today.png) | ![Plan na resztę dnia: siedem porcji po 250 ml z godzinami](docs/screenshots/app-plan.png) | ![Duży widget: postęp, najbliższa porcja, cztery przyciski dolewania i wykres dnia](docs/screenshots/widget-large.png) |
+| ![Dziś: 74% celu, uśmiechnięta Kropi, seria 17 dni i wykres dnia](docs/screenshots/pl/app-today.png) | ![Historia: suma, średnia, dni z celem i wykres tygodnia](docs/screenshots/pl/app-history.png) | ![Duży widget: postęp, plan, szybkie dolewanie i wykres dnia](docs/screenshots/pl/widget-large.png) |
 |:---:|:---:|:---:|
-| Dziś | Plan na resztę dnia | Widget z wykresem |
+| Dziś | Historia tygodnia | Widget z wykresem |
 
 <details>
-<summary>Więcej ekranów</summary>
+<summary>Więcej widgetów</summary>
 
-| ![Ustawienia: ton wspierający albo zaczepny i trzy poziomy docinków](docs/screenshots/app-settings.png) | ![Widget jako pasek: postęp, najbliższa porcja i dwa przyciski dolewania](docs/screenshots/widget-bar.png) |
+| ![Średni widget: postęp, plan i szybkie dolewanie](docs/screenshots/pl/widget-medium.png) | ![Widget tygodniowy: ostatnie siedem dni](docs/screenshots/pl/widget-week.png) |
 |:---:|:---:|
-| Ton przypomnień | Widget jako pasek |
+| Średni widget | Widget tygodniowy |
 
 </details>
 
-*Zrzuty z telefonu z października 2026. Od tego czasu aplikacja i widgety zmieniły wygląd i umieją więcej.*
+*Zrzuty z emulatora z Androidem 17, grudzień 2026, z przykładowymi danymi.*
 
 ## Funkcje
 
@@ -147,7 +147,6 @@ Projekt aktywny. Znane ograniczenia:
 - Cel jest przybliżeniem z ogólnych zaleceń i nie uwzględnia Twojego stanu zdrowia.
 - Niektóre telefony, głównie Xiaomi, POCO i Samsung, usypiają aplikacje. Dopóki nie zdejmiesz ograniczeń baterii, przypomnienia mogą się spóźniać.
 - Na Androidzie 8 i 9 kopie zapasowe leżą w katalogu aplikacji, który Android usuwa razem z nią. Przed odinstalowaniem Kropi skopiuj je w inne miejsce.
-- Na telefonie ustawionym na język inny niż polski i angielski aplikacja jest po polsku. Na Androidzie 13 i nowszym jej język wybierzesz w ustawieniach systemu.
 
 ## Licencja
 

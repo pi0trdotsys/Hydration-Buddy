@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 // calculator, reminders), all sharing one HydrationRepository-backed state
 // like the web's single useHydrationMock() instance.
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
 
     /** Zakładka z intentu przychodzącego, gdy aplikacja już działa (np. dotknięcie widgetu tygodniowego). */
     private var requestedTab by mutableStateOf<String?>(null)

@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
  *    usunąć, można też dopisać nowy.
  */
 class QuickEntryActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
 
     companion object {
         const val EXTRA_DAY_LIST = "day_list"

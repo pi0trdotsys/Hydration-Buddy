@@ -102,14 +102,17 @@ class HydrationWidget : GlanceAppWidget() {
         // Nowy widget zaczyna od zapamiętanego zestawu tego rodzaju (patrz HydrationRepository.adoptWidgetTemplate).
         repository.adoptWidgetTemplate(appWidgetId, com.kropi.hydration.data.WidgetKind.HYDRATION) { allWidgetIds(context) }
         provideContent {
-            // Stan i konfigurację zbieramy jako Flow WEWNĄTRZ kompozycji. Wcześniej stan
-            // był czytany jednorazowo przed provideContent, więc kolejne update() trafiały
-            // na zamrożoną wartość: drugie dolanie wody pod rząd nie zmieniało już nic.
-            // Teraz każdy zapis do DataStore (łącznie ze zmianą przycisków) odświeża widget.
-            val state by remember { repository.widgetState() }.collectAsState(initial = initial)
-            val config by remember(appWidgetId) { repository.widgetConfig(appWidgetId) }
-                .collectAsState(initial = WidgetConfig.default(initial.settings.bottlesMl))
-            WidgetTheme(config.style) { HydrationWidgetContent(state, config) }
+            // Po zmianie języka cały widget rysuje się od nowa: same teksty z zasobów nie wywołują rekompozycji.
+            androidx.compose.runtime.key(com.kropi.hydration.AppLanguage.shown) {
+                // Stan i konfigurację zbieramy jako Flow WEWNĄTRZ kompozycji. Wcześniej stan
+                // był czytany jednorazowo przed provideContent, więc kolejne update() trafiały
+                // na zamrożoną wartość: drugie dolanie wody pod rząd nie zmieniało już nic.
+                // Teraz każdy zapis do DataStore (łącznie ze zmianą przycisków) odświeża widget.
+                val state by remember { repository.widgetState() }.collectAsState(initial = initial)
+                val config by remember(appWidgetId) { repository.widgetConfig(appWidgetId) }
+                    .collectAsState(initial = WidgetConfig.default(initial.settings.bottlesMl))
+                WidgetTheme(config.style) { HydrationWidgetContent(state, config) }
+            }
         }
     }
 }
@@ -712,7 +715,7 @@ private fun ToolRow(state: HydrationState, width: Dp) {
                 .semantics { contentDescription = addEntryDescription },
             contentAlignment = Alignment.Center,
         ) {
-            Text("＋ wpis", style = TextStyle(color = Aqua, fontSize = 11.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            Text(str(R.string.w_add_entry), style = TextStyle(color = Aqua, fontSize = 11.sp, fontWeight = FontWeight.Bold), maxLines = 1)
         }
     }
 }

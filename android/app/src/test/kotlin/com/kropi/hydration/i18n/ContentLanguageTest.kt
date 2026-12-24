@@ -25,7 +25,6 @@ import com.kropi.hydration.data.WidgetStyle
 import com.kropi.hydration.data.tr
 import com.kropi.hydration.testutil.LanguageRule
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Locale
@@ -58,6 +57,12 @@ class ContentLanguageTest {
             "SNARK_MASCOT_LINES[$l]" to SNARK_MASCOT_LINES.getValue(l),
         )
     } + Daypart.entries.map { "DAYPART_NOTES[$it]" to DAYPART_NOTES.getValue(it) }
+
+    @Test
+    fun everyLanguageButPolishGetsEnglish() {
+        for (tag in listOf("de-DE", "uk-UA", "en-GB")) assertEquals(tag, "Water", inLanguage(tag) { tr("Woda", "Water") })
+        assertEquals("Woda", inLanguage("pl-PL") { tr("Woda", "Water") })
+    }
 
     @Test
     fun englishTablesAreCompleteAndFreeOfPolishLetters() = inLanguage("en-US") {
@@ -103,7 +108,7 @@ class ContentLanguageTest {
     fun trPicksByLanguage() {
         assertEquals("tak", inLanguage("pl-PL") { tr("tak", "yes") })
         assertEquals("yes", inLanguage("en-US") { tr("tak", "yes") })
-        // Inny język systemu (np. niemiecki) → zostajemy przy domyślnym polskim.
-        assertNotEquals("yes", inLanguage("de-DE") { tr("tak", "yes") })
+        // Każdy inny język systemu (np. niemiecki) → angielski, bo zrozumie go więcej osób.
+        assertEquals("yes", inLanguage("de-DE") { tr("tak", "yes") })
     }
 }

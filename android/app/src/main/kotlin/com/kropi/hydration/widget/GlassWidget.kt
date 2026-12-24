@@ -53,10 +53,13 @@ class GlassWidget : GlanceAppWidget() {
         // Nowy widget zaczyna od zapamiętanego zestawu tego rodzaju (patrz HydrationRepository.adoptWidgetTemplate).
         repository.adoptWidgetTemplate(appWidgetId, com.kropi.hydration.data.WidgetKind.GLASS) { allWidgetIds(context) }
         provideContent {
-            val state by remember { repository.widgetState() }.collectAsState(initial = initial)
-            val config by remember(appWidgetId) { repository.widgetConfig(appWidgetId) }
-                .collectAsState(initial = WidgetConfig.default(initial.settings.bottlesMl))
-            WidgetTheme(config.style) { GlassContent(state) }
+            // Po zmianie języka cały widget rysuje się od nowa: same teksty z zasobów nie wywołują rekompozycji.
+            androidx.compose.runtime.key(com.kropi.hydration.AppLanguage.shown) {
+                val state by remember { repository.widgetState() }.collectAsState(initial = initial)
+                val config by remember(appWidgetId) { repository.widgetConfig(appWidgetId) }
+                    .collectAsState(initial = WidgetConfig.default(initial.settings.bottlesMl))
+                WidgetTheme(config.style) { GlassContent(state) }
+            }
         }
     }
 }

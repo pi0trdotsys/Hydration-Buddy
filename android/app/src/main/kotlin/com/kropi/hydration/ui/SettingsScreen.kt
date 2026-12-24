@@ -103,6 +103,7 @@ fun SettingsScreen(
             androidx.compose.foundation.layout.Spacer(Modifier.height(KropiDims.sectionGap - KropiDims.cardGap))
             SectionHeader(stringResource(R.string.settings_section_app), stringResource(R.string.settings_section_app_sub))
         }
+        item { LanguageCard() }
         item { BackgroundRestrictionsCard() }
         item { HealthConnectCard(initial) }
         item { NfcTagCard() }

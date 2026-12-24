@@ -56,6 +56,7 @@ private val SLOT_AMOUNTS = listOf(100, 150, 200, 250, 300, 330, 400, 500, 750, 1
  * Launcher otwiera ją przy dodawaniu (opcjonalnie) i z menu „Konfiguruj" po przytrzymaniu widgetu.
  */
 class WidgetConfigActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 

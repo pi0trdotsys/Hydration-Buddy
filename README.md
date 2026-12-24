@@ -20,24 +20,24 @@
 
 Any water app can say "have a drink". Kropi works out the rest of your day: drink 250 ml at 15:10, then four more by 22:00, and the goal is done. One tap logs the water, in the notification, on a widget or with an NFC sticker on your mug, without opening the app.
 
-Kropi speaks Polish and English, and what you drink stays on your phone.
+Kropi speaks Polish and English: like your phone, or as you pick in the settings. What you drink stays on your phone.
 
 ## Screenshots
 
-| ![Today: 250 of 2000 ml, the next portion at 12:30, four water buttons and the chart of the day](docs/screenshots/app-today.png) | ![The plan for the rest of the day: seven portions of 250 ml with their times](docs/screenshots/app-plan.png) | ![The large widget: progress, the next portion, four water buttons and the chart of the day](docs/screenshots/widget-large.png) |
+| ![Today: 74% of the goal, a happy Kropi, a 17-day streak and the chart of the day](docs/screenshots/en/app-today.png) | ![History: the total, the average, the days on goal and the chart of the week](docs/screenshots/en/app-history.png) | ![Large widget: progress, the plan, quick adding and the chart of the day](docs/screenshots/en/widget-large.png) |
 |:---:|:---:|:---:|
-| Today | The plan for the rest of the day | The widget with the chart |
+| Today | History of the week | Widget with a chart |
 
 <details>
-<summary>More screens</summary>
+<summary>More widgets</summary>
 
-| ![Settings: a supportive or snarky tone and three levels of jabs](docs/screenshots/app-settings.png) | ![The widget as a bar: progress, the next portion and two water buttons](docs/screenshots/widget-bar.png) |
+| ![Medium widget: progress, the plan and quick adding](docs/screenshots/en/widget-medium.png) | ![Weekly widget: the last seven days](docs/screenshots/en/widget-week.png) |
 |:---:|:---:|
-| The tone of the reminders | The widget as a bar |
+| Medium widget | Weekly widget |
 
 </details>
 
-*Taken on a phone in October 2026, in Polish. The app and the widgets have changed since then and can do more.*
+*Taken on an Android 17 emulator in December 2026 with sample data.*
 
 ## Features
 
@@ -147,7 +147,6 @@ Active. Known limits:
 - The goal is an estimate from general recommendations and does not know your health.
 - Some phones, mostly Xiaomi, POCO and Samsung, put apps to sleep. Until you lift the battery restrictions, reminders can be late.
 - On Android 8 and 9 the backups are kept in the app's own folder, which Android deletes together with the app. Copy them elsewhere before you uninstall Kropi.
-- With the phone set to a language other than Polish or English, the app is in Polish. On Android 13 and newer you can choose its language in the system settings.
 
 ## License
 
