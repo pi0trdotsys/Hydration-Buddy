@@ -24,9 +24,18 @@ Kropi speaks Polish and English: like your phone, or as you pick in the settings
 
 ## Screenshots
 
-| ![Today: 74% of the goal, a happy Kropi, a 17-day streak and the chart of the day](docs/screenshots/en/app-today.png) | ![History: the total, the average, the days on goal and the chart of the week](docs/screenshots/en/app-history.png) |
+| ![Today: 74% of the goal, a happy Kropi, a 17-day streak and the chart of the day](docs/screenshots/en/app-today.png) | ![History: the total, the average, the days on goal and the chart of the week](docs/screenshots/en/app-history.png) | ![Large widget: progress, the plan, quick adding and the chart of the day](docs/screenshots/en/widget-large.png) |
+|:---:|:---:|:---:|
+| Today | History of the week | Widget with a chart |
+
+<details>
+<summary>More widgets</summary>
+
+| ![Medium widget: progress, the plan and quick adding](docs/screenshots/en/widget-medium.png) | ![Weekly widget: the last seven days](docs/screenshots/en/widget-week.png) |
 |:---:|:---:|
-| Today | History of the week |
+| Medium widget | Weekly widget |
+
+</details>
 
 *Taken on an Android 17 emulator in December 2026 with sample data.*
 
