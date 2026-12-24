@@ -1,6 +1,6 @@
 # Polityka prywatności Kropi / Kropi Privacy Policy
 
-Ostatnia aktualizacja / Last updated: 2026-12-05
+Ostatnia aktualizacja / Last updated: 2026-12-24
 
 ## Polski
 
@@ -32,7 +32,8 @@ ani nie udostępnia danych. Wersja instalowana ze sklepu Google Play **nie ma up
 ### Wersja z GitHuba
 Wersja z wydań GitHuba ma dodatkowo sprawdzanie aktualizacji: łączy się z `api.github.com` i
 `github.com`, aby pobrać informację o najnowszym wydaniu i plik APK. Nie wysyła przy tym żadnych Twoich danych
-(GitHub widzi zwykły adres IP, jak przy każdej wizycie na stronie).
+(GitHub widzi zwykły adres IP, jak przy każdej wizycie na stronie). Sprawdza także w tle, najwyżej co 6 godzin;
+wyłącza to przełącznik „Powiadomienia o nowych wersjach" w Ustawieniach, na karcie Aktualizacje.
 
 ### Usuwanie danych
 Odinstalowanie aplikacji usuwa jej dane z telefonu. Wpisy zapisane w Health Connect usuniesz w aplikacji
@@ -71,7 +72,8 @@ installed from Google Play **has no internet permission**.
 ### GitHub version
 The version from GitHub releases additionally checks for updates: it connects to `api.github.com` and
 `github.com` to fetch the latest release info and APK. It sends none of your data (GitHub sees an ordinary
-IP address, as with any website visit).
+IP address, as with any website visit). It also checks in the background, at most every 6 hours; the
+"Notifications about new versions" switch on the Updates card in Settings turns that off.
 
 ### Deleting data
 Uninstalling the app removes its data from the phone. Entries written to Health Connect can be deleted in

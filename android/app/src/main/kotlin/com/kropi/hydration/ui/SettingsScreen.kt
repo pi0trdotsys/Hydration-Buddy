@@ -50,6 +50,7 @@ import com.kropi.hydration.data.HydrationSettings
 import com.kropi.hydration.data.NotificationTone
 import com.kropi.hydration.data.SnarkIntensity
 import com.kropi.hydration.data.Temperature
+import com.kropi.hydration.update.UpdateRequest
 
 @Composable
 fun SettingsScreen(
@@ -59,6 +60,13 @@ fun SettingsScreen(
     state: com.kropi.hydration.data.HydrationState? = null,
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
+    // Z powiadomienia o nowej wersji: karta Aktualizacje jest na dole, a poza ekranem w ogóle nie powstaje.
+    androidx.compose.runtime.LaunchedEffect(UpdateRequest.show) {
+        if (UpdateRequest.show) {
+            listState.scrollToItem(UPDATE_CARD_INDEX)
+            UpdateRequest.show = false
+        }
+    }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxWidth(),
@@ -107,6 +115,9 @@ fun SettingsScreen(
         item { StudioBadge(color = KropiColors.foreground) }
     }
 }
+
+/** Miejsce karty Aktualizacje na liście w [SettingsScreen]; pilnuje go UpdateFromNotificationTest. */
+private const val UPDATE_CARD_INDEX = 7
 
 private const val PRIVACY_URL = "https://github.com/pi0trdotsys/Hydration-Buddy/blob/main/docs/PRIVACY.md"
 

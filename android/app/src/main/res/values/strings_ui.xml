@@ -269,9 +269,14 @@
     <string name="w_week_summary">Średnio %1$s ml · cel zaliczony %2$s / %3$s</string>
     <string name="w_week_cd">Nawodnienie w ostatnich 7 dniach</string>
     <string name="notif_update_channel_name">Aktualizacje Kropi</string>
-    <string name="notif_update_channel_desc">Informuje, że w GitHubie czeka nowa wersja Kropi</string>
+    <string name="notif_update_channel_desc">Informuje, że czeka nowa wersja Kropi, i pokazuje listę zmian</string>
     <string name="notif_update_title">Kropi %1$s jest gotowe</string>
-    <string name="notif_update_text">Otwórz Ustawienia → Aktualizacje, żeby pobrać i zainstalować.</string>
+    <string name="notif_update_text">Dotknij, żeby zobaczyć, co się zmieniło.</string>
+    <string name="notif_update_action">Zaktualizuj</string>
+    <string name="update_notices">Powiadomienia o nowych wersjach</string>
+    <string name="update_notices_detail">Kropi co kilka godzin pyta w tle GitHuba i o każdej nowej wersji powiadamia raz. Wyłączone: sprawdza tylko na tej karcie.</string>
+    <string name="update_notices_blocked">Android blokuje powiadomienia Kropi, więc o nowej wersji dowiesz się tylko tutaj.</string>
+    <string name="update_notices_settings">Otwórz ustawienia powiadomień</string>
     <string name="notif_reminder_channel_name">Przypomnienia o nawodnieniu</string>
     <string name="notif_reminder_channel_desc">Kropi przypomina o piciu wody w ciągu dnia</string>
     <string name="notif_subtext">%1$s%% • cel %2$s</string>
@@ -533,5 +538,11 @@
         <item quantity="few">Dodano %d dni do historii z CSV.</item>
         <item quantity="many">Dodano %d dni do historii z CSV.</item>
         <item quantity="other">Dodano %d dnia do historii z CSV.</item>
+    </plurals>
+    <plurals name="notif_update_more">
+        <item quantity="one">i jeszcze %d zmiana</item>
+        <item quantity="few">i jeszcze %d zmiany</item>
+        <item quantity="many">i jeszcze %d zmian</item>
+        <item quantity="other">i jeszcze %d zmiany</item>
     </plurals>
 </resources>

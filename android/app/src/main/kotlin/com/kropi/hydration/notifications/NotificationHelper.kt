@@ -22,7 +22,6 @@ object NotificationHelper {
     const val SUMMARY_NOTIFICATION_ID = 1002
     const val UPDATE_NOTIFICATION_ID = 1003
     const val NUDGE_NOTIFICATION_ID = 1004
-    const val UPDATE_CHANNEL_ID = "kropi_updates"
 
     /** Zamyka powiadomienia z przyciskiem „Wypiłem": zwykłe przypomnienie i przypomnienia poza planem. */
     fun cancelReminders(context: Context) {
@@ -34,36 +33,6 @@ object NotificationHelper {
 
     /** Otwórz aplikację od razu na wskazanej zakładce (np. Ustawienia z kartą aktualizacji). */
     const val EXTRA_OPEN_TAB = "open_tab"
-
-    /** Aktualizacje mają własny, cichszy kanał — nie dostają dźwięku „pluskania". */
-    fun ensureUpdateChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(NotificationManager::class.java)
-        if (manager.getNotificationChannel(UPDATE_CHANNEL_ID) != null) return
-        manager.createNotificationChannel(
-            NotificationChannel(UPDATE_CHANNEL_ID, context.getString(R.string.notif_update_channel_name), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = context.getString(R.string.notif_update_channel_desc)
-            },
-        )
-    }
-
-    fun buildUpdateNotification(context: Context, version: String): Notification {
-        val open = PendingIntent.getActivity(
-            context, 4,
-            Intent(context, MainActivity::class.java).putExtra(EXTRA_OPEN_TAB, "SETTINGS"),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        return NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setColor(0xFF00DFE8.toInt())
-            .setContentTitle(context.getString(R.string.notif_update_title, version))
-            .setContentText(context.getString(R.string.notif_update_text))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
-            .setAutoCancel(true)
-            .setContentIntent(open)
-            .build()
-    }
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
