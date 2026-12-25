@@ -101,11 +101,15 @@ object UpdateManager {
             .putString(KEY_FOUND, newer?.version.orEmpty())
             .putString(KEY_ALL_NOTES, UpdateLogic.encode(notes))
             .apply()
-        return newer?.copy(notes = UpdateLogic.document(UpdateLogic.between(notes, after = installed, upTo = newer.version)))
+        return newer?.copy(notes = UpdateLogic.document(UpdateLogic.between(inAppLanguage(c, notes), after = installed, upTo = newer.version)))
     }
 
+    /** Na telefonie leżą całe opisy, więc po zmianie języka aplikacji od razu widać drugi. */
     private fun savedNotes(c: Context): List<UpdateLogic.Notes> =
-        UpdateLogic.decode(prefs(c).getString(KEY_ALL_NOTES, "").orEmpty())
+        inAppLanguage(c, UpdateLogic.decode(prefs(c).getString(KEY_ALL_NOTES, "").orEmpty()))
+
+    private fun inAppLanguage(c: Context, notes: List<UpdateLogic.Notes>): List<UpdateLogic.Notes> =
+        c.resources.getBoolean(R.bool.notes_in_polish).let { polish -> notes.map { it.inLanguage(polish) } }
 
     /** Opis zainstalowanej wersji, jeśli kiedykolwiek go widzieliśmy. */
     fun notesForInstalled(c: Context): String? {
