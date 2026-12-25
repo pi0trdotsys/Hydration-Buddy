@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /** Okno „Co nowego" po aktualizacji pokazuje zmiany ze wszystkich wersji od ostatnio używanej. */
 @RunWith(AndroidJUnit4::class)
@@ -34,6 +35,21 @@ class WhatsNewTest {
             UpdateManager.pendingWhatsNew(context),
         )
         assertNull("drugi raz", UpdateManager.pendingWhatsNew(context))
+    }
+
+    @Test
+    @Config(qualifiers = "pl")
+    fun inPolishShowsThePolishPart() = assertEquals("- zmiana", installedNotes())
+
+    @Test
+    @Config(qualifiers = "de")
+    fun inAnyOtherLanguageShowsTheEnglishPart() = assertEquals("- change", installedNotes())
+
+    private fun installedNotes(): String? {
+        val notes = listOf(Notes(installed, "", "- zmiana\n\n### English\n\n- change"))
+        context.getSharedPreferences("kropi_update", Context.MODE_PRIVATE).edit()
+            .putString("all_notes", UpdateLogic.encode(notes)).commit()
+        return UpdateManager.notesForInstalled(context)
     }
 
     @Test

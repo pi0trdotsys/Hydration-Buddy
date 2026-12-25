@@ -91,6 +91,17 @@ class UpdateLogicTest {
     }
 
     @Test
+    fun notesWrittenInTwoLanguagesAreShownInOne() {
+        val both = UpdateLogic.Notes("1.20.0", "", "### Nowości\r\n\r\n- Zmiana\r\n\r\n### English\r\n\r\n- Change\r\n- Another")
+        assertEquals("### Nowości\r\n\r\n- Zmiana", both.inLanguage(polish = true).text)
+        assertEquals("- Change\r\n- Another", both.inLanguage(polish = false).text)
+        val one = UpdateLogic.Notes("1.20.0", "", "### Bug Fixes\n\n* open in the English mode")
+        assertEquals(one, one.inLanguage(polish = true))
+        val onlyEnglish = UpdateLogic.Notes("1.20.0", "", "### English\n- Change")
+        assertEquals(onlyEnglish, onlyEnglish.inLanguage(polish = true))
+    }
+
+    @Test
     fun savedNotesReadBackTheSame() {
         val notes = UpdateLogic.notes(releases)
         assertEquals(listOf("1.18.10", "1.18.3", "1.18.2", "1.18.1", "1.18.0"), notes.map { it.version })

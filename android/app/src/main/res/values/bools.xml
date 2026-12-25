@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Czy z dwujęzycznego opisu wydania pokazać część polską. Ten sam język co reszta tekstów. -->
+    <bool name="notes_in_polish">false</bool>
+</resources>

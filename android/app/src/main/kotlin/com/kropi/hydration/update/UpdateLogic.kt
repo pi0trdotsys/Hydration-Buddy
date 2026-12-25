@@ -27,7 +27,19 @@ object UpdateLogic {
     )
 
     /** Opis zmian jednej wersji. [date] w postaci „2026-12-24" albo „". */
-    data class Notes(val version: String, val date: String, val text: String)
+    data class Notes(val version: String, val date: String, val text: String) {
+        /**
+         * Opis w jednym języku. Wydania bywają opisane dwa razy: po polsku, a niżej pod nagłówkiem „English" po angielsku.
+         * Bez tego nagłówka albo bez treści w szukanym języku zostaje cały opis.
+         */
+        fun inLanguage(polish: Boolean): Notes {
+            val heading = ENGLISH.find(text) ?: return this
+            val part = if (polish) text.substring(0, heading.range.first) else text.substring(heading.range.last + 1)
+            return if (part.isBlank()) this else copy(text = part.trim())
+        }
+    }
+
+    private val ENGLISH = Regex("^#{1,6}[ \\t]+English[ \\t]*#*[ \\t]*$", setOf(RegexOption.MULTILINE, RegexOption.IGNORE_CASE))
 
     /** Repo było już przemianowane (Hydration-Buddy / hydration-buddy), więc porównujemy bez wielkości liter. */
     fun allowedUrl(url: String?): Boolean {
