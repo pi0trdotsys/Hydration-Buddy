@@ -259,7 +259,7 @@ class MainActivity : ComponentActivity() {
                                         else tabIndex = t.ordinal
                                     },
                                     icon = { NavIcon(t.glyph, if (tab == t) KropiColors.aqua else KropiColors.mutedForeground) },
-                                    label = { Text(stringResource(t.labelRes), fontSize = 11.sp, fontWeight = if (tab == t) FontWeight.Bold else FontWeight.Normal) },
+                                    label = { TabLabel(stringResource(t.labelRes), selected = tab == t) },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = KropiColors.aqua,
                                         selectedTextColor = KropiColors.aqua,
