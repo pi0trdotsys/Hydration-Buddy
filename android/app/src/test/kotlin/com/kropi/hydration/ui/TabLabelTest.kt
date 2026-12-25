@@ -51,7 +51,7 @@ class TabLabelTest {
             val node = rule.onNodeWithText(name, useUnmergedTree = true).fetchSemanticsNode()
             node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
             assertEquals(name, 1, layouts.single().lineCount)
-            assertFalse("$name się nie mieści", layouts.single().didOverflowWidth)
+            assertFalse("$name się nie mieści: ${layouts.single().layoutInput.style.fontSize}, ${layouts.single().size}", layouts.single().didOverflowWidth)
         }
     }
 }

@@ -11,6 +11,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+/** Przy czcionce 200% to nadal 8 dp; mniejszy napis byłby nieczytelny. */
+private const val SMALLEST = 4f
+
 /**
  * Nazwa zakładki na dolnym pasku, zawsze w jednej linii. Przy dużej czcionce telefonu „Ustawienia” łamały się w połowie słowa,
  * bo każda zakładka ma stałą szerokość. Napis maleje więc tylko tyle, ile trzeba, żeby się zmieścił.
@@ -22,9 +25,10 @@ fun TabLabel(text: String, selected: Boolean, modifier: Modifier = Modifier) {
         text,
         modifier = modifier,
         fontSize = size.sp,
+        letterSpacing = 0.sp, // domyślny odstęp rośnie z czcionką i sam zabiera ok. 10 dp
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
         maxLines = 1,
         softWrap = false,
-        onTextLayout = { if (it.didOverflowWidth && size > 6f) size -= 0.5f },
+        onTextLayout = { if (it.didOverflowWidth && size > SMALLEST) size -= 0.5f },
     )
 }
