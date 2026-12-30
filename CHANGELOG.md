@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.19.1](https://github.com/pi0trdotsys/Hydration-Buddy/compare/v1.19.0...v1.19.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **android:** tab names also fit with the font at 200% ([e0f4fa5](https://github.com/pi0trdotsys/Hydration-Buddy/commit/e0f4fa5766b401524b9d90299109626745810cac))
+* **android:** tab names stay on one line with a large font ([fc7bd65](https://github.com/pi0trdotsys/Hydration-Buddy/commit/fc7bd657689cf40ef01838bb69f8ed2109d597af))
+* **android:** tab names stay on one line with a large font ([654d719](https://github.com/pi0trdotsys/Hydration-Buddy/commit/654d719dd5d92473291e99343766e23d24415491))
+* show the list of changes in one language ([df418ee](https://github.com/pi0trdotsys/Hydration-Buddy/commit/df418ee6c08587ebcf9d9ac7915c1b79e556f3e2))
+* show the list of changes in one language ([b587725](https://github.com/pi0trdotsys/Hydration-Buddy/commit/b5877254f75f150b364b488170b1cca361aae8e5))
+
 ## [1.19.0](https://github.com/pi0trdotsys/Hydration-Buddy/compare/v1.18.0...v1.19.0) (2026-12-24)
 
 
