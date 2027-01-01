@@ -30,7 +30,7 @@ import com.kropi.hydration.data.WidgetKind
 @Composable
 fun WidgetScreen(
     state: HydrationState,
-    onAdd: (Int) -> Unit,
+    onAdd: (com.kropi.hydration.data.ButtonSpec) -> Unit,
     onUndo: () -> Unit,
     onPoke: () -> Unit,
     onPin: () -> Unit,
@@ -73,11 +73,11 @@ fun WidgetScreen(
             SectionHeader(stringResource(R.string.widget_preview_title), stringResource(R.string.widget_preview_sub))
         }
         item { SizeLabel(stringResource(R.string.widget_maly)) }
-        item { WidgetCard(state, WidgetVariant.SMALL, onAdd, onUndo, onPoke, Modifier.size(140.dp)) }
+        item { WidgetCard(state, WidgetVariant.SMALL, onAdd, onUndo, onPoke, Modifier.size(156.dp)) }
         item { SizeLabel(stringResource(R.string.widget_sredni)) }
-        item { WidgetCard(state, WidgetVariant.MEDIUM, onAdd, onUndo, onPoke, Modifier.fillMaxWidth().height(216.dp)) }
+        item { WidgetCard(state, WidgetVariant.MEDIUM, onAdd, onUndo, onPoke, Modifier.fillMaxWidth().height(240.dp)) }
         item { SizeLabel(stringResource(R.string.widget_duzy)) }
-        item { WidgetCard(state, WidgetVariant.LARGE, onAdd, onUndo, onPoke, Modifier.fillMaxWidth().height(400.dp)) }
+        item { WidgetCard(state, WidgetVariant.LARGE, onAdd, onUndo, onPoke, Modifier.fillMaxWidth().height(420.dp)) }
     }
 }
 

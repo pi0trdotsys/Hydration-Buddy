@@ -79,6 +79,23 @@ class WidgetActionsInstrumentedTest {
     }
 
     @Test
+    fun theAppShowsTheButtonsSavedForTheWidget() = runBlocking {
+        assertEquals(repo.current().settings.bottlesMl, repo.current().buttons.map { it.ml })
+        val slots = listOf(
+            com.kropi.hydration.data.ButtonSpec(Drink.COFFEE, 200), com.kropi.hydration.data.ButtonSpec(Drink.TEA, 250),
+            com.kropi.hydration.data.ButtonSpec(null, 300), com.kropi.hydration.data.ButtonSpec(null, 500),
+        )
+        repo.saveWidgetConfig(77, com.kropi.hydration.data.WidgetConfig(slots), com.kropi.hydration.data.WidgetKind.HYDRATION)
+        assertEquals(slots, repo.current().buttons)
+        // „Zapomnij zapamiętane" przy widgecie na ekranie: aplikacja dalej pokazuje to, co widget.
+        repo.clearWidgetTemplates()
+        assertEquals(slots, repo.current().buttons)
+        // Zestaw widgetu bez przycisków (szklanka) niczego tu nie zmienia.
+        repo.saveWidgetConfig(78, com.kropi.hydration.data.WidgetConfig.default(listOf(1, 2, 3, 4)), com.kropi.hydration.data.WidgetKind.GLASS)
+        assertEquals(slots, repo.current().buttons)
+    }
+
+    @Test
     fun undoThenRestoreActionsRoundTrip() = runBlocking {
         AddWaterAction().onAction(context, widgetId, actionParametersOf(MlKey to 330))
         UndoWaterAction().onAction(context, widgetId, actionParametersOf())

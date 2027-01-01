@@ -136,19 +136,43 @@ class MainActivity : ComponentActivity() {
                 val restoreLabel = stringResource(R.string.snackbar_restore)
 
                 /** Dolewka z ekranu: wibracja, krótkie potwierdzenie i „Cofnij" — jak na widgecie. */
-                fun addWithFeedback(ml: Int) {
+                fun addWithFeedback(spec: com.kropi.hydration.data.ButtonSpec) {
                     scope.launch {
-                        repo.addWater(ml)
+                        // Ta sama zasada co na widgecie: stały napój z przycisku albo ten zaznaczony na pasku.
+                        val drink = repo.takeDrinkFor(spec.drink)
+                        val added = repo.addIntake(spec.ml, drink)
                         updateAllWidgets(applicationContext)
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         snackbar.currentSnackbarData?.dismiss()
                         val result = snackbar.showSnackbar(
-                            message = getString(R.string.snackbar_added, formatMl(ml)),
+                            message = getString(R.string.snackbar_added, amountText(drink, spec.ml)),
                             actionLabel = undoLabel,
                             duration = SnackbarDuration.Short,
                         )
                         if (result == SnackbarResult.ActionPerformed) {
-                            repo.undoLast()
+                            // Dokładnie ten wpis, nawet jeśli w międzyczasie doszedł inny (np. z widgetu).
+                            repo.deleteIntake(added)
+                            updateAllWidgets(applicationContext)
+                        }
+                    }
+                }
+
+                /** „↺" cofa ostatni łyk od razu, a pomyłkę da się odkręcić przyciskiem „Przywróć" — jak na widgecie. */
+                fun undoWithFeedback() {
+                    scope.launch {
+                        if (!repo.undoLastKeeping()) return@launch
+                        val undone = repo.current().undo
+                        com.kropi.hydration.widget.UndoExpiryWorker.schedule(applicationContext)
+                        updateAllWidgets(applicationContext)
+                        snackbar.currentSnackbarData?.dismiss()
+                        if (undone == null) return@launch
+                        val result = snackbar.showSnackbar(
+                            message = getString(R.string.snackbar_undone, amountText(undone.drink, undone.ml)),
+                            actionLabel = restoreLabel,
+                            duration = SnackbarDuration.Short,
+                        )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            repo.restoreUndone()
                             updateAllWidgets(applicationContext)
                         }
                     }
@@ -291,8 +315,8 @@ class MainActivity : ComponentActivity() {
                             when (shownTab) {
                                 Tab.HOME -> HomeScreen(
                                     state = current,
-                                    onAdd = { ml -> addWithFeedback(ml) },
-                                    onUndo = { scope.launch { repo.undoLast(); updateAllWidgets(applicationContext) } },
+                                    onAdd = { spec -> addWithFeedback(spec) },
+                                    onUndo = { undoWithFeedback() },
                                     onPoke = { scope.launch { repo.poke() } },
                                     onSetGoal = { ml -> scope.launch { repo.setGoal(ml); updateAllWidgets(applicationContext) } },
                                     onAddEntry = { editor = EditorTarget(null, null) },
@@ -300,12 +324,13 @@ class MainActivity : ComponentActivity() {
                                     onDeleteIntake = { id -> deleteWithFeedback(id, current.intakes.firstOrNull { it.id == id }?.ml ?: 0) },
                                     onOpenSettings = { tabIndex = Tab.SETTINGS.ordinal },
                                     onCheckIn = { feeling -> scope.launch { repo.answerCheckIn(feeling) } },
+                                    onPickDrink = { drink -> scope.launch { repo.toggleWidgetDrink(drink); updateAllWidgets(applicationContext) } },
                                     listState = listStates.getValue(Tab.HOME),
                                 )
                                 Tab.WIDGET -> WidgetScreen(
                                     state = current,
-                                    onAdd = { ml -> addWithFeedback(ml) },
-                                    onUndo = { scope.launch { repo.undoLast(); updateAllWidgets(applicationContext) } },
+                                    onAdd = { spec -> addWithFeedback(spec) },
+                                    onUndo = { undoWithFeedback() },
                                     onPoke = { scope.launch { repo.poke() } },
                                     onPin = { pinWidget(com.kropi.hydration.widget.HydrationWidgetReceiver::class.java) },
                                     onPinGlass = { pinWidget(com.kropi.hydration.widget.GlassWidgetReceiver::class.java) },
@@ -353,6 +378,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+/** „250 ml" dla wody, „☕ 200 ml" dla innego napoju. */
+private fun amountText(drink: com.kropi.hydration.data.Drink, ml: Int): String =
+    if (drink == com.kropi.hydration.data.Drink.WATER) formatMl(ml) else "${drink.emoji} ${formatMl(ml)}"
 
 /** Cel edytora: null w [intake] = nowy wpis. */
 private class EditorTarget(val intake: com.kropi.hydration.data.Intake?, val epochDay: Long?)

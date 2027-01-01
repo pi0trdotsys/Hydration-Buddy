@@ -54,7 +54,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     state: HydrationState,
-    onAdd: (Int) -> Unit,
+    onAdd: (com.kropi.hydration.data.ButtonSpec) -> Unit,
     onUndo: () -> Unit,
     onPoke: () -> Unit,
     onSetGoal: (Int) -> Unit,
@@ -63,6 +63,7 @@ fun HomeScreen(
     onDeleteIntake: (Long) -> Unit,
     onOpenSettings: () -> Unit = {},
     onCheckIn: (com.kropi.hydration.data.Feeling) -> Unit = {},
+    onPickDrink: (com.kropi.hydration.data.Drink) -> Unit = {},
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     // Celebracja po zrobieniu celu: konfetti + haptyka, ale tylko gdy cel domknął się na oczach użytkownika.
@@ -84,16 +85,15 @@ fun HomeScreen(
         contentPadding = PaddingValues(KropiDims.screenPadding),
         verticalArrangement = Arrangement.spacedBy(KropiDims.cardGap),
     ) {
-        item { Column(Modifier.enterOnShow("home-0", 0)) { HomeHeader(state, onSetGoal, onOpenSettings) } }
+        item { Column(Modifier.enterOnShow("home-0", 0)) { HomeHeader(state) } }
         item {
-            WidgetCard(
+            HomeHeroCard(
                 state = state,
-                variant = WidgetVariant.LARGE,
                 onAdd = onAdd,
                 onUndo = onUndo,
                 onPoke = onPoke,
-                modifier = Modifier.fillMaxWidth(),
-                wrapHeight = true,
+                onPickDrink = onPickDrink,
+                onAddEntry = onAddEntry,
             )
         }
         item {
@@ -101,6 +101,7 @@ fun HomeScreen(
             // dało się sprawdzić bez czekania na przypomnienie.
             InsightCard(eyebrow = stringResource(R.string.home_plan_na_reszte_dnia), body = state.plan().detailText(), modifier = Modifier.fillMaxWidth())
         }
+        item { GoalCard(state, onSetGoal, onOpenSettings) }
         item { Column(Modifier.enterOnShow("home-1", 1)) { CheckInCard(state, onCheckIn) } }
 
         item { Column(Modifier.enterOnShow("home-2", 2)) { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_rhythm), stringResource(R.string.home_section_rhythm_sub)) } }
@@ -147,68 +148,71 @@ private fun TodayNotesCard(state: HydrationState) {
 }
 
 @Composable
-private fun HomeHeader(state: HydrationState, onSetGoal: (Int) -> Unit, onOpenSettings: () -> Unit) {
-    val goal = state.goal
-    val auto = state.settings.goalMode == com.kropi.hydration.data.GoalMode.AUTO
+private fun HomeHeader(state: HydrationState) {
     val today = LocalDate.now()
     val dayName = today.dayOfWeek.getDisplayName(TextStyle.FULL, com.kropi.hydration.data.Lang.locale)
         .replaceFirstChar { it.uppercase(com.kropi.hydration.data.Lang.locale) }
     val streak = state.streakInfo
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        ScreenHeader(
-            eyebrow = stringResource(R.string.home_dzis, dayName),
-            title = stringResource(
-                when {
-                    state.goal > 0 && state.remaining <= 0 -> R.string.home_title_done
-                    state.intakes.isEmpty() && java.time.LocalTime.now().hour in 4..11 -> R.string.home_title_morning
-                    else -> R.string.home_twoje_nawodnienie
-                },
-            ),
-            trailing = {
-                if (streak.days > 0) {
-                    StatusPill(
-                        "🔥 ${streak.days}" + if (streak.shields > 0) "  " + "🛡️".repeat(streak.shields) else "",
-                        highlight = true,
-                        description = stringResource(R.string.streak_cd, streak.days, streak.shields, streak.savedDays),
-                    )
-                }
+    ScreenHeader(
+        eyebrow = stringResource(R.string.home_dzis, dayName),
+        title = stringResource(
+            when {
+                state.goal > 0 && state.remaining <= 0 -> R.string.home_title_done
+                state.intakes.isEmpty() && java.time.LocalTime.now().hour in 4..11 -> R.string.home_title_morning
+                else -> R.string.home_twoje_nawodnienie
             },
-        )
-        if (auto) {
-            // Tryb automatyczny: cel liczy się sam, więc suwak by tylko udawał, że coś zmienia.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(KropiDims.cardRadius))
-                    .background(KropiColors.card)
-                    .padding(start = KropiDims.cardPadding, top = 10.dp, bottom = 10.dp, end = 10.dp),
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("${stringResource(R.string.home_cel)}: $goal ml", color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(goalSummary(state), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 16.sp)
-                }
-                ChipButton(stringResource(R.string.home_goal_change), false, stringResource(R.string.home_goal_change_cd), onOpenSettings)
+        ),
+        trailing = {
+            if (streak.days > 0) {
+                StatusPill(
+                    "🔥 ${streak.days}" + if (streak.shields > 0) "  " + "🛡️".repeat(streak.shields) else "",
+                    highlight = true,
+                    description = stringResource(R.string.streak_cd, streak.days, streak.shields, streak.savedDays),
+                )
             }
-        } else Row(
+        },
+    )
+}
+
+/** Dzisiejszy cel: w trybie automatycznym z wyjaśnieniem, w ręcznym z suwakiem. */
+@Composable
+private fun GoalCard(state: HydrationState, onSetGoal: (Int) -> Unit, onOpenSettings: () -> Unit) {
+    val goal = state.goal
+    val auto = state.settings.goalMode == com.kropi.hydration.data.GoalMode.AUTO
+    if (auto) {
+        // Tryb automatyczny: cel liczy się sam, więc suwak by tylko udawał, że coś zmienia.
+        Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(KropiDims.cardRadius))
                 .background(KropiColors.card)
-                .padding(horizontal = KropiDims.cardPadding, vertical = 8.dp),
+                .padding(start = KropiDims.cardPadding, top = 10.dp, bottom = 10.dp, end = 10.dp),
         ) {
-            Text(stringResource(R.string.home_cel), color = KropiColors.mutedForeground, fontSize = 13.sp)
-            Slider(
-                value = goal.toFloat(),
-                onValueChange = { onSetGoal((it / 100).toInt() * 100) },
-                valueRange = 1000f..4000f,
-                colors = SliderDefaults.colors(thumbColor = KropiColors.aqua, activeTrackColor = KropiColors.aqua),
-                modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
-            )
-            Text("$goal ml", color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Column(modifier = Modifier.weight(1f)) {
+                Text("${stringResource(R.string.home_cel)}: $goal ml", color = KropiColors.foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(goalSummary(state), color = KropiColors.mutedForeground, fontSize = 12.sp, lineHeight = 16.sp)
+            }
+            ChipButton(stringResource(R.string.home_goal_change), false, stringResource(R.string.home_goal_change_cd), onOpenSettings)
         }
+    } else Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(KropiDims.cardRadius))
+            .background(KropiColors.card)
+            .padding(horizontal = KropiDims.cardPadding, vertical = 8.dp),
+    ) {
+        Text(stringResource(R.string.home_cel), color = KropiColors.mutedForeground, fontSize = 13.sp)
+        Slider(
+            value = goal.toFloat(),
+            onValueChange = { onSetGoal((it / 100).toInt() * 100) },
+            valueRange = 1000f..4000f,
+            colors = SliderDefaults.colors(thumbColor = KropiColors.aqua, activeTrackColor = KropiColors.aqua),
+            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+        )
+        Text("$goal ml", color = KropiColors.foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 

@@ -120,6 +120,8 @@ data class HydrationState(
     /** Ostatni odczyt temperatury z Homebrew Weather (nawet jeśli ustawienia go dziś nie używają). */
     val outdoor: OutdoorReading? = null,
     val checkIn: CheckInState = CheckInState(),
+    /** Przyciski dolewania w aplikacji — te same, które są ustawione na głównym widgecie ([HomeButtons]). */
+    val buttons: List<ButtonSpec> = WidgetConfig.default(settings.bottlesMl).slots,
 ) {
     /** Łyki z ostatnich ~30 dni (razem z dzisiejszymi) — do statystyk napojów. */
     val recentIntakes: List<Intake>
@@ -323,6 +325,17 @@ private fun widgetKindKey(appWidgetId: Int) = stringPreferencesKey("widget_kind_
 private fun widgetTemplateKey(kind: WidgetKind) = stringPreferencesKey("widget_tpl_${kind.key}")
 private val WIDGET_KNOWN = stringPreferencesKey("widget_known_ids")
 
+/** Przyciski dla ekranu głównego aplikacji, wzięte z ustawień głównego widgetu (patrz [HomeButtons.resolve]). */
+private fun readHomeButtons(prefs: Preferences, bottlesMl: List<Int>): List<ButtonSpec> {
+    val kindPrefix = "widget_kind_"
+    val onWidgets = prefs.asMap().entries
+        .filter { (key, value) -> key.name.startsWith(kindPrefix) && value == WidgetKind.HYDRATION.key }
+        .mapNotNull { (key, _) -> key.name.removePrefix(kindPrefix).toIntOrNull() }
+        .mapNotNull { id -> prefs[widgetConfigKey(id)]?.let { id to it } }
+        .toMap()
+    return HomeButtons.resolve(prefs[widgetTemplateKey(WidgetKind.HYDRATION)], onWidgets, bottlesMl)
+}
+
 private fun readDrinkMemory(prefs: Preferences): Map<Drink, Int> =
     Drink.entries.mapNotNull { d -> prefs[lastMlKey(d)]?.let { d to it } }.toMap()
 
@@ -468,6 +481,7 @@ class HydrationRepository(private val context: Context) {
             breakdown = goalBreakdownOf(prefs, todayEntities),
             outdoor = readOutdoor(prefs),
             checkIn = CheckInState(feeling, prefs[Keys.PERSONAL_PCT] ?: 0, prefs[Keys.PERSONAL_PCT_PENDING] ?: prefs[Keys.PERSONAL_PCT] ?: 0),
+            buttons = readHomeButtons(prefs, settings.bottlesMl),
         )
     }
 
@@ -1092,6 +1106,26 @@ class HydrationRepository(private val context: Context) {
 
     /** Napój wybrany na widgecie (woda, jeśli nic nie wybrano). */
     suspend fun widgetDrink(): Drink = Drink.of(context.hydrationStore.data.first()[Keys.WIDGET_DRINK])
+
+    /**
+     * Napój dla przycisku dolewania, wspólny dla widgetu i aplikacji. Przycisk z przypisanym napojem („kawa 200")
+     * zapisuje dokładnie to i nie rusza wyboru na pasku. Zwykły przycisk bierze napój z paska, a wybór obowiązuje
+     * na jedno dolanie — potem znów woda, żeby późniejsze „250" nie zapisało się przypadkiem jako kawa.
+     */
+    suspend fun takeDrinkFor(fixed: Drink?): Drink {
+        if (fixed != null) return fixed
+        var picked = Drink.WATER
+        context.hydrationStore.edit {
+            picked = Drink.of(it[Keys.WIDGET_DRINK])
+            it[Keys.WIDGET_DRINK] = Drink.WATER.name
+        }
+        return picked
+    }
+
+    /** Dotknięcie napoju na pasku: zaznacza go, a drugie dotknięcie tego samego cofa wybór do wody. */
+    suspend fun toggleWidgetDrink(drink: Drink) {
+        setWidgetDrink(if (widgetDrink() == drink) Drink.WATER else drink)
+    }
 
     /** Chwilowy wybór napoju na widgecie — to nie zmiana danych, więc bez ogłaszania Szpili. */
     suspend fun setWidgetDrink(drink: Drink) {
