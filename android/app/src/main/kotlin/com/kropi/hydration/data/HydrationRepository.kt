@@ -98,6 +98,9 @@ data class DayRecord(val epochDay: Long, val ml: Int, val goal: Int) {
     val date: LocalDate get() = LocalDate.ofEpochDay(epochDay)
 }
 
+/** Ile szklanek zaległości to już „daleko za planem". */
+private const val FAR_BEHIND_GLASSES = 2
+
 data class HydrationState(
     val goal: Int,
     val intakes: List<Intake>,
@@ -163,6 +166,19 @@ data class HydrationState(
     val planGapMl: Int get() = planGapAt(LocalTime.now())
 
     fun planGapAt(time: LocalTime): Int = (targetSoFarAt(time) - total).coerceAtLeast(0)
+
+    /**
+     * Zaległość, przy której warto bić na alarm: pomarańcz i smutna mina. Mniejsza to zwykły rytm dnia
+     * (np. rano, zaraz po starcie okna picia), więc Kropi tylko spokojnie podpowiada następną porcję.
+     */
+    val isFarBehind: Boolean get() = isFarBehindAt(LocalTime.now())
+
+    fun isFarBehindAt(time: LocalTime): Boolean = remaining > 0 && planGapAt(time) >= settings.reminderGlassMl * FAR_BEHIND_GLASSES
+
+    /** Mina maskotki: smutna dopiero przy dużej zaległości, a nie przy samym małym procencie celu. */
+    val mascotLevel: Level get() = mascotLevelAt(LocalTime.now())
+
+    fun mascotLevelAt(time: LocalTime): Level = if (level == Level.LOW && !isFarBehindAt(time)) Level.MID else level
 
     val isBehindSchedule: Boolean get() = total < targetSoFar - settings.reminderGlassMl / 2
 

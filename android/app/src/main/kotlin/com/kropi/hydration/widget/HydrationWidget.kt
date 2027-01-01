@@ -166,7 +166,7 @@ private fun HydrationWidgetContent(state: HydrationState, config: WidgetConfig) 
 private fun TinyContent(state: HydrationState) {
     val pct = (state.progress * 100).toInt()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        RingWithMascot(progress = state.progress.toFloat(), level = state.level, ringSize = 84.dp, mascotSize = 38.dp, behind = state.isBehindSchedule && state.remaining > 0)
+        RingWithMascot(progress = state.progress.toFloat(), level = state.mascotLevel, ringSize = 84.dp, mascotSize = 38.dp, behind = state.isFarBehind)
         Spacer(GlanceModifier.height(2.dp))
         Text("$pct%", style = TextStyle(color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold))
         Text("${state.total} / ${state.goal} ml", style = TextStyle(color = Muted, fontSize = 9.sp))
@@ -181,7 +181,7 @@ private fun TinyContent(state: HydrationState) {
 @androidx.compose.runtime.Composable
 private fun BarContent(state: HydrationState, config: WidgetConfig) {
     val plan = state.plan()
-    val behind = state.isBehindSchedule && state.remaining > 0
+    val behind = state.isFarBehind
     val bottles = config.slots
     Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxSize()) {
         RingWithPercent(progress = state.progress.toFloat(), pct = (state.progress * 100).toInt(), ringSize = 46.dp, behind = behind)
@@ -197,7 +197,7 @@ private fun BarContent(state: HydrationState, config: WidgetConfig) {
                     PlanStatus.DONE -> str(R.string.w_goal_done)
                     else -> plan.next?.let { str(R.string.w_next_sip_short, it.ml, it.time.hhmm()) } ?: "—"
                 },
-                style = TextStyle(color = if (state.isBehindSchedule) Warn else Muted, fontSize = 9.sp),
+                style = TextStyle(color = if (state.isFarBehind) Warn else Muted, fontSize = 9.sp),
                 maxLines = 1,
             )
         }
@@ -290,7 +290,7 @@ private fun FullContent(state: HydrationState, config: WidgetConfig, width: Dp, 
 
 @androidx.compose.runtime.Composable
 private fun Header(state: HydrationState, plan: HydrationPlan, ringSize: Dp, titleSize: TextUnit, showMascot: Boolean) {
-    val behind = state.isBehindSchedule && state.remaining > 0 && plan.status != PlanStatus.AFTER_HOURS
+    val behind = state.isFarBehind && plan.status != PlanStatus.AFTER_HOURS
     Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
         RingWithPercent(progress = state.progress.toFloat(), pct = (state.progress * 100).toInt(), ringSize = ringSize, behind = behind)
         Spacer(GlanceModifier.width(12.dp))
@@ -316,7 +316,7 @@ private fun Header(state: HydrationState, plan: HydrationPlan, ringSize: Dp, tit
         }
         if (showMascot) {
             Spacer(GlanceModifier.width(8.dp))
-            MascotImage(level = state.level, sizeDp = ringSize - 14.dp)
+            MascotImage(level = state.mascotLevel, sizeDp = ringSize - 14.dp)
         }
     }
 }
@@ -345,7 +345,7 @@ private fun StatusRow(state: HydrationState, plan: HydrationPlan, rowWidth: Dp) 
         Pill(
             label = if (state.isBehindSchedule) str(R.string.w_behind_plan) else str(R.string.w_plan_now),
             value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
-            accent = if (state.isBehindSchedule) Warn else Muted,
+            accent = if (state.isFarBehind) Warn else Muted,
             modifier = GlanceModifier.defaultWeight(),
         )
         Spacer(GlanceModifier.width(6.dp))

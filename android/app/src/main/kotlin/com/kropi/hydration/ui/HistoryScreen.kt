@@ -210,7 +210,7 @@ fun HistoryScreen(
         item {
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MascotCanvas(level = state.level, modifier = Modifier.size(56.dp))
+                    MascotCanvas(level = state.mascotLevel, modifier = Modifier.size(56.dp))
                     Text(
                         "${state.mascotLine} ${state.dayNote}",
                         color = KropiColors.mutedForeground,

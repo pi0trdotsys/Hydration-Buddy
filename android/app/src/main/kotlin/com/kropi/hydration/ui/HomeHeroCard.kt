@@ -112,7 +112,7 @@ private fun HeroProgress(state: HydrationState, onPoke: () -> Unit) {
         }
         val mascotDescription = stringResource(R.string.a11y_mascot)
         MascotCanvas(
-            level = state.level,
+            level = state.mascotLevel,
             modifier = Modifier.size(64.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription },
         )
     }

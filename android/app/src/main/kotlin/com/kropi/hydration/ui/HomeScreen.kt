@@ -239,7 +239,7 @@ private fun IntakeTimeline(state: HydrationState, onEdit: (Intake) -> Unit, onDe
         // Pusty dzień: zachęta zamiast samego zdania — maskotka i od razu przycisk dodania pierwszego wpisu.
         SectionCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                MascotCanvas(level = state.level, modifier = Modifier.size(56.dp))
+                MascotCanvas(level = state.mascotLevel, modifier = Modifier.size(56.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
                     Text(
                         stringResource(R.string.home_brak_wpisow_kliknij_butelke_w),
@@ -412,7 +412,7 @@ private fun MascotSection(state: HydrationState) {
             .background(KropiColors.card)
             .padding(20.dp),
     ) {
-        MascotCanvas(level = state.level, modifier = Modifier.width(72.dp).height(72.dp))
+        MascotCanvas(level = state.mascotLevel, modifier = Modifier.width(72.dp).height(72.dp))
         Column {
             Text(
                 stringResource(R.string.home_kropi_mowi),

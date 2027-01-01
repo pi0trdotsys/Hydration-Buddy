@@ -102,7 +102,7 @@ private fun SmallBody(state: HydrationState, onPoke: () -> Unit) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(84.dp)) {
             ProgressRingCanvas(progress = state.progress.toFloat(), modifier = Modifier.fillMaxSize())
             val mascotDescription = stringResource(R.string.a11y_mascot)
-            MascotCanvas(level = state.level, modifier = Modifier.size(38.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription })
+            MascotCanvas(level = state.mascotLevel, modifier = Modifier.size(38.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription })
         }
         Text("$pct%", color = KropiColors.foreground, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Text("${state.total} / ${state.goal} ml", color = KropiColors.mutedForeground, fontSize = 10.sp)
@@ -150,7 +150,7 @@ private fun MediumLargeBody(
             }
             if (large) {
                 val mascotDescription = stringResource(R.string.a11y_mascot)
-                MascotCanvas(level = state.level, modifier = Modifier.size(72.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription })
+                MascotCanvas(level = state.mascotLevel, modifier = Modifier.size(72.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription })
             }
         }
 
@@ -206,7 +206,7 @@ internal fun PlanPill(state: HydrationState, modifier: Modifier) {
         label = if (state.isBehindSchedule) stringResource(R.string.preview_ponizej_planu) else stringResource(R.string.preview_plan_na_teraz),
         // Za planem liczy się to, ile brakuje, a nie suma, którą powinno się już mieć.
         value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
-        accent = if (state.isBehindSchedule) Color(0xFFFF8A65) else KropiColors.mutedForeground,
+        accent = if (state.isFarBehind) Color(0xFFFF8A65) else KropiColors.mutedForeground,
         modifier = modifier,
     )
 }

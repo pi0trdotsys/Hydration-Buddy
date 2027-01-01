@@ -82,7 +82,7 @@ class GlassWidgetReceiver : GlanceAppWidgetReceiver() {
 private fun GlassContent(state: HydrationState) {
     val size = LocalSize.current
     val glass = state.settings.reminderGlassMl
-    val behind = state.isBehindSchedule && state.remaining > 0
+    val behind = state.isFarBehind
     val rootDescription = str(R.string.a11y_glass_widget, glass, (state.progress * 100).toInt())
     // Pierścień dostaje całe miejsce poza paddingiem i linijką „+250 ml" pod spodem.
     val ringSize = (minOf(size.width, size.height) - 20.dp - 16.dp).coerceAtLeast(36.dp)

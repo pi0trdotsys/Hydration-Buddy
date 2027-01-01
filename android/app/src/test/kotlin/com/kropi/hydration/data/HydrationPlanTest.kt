@@ -93,4 +93,14 @@ class HydrationPlanTest {
         assertEquals(840, state(2500, 410).planGapAt(LocalTime.of(15, 0)))
         assertEquals(0, state(2500, 1500).planGapAt(LocalTime.of(15, 0)))
     }
+
+    @Test
+    fun aSmallGapKeepsTheMascotCalmAndABigOneDoesNot() {
+        val morning = state(2500, 0)
+        assertEquals(Level.LOW, morning.level)
+        assertEquals(Level.MID, morning.mascotLevelAt(LocalTime.of(9, 0)))
+        assertEquals(Level.LOW, morning.mascotLevelAt(LocalTime.of(15, 0)))
+        assertTrue(morning.isFarBehindAt(LocalTime.of(15, 0)))
+        assertEquals(Level.DONE, state(2500, 2500).mascotLevelAt(LocalTime.of(21, 0)))
+    }
 }
