@@ -204,7 +204,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ConfigBody(
 
 /** Jeden przycisk widgetu: czym jest (napój z paska / woda / konkretny napój) i ile ml. */
 @Composable
-private fun SlotEditor(number: Int, spec: ButtonSpec, onChange: (ButtonSpec) -> Unit) {
+internal fun SlotEditor(number: Int, spec: ButtonSpec, onChange: (ButtonSpec) -> Unit) {
     SectionCard(title = stringResource(R.string.wcfg_przycisk, number), spacing = 10) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
             ChipButton(stringResource(R.string.wcfg_z_paska), spec.drink == null) { onChange(spec.copy(drink = null)) }

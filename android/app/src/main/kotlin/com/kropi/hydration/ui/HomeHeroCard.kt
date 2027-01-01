@@ -56,6 +56,7 @@ fun HomeHeroCard(
     onPickDrink: (Drink) -> Unit,
     onAddEntry: () -> Unit,
     onOpenDay: () -> Unit = {},
+    onEditButtons: (Int) -> Unit = {},
 ) {
     val plan = state.plan()
     Column(
@@ -68,9 +69,9 @@ fun HomeHeroCard(
     ) {
         HeroProgress(state, onPoke)
         NextPortion(state, plan, onAdd)
-        BottleRow(compact = false, slots = state.buttons, onAdd = onAdd, onUndo = onUndo)
+        BottleRow(compact = false, slots = state.buttons, onAdd = onAdd, onUndo = onUndo, onEdit = onEditButtons)
         DrinkBar(selected = state.widgetDrink, onPick = onPickDrink)
-        LogActions(state, onAdd, onAddEntry)
+        LogActions(state, onAdd, onAddEntry, onEditButtons = { onEditButtons(0) })
         val chartDescription = stringResource(R.string.a11y_today_entries)
         Box(
             modifier = Modifier
@@ -195,7 +196,7 @@ private fun DrinkBar(selected: Drink, onPick: (Drink) -> Unit) {
 
 /** Pod paskiem: typowa porcja wybranego napoju (gdy to nie woda) i pełny edytor wpisu. */
 @Composable
-private fun LogActions(state: HydrationState, onAdd: (ButtonSpec) -> Unit, onAddEntry: () -> Unit) {
+private fun LogActions(state: HydrationState, onAdd: (ButtonSpec) -> Unit, onAddEntry: () -> Unit, onEditButtons: () -> Unit) {
     val drink = state.widgetDrink
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (drink != Drink.WATER) {
@@ -206,6 +207,10 @@ private fun LogActions(state: HydrationState, onAdd: (ButtonSpec) -> Unit, onAdd
             ) { onAdd(ButtonSpec(null, typical)) }
         }
         ActionButton(stringResource(R.string.home_dodaj_wpis), KropiColors.secondary, KropiColors.aqua, Modifier.weight(1f), onClick = onAddEntry)
+        // Przytrzymania nikt nie odgadnie, więc zmiana przycisków ma też zwykłe wejście.
+        if (drink == Drink.WATER) {
+            ActionButton(stringResource(R.string.home_buttons_change), KropiColors.secondary, KropiColors.foreground, Modifier.weight(1f), onClick = onEditButtons)
+        }
     }
 }
 

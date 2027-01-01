@@ -37,7 +37,7 @@ The first portion never comes later than it would in an even schedule, so that "
 - **Chart of the day.** Every step is one sip with its volume. The dashed line is the plan, so you see at once whether you are above it or below.
 - **Two fields with the plan.** On the left, how much you should have drunk by now, or, when you are behind, how much is missing, in orange. On the right, the next portion and its time, with a bar that shows how long you can still wait.
 - **Your own buttons.** Long-press the widget and choose **Configure**. Each of the four buttons can log its own drink and amount, for example a 200 ml coffee.
-- **The same buttons in the app.** The home screen shows the buttons of the main widget in the same order, and the same row of drinks. With several widgets, the setup saved last counts.
+- **The same buttons in the app.** The home screen shows the buttons of the main widget in the same order, and the same row of drinks. With several widgets, the setup saved last counts. Hold a button or choose **Change buttons** to change it; a widget with the same setup changes together with the app.
 - **Other drinks and earlier sips.** The row under the buttons chooses the drink for the next tap. **＋ wpis** (entry) opens the full editor.
 - **Corrections.** The arrow undoes the last entry and for 10 seconds turns into restore. A tap on the chart opens today's entries.
 - **Colours.** Kropi's own palette, light or dark like the system, the same palette always dark, or Material You from your wallpaper (Android 12 or newer).

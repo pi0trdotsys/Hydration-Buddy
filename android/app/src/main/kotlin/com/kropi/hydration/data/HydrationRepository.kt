@@ -339,22 +339,24 @@ private fun nudgeKey(kind: String) = stringPreferencesKey(NUDGE_PREFIX + kind)
 
 private const val LAST_ML_PREFIX = "last_ml_"
 private const val WIDGET_CONFIG_PREFIX = "widget_cfg_"
+private const val WIDGET_KIND_PREFIX = "widget_kind_"
 
 private fun lastMlKey(drink: Drink) = intPreferencesKey(LAST_ML_PREFIX + drink.name)
 private fun widgetConfigKey(appWidgetId: Int) = stringPreferencesKey(WIDGET_CONFIG_PREFIX + appWidgetId)
-private fun widgetKindKey(appWidgetId: Int) = stringPreferencesKey("widget_kind_$appWidgetId")
+private fun widgetKindKey(appWidgetId: Int) = stringPreferencesKey(WIDGET_KIND_PREFIX + appWidgetId)
 private fun widgetTemplateKey(kind: WidgetKind) = stringPreferencesKey("widget_tpl_${kind.key}")
 private val WIDGET_KNOWN = stringPreferencesKey("widget_known_ids")
 
+/** Główne widgety na ekranie telefonu i ich własne konfiguracje (null = widget bez własnej). */
+private fun mainWidgets(prefs: Preferences): Map<Int, String?> = prefs.asMap().entries
+    .filter { (key, value) -> key.name.startsWith(WIDGET_KIND_PREFIX) && value == WidgetKind.HYDRATION.key }
+    .mapNotNull { (key, _) -> key.name.removePrefix(WIDGET_KIND_PREFIX).toIntOrNull() }
+    .associateWith { id -> prefs[widgetConfigKey(id)] }
+
 /** Przyciski dla ekranu głównego aplikacji, wzięte z ustawień głównego widgetu (patrz [HomeButtons.resolve]). */
 private fun readHomeButtons(prefs: Preferences, bottlesMl: List<Int>): List<ButtonSpec> {
-    val kindPrefix = "widget_kind_"
-    val onWidgets = prefs.asMap().entries
-        .filter { (key, value) -> key.name.startsWith(kindPrefix) && value == WidgetKind.HYDRATION.key }
-        .mapNotNull { (key, _) -> key.name.removePrefix(kindPrefix).toIntOrNull() }
-        .mapNotNull { id -> prefs[widgetConfigKey(id)]?.let { id to it } }
-        .toMap()
-    return HomeButtons.resolve(prefs[widgetTemplateKey(WidgetKind.HYDRATION)], onWidgets, bottlesMl)
+    val configured = mainWidgets(prefs).mapNotNull { (id, raw) -> raw?.let { id to it } }.toMap()
+    return HomeButtons.resolve(prefs[widgetTemplateKey(WidgetKind.HYDRATION)], configured, bottlesMl)
 }
 
 private fun readDrinkMemory(prefs: Preferences): Map<Drink, Int> =
@@ -861,6 +863,24 @@ class HydrationRepository(private val context: Context) {
                 it[widgetKindKey(appWidgetId)] = k.key
                 it[widgetTemplateKey(k)] = config.encode()
             }
+        }
+    }
+
+    /**
+     * Zapisuje przyciski zmienione w aplikacji: jako zestaw głównego widgetu (styl kolorów bez zmian) i w widgetach,
+     * które pokazywały dotąd to samo co aplikacja.
+     */
+    suspend fun saveHomeButtons(slots: List<ButtonSpec>) {
+        context.hydrationStore.edit { prefs ->
+            val bottles = readSettings(prefs).bottlesMl
+            val widgets = mainWidgets(prefs)
+            val shown = readHomeButtons(prefs, bottles)
+            val templateKey = widgetTemplateKey(WidgetKind.HYDRATION)
+            val styleSource = prefs[templateKey] ?: widgets.filterValues { it != null }.maxByOrNull { it.key }?.value
+            HomeButtons.inSync(widgets, shown, bottles).forEach { id ->
+                prefs[widgetConfigKey(id)] = WidgetConfig.decode(widgets[id], bottles).copy(slots = slots).encode()
+            }
+            prefs[templateKey] = WidgetConfig.decode(styleSource, bottles).copy(slots = slots).encode()
         }
     }
 

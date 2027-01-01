@@ -517,6 +517,10 @@
     <string name="home_portion_at">w planie na %1$s</string>
     <string name="home_drink_water">Butelki zapisują wodę. Dotknij napoju, żeby zmienić na jedno dolanie.</string>
     <string name="home_drink_picked">%1$s: na najbliższe dolanie butelką</string>
+    <string name="home_buttons_edit">Zmień ten przycisk</string>
+    <string name="home_buttons_change">Zmień przyciski</string>
+    <string name="home_buttons_title">Twoje przyciski</string>
+    <string name="home_buttons_sub">Zmieni się też główny widget, który pokazuje te same przyciski.</string>
     <plurals name="n_days">
         <item quantity="one">%d dzień</item>
         <item quantity="few">%d dni</item>

@@ -65,6 +65,7 @@ fun HomeScreen(
     onCheckIn: (com.kropi.hydration.data.Feeling) -> Unit = {},
     onPickDrink: (com.kropi.hydration.data.Drink) -> Unit = {},
     onOpenDay: () -> Unit = {},
+    onEditButtons: (Int) -> Unit = {},
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     // Celebracja po zrobieniu celu: konfetti + haptyka, ale tylko gdy cel domknął się na oczach użytkownika.
@@ -96,6 +97,7 @@ fun HomeScreen(
                 onPickDrink = onPickDrink,
                 onAddEntry = onAddEntry,
                 onOpenDay = onOpenDay,
+                onEditButtons = onEditButtons,
             )
         }
         item {

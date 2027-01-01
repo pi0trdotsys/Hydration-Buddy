@@ -12,6 +12,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -265,10 +266,19 @@ internal fun describeButton(spec: ButtonSpec): String =
 
 /** Cztery przyciski dolewania w tej samej kolejności co na widgecie i cofnięcie na końcu rzędu. */
 @Composable
-fun BottleRow(compact: Boolean, slots: List<ButtonSpec>, onAdd: (ButtonSpec) -> Unit, onUndo: () -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+fun BottleRow(
+    compact: Boolean,
+    slots: List<ButtonSpec>,
+    onAdd: (ButtonSpec) -> Unit,
+    onUndo: () -> Unit,
+    /** Przytrzymanie przycisku (jego numer od 0); null = nie da się go tu zmienić. */
+    onEdit: ((Int) -> Unit)? = null,
+) {
     val minHeight = if (compact) 56.dp else 64.dp
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        slots.forEach { spec ->
+        val editLabel = stringResource(R.string.home_buttons_edit)
+        slots.forEachIndexed { index, spec ->
             val source = remember { MutableInteractionSource() }
             val description = describeButton(spec)
             Column(
@@ -279,7 +289,11 @@ fun BottleRow(compact: Boolean, slots: List<ButtonSpec>, onAdd: (ButtonSpec) -> 
                     .pressScale(source)
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (spec.isPlain) KropiColors.secondary else KropiColors.aqua.copy(alpha = 0.18f))
-                    .clickable(interactionSource = source, indication = LocalIndication.current, role = Role.Button) { onAdd(spec) }
+                    .combinedClickable(
+                        interactionSource = source, indication = LocalIndication.current, role = Role.Button,
+                        onLongClickLabel = if (onEdit != null) editLabel else null,
+                        onLongClick = onEdit?.let { edit -> { edit(index) } },
+                    ) { onAdd(spec) }
                     .semantics { contentDescription = description }
                     .padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

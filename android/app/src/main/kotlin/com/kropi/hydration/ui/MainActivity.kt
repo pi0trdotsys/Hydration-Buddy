@@ -197,6 +197,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 var editor by remember { mutableStateOf<EditorTarget?>(null) }
+                var editedButton by remember { mutableStateOf<Int?>(null) }
                 var dayListOpen by remember { mutableStateOf(false) }
                 // „Co nowego" po aktualizacji (opis wydania zapamiętany przy sprawdzaniu aktualizacji).
                 var whatsNew by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -262,6 +263,17 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         onDismiss = { editor = null },
+                    )
+                }
+                editedButton?.let { index ->
+                    if (current != null) ButtonsEditorSheet(
+                        initial = current.buttons,
+                        startAt = index,
+                        onSave = { slots ->
+                            scope.launch { repo.saveHomeButtons(slots); updateAllWidgets(applicationContext) }
+                            editedButton = null
+                        },
+                        onDismiss = { editedButton = null },
                     )
                 }
                 if (dayListOpen && editor == null && current != null) {
@@ -335,6 +347,7 @@ class MainActivity : ComponentActivity() {
                                     onDeleteIntake = { id -> deleteWithFeedback(id, current.intakes.firstOrNull { it.id == id }?.ml ?: 0) },
                                     onOpenSettings = { tabIndex = Tab.SETTINGS.ordinal },
                                     onCheckIn = { feeling -> scope.launch { repo.answerCheckIn(feeling) } },
+                                    onEditButtons = { editedButton = it },
                                     onOpenDay = { dayListOpen = true },
                                     onPickDrink = { drink -> scope.launch { repo.toggleWidgetDrink(drink); updateAllWidgets(applicationContext) } },
                                     listState = listStates.getValue(Tab.HOME),
