@@ -20,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -49,7 +48,10 @@ import kotlinx.coroutines.launch
  *    usunąć, można też dopisać nowy.
  */
 class QuickEntryActivity : ComponentActivity() {
-    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+        com.kropi.hydration.AppTheme.applyTo(this)
+    }
 
     companion object {
         const val EXTRA_DAY_LIST = "day_list"
@@ -63,14 +65,14 @@ class QuickEntryActivity : ComponentActivity() {
         fun refreshWidgets() = lifecycleScope.launch { updateAllWidgets(applicationContext) }
 
         setContent {
-            MaterialTheme {
+            KropiTheme {
                 val loaded by repository.state.collectAsState(initial = null)
                 // Najpierw lista (jeśli tak otwarto), a edytor wjeżdża na jej miejsce.
                 var showList by remember { mutableStateOf(startWithList) }
                 var editing by remember { mutableStateOf<Intake?>(null) }
                 var adding by remember { mutableStateOf(!startWithList) }
 
-                val state = loaded ?: return@MaterialTheme
+                val state = loaded ?: return@KropiTheme
 
                 when {
                     editing != null || adding -> IntakeEditorSheet(

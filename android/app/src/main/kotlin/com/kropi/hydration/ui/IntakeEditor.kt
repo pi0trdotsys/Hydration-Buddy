@@ -231,7 +231,7 @@ fun IntakeEditorSheet(
             }
             if (onDelete != null) {
                 TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.editor_usun_wpis), color = Color(0xFFFF8A65))
+                    Text(stringResource(R.string.editor_usun_wpis), color = KropiColors.warn)
                 }
             }
         }

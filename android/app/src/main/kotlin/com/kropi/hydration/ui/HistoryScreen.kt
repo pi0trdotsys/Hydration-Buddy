@@ -664,7 +664,7 @@ private fun TrendRow(label: String, value: String, deltaPct: Int?, deltaLabel: S
             val up = deltaPct >= 0
             Text(
                 "${if (up) "▲ +" else "▼ "}$deltaPct% $deltaLabel",
-                color = if (up) KropiColors.aqua else Color(0xFFFF8A65),
+                color = if (up) KropiColors.aqua else KropiColors.warn,
                 fontSize = 11.sp,
             )
         }

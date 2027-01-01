@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -58,6 +59,7 @@ import com.kropi.hydration.data.PlanStatus
 import com.kropi.hydration.data.formatMl
 import com.kropi.hydration.data.hhmm
 import com.kropi.hydration.data.plan
+import com.kropi.hydration.widget.GraphicsPalette
 import com.kropi.hydration.widget.IntakeChart
 import java.time.LocalTime
 import com.kropi.hydration.data.Level
@@ -207,7 +209,7 @@ internal fun PlanPill(state: HydrationState, modifier: Modifier) {
         label = if (state.isBehindSchedule) stringResource(R.string.preview_ponizej_planu) else stringResource(R.string.preview_plan_na_teraz),
         // Za planem liczy się to, ile brakuje, a nie suma, którą powinno się już mieć.
         value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
-        accent = if (state.isFarBehind) Color(0xFFFF8A65) else KropiColors.mutedForeground,
+        accent = if (state.isFarBehind) KropiColors.warn else KropiColors.mutedForeground,
         modifier = modifier,
     )
 }
@@ -339,6 +341,7 @@ fun BottleRow(
 @Composable
 fun IntakeChartCanvas(state: HydrationState, modifier: Modifier = Modifier) {
     val now = LocalTime.now()
+    val palette = if (KropiColors.isDark) GraphicsPalette.DARK else GraphicsPalette.LIGHT.copy(accent = KropiColors.aqua.toArgb())
     Canvas(modifier = modifier) {
         drawIntoCanvas { canvas ->
             IntakeChart.draw(
@@ -351,6 +354,7 @@ fun IntakeChartCanvas(state: HydrationState, modifier: Modifier = Modifier) {
                 startHour = state.settings.activeStartHour,
                 endHour = state.settings.activeEndHour,
                 nowMinutes = now.hour * 60 + now.minute,
+                palette = palette,
             )
         }
     }

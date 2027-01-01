@@ -25,7 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,7 +55,10 @@ private val SLOT_AMOUNTS = listOf(100, 150, 200, 250, 300, 330, 400, 500, 750, 1
  * Launcher otwiera ją przy dodawaniu (opcjonalnie) i z menu „Konfiguruj" po przytrzymaniu widgetu.
  */
 class WidgetConfigActivity : ComponentActivity() {
-    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+        com.kropi.hydration.AppTheme.applyTo(this)
+    }
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -78,7 +80,7 @@ class WidgetConfigActivity : ComponentActivity() {
         val kind = WidgetKind.ofProvider(provider)
 
         setContent {
-            MaterialTheme {
+            KropiTheme {
                 var config by remember { mutableStateOf<WidgetConfig?>(null) }
                 LaunchedEffect(Unit) {
                     // Nowy widget dostaje tu od razu zapamiętany zestaw (ostatnie przyciski i styl).

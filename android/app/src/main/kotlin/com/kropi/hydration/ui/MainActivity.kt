@@ -24,7 +24,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -53,7 +52,10 @@ import kotlinx.coroutines.launch
 // calculator, reminders), all sharing one HydrationRepository-backed state
 // like the web's single useHydrationMock() instance.
 class MainActivity : ComponentActivity() {
-    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+        com.kropi.hydration.AppTheme.applyTo(this)
+    }
 
     /** Zakładka z intentu przychodzącego, gdy aplikacja już działa (np. dotknięcie widgetu tygodniowego). */
     private var requestedTab by mutableStateOf<String?>(null)
@@ -108,7 +110,7 @@ class MainActivity : ComponentActivity() {
                 if (onboarding == false) askNotificationPermission()
             }
 
-            MaterialTheme {
+            KropiTheme {
                 val state by repo.state.collectAsState(initial = null)
                 val widgetTemplates by repo.widgetTemplates().collectAsState(initial = emptyMap())
                 val scope = rememberCoroutineScope()
@@ -215,7 +217,7 @@ class MainActivity : ComponentActivity() {
                 val current = state
                 if (onboarding == null) {
                     androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize().background(KropiColors.background))
-                    return@MaterialTheme
+                    return@KropiTheme
                 }
                 if (onboarding == true && current != null) {
                     OnboardingScreen(
@@ -235,7 +237,7 @@ class MainActivity : ComponentActivity() {
                             onboarding = false
                         },
                     )
-                    return@MaterialTheme
+                    return@KropiTheme
                 }
                 whatsNew?.let { (version, notes) ->
                     if (onboarding == false) WhatsNewDialog(version, notes) { whatsNew = null }

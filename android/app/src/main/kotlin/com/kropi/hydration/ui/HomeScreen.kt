@@ -336,7 +336,7 @@ private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit)
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFFF8A65).copy(alpha = 0.85f))
+                    .background(KropiColors.warn.copy(alpha = 0.85f))
                     .padding(end = 20.dp),
             ) {
                 Text(stringResource(R.string.home_swipe_delete), color = KropiColors.background, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -416,7 +416,7 @@ internal fun RegularityCard(state: HydrationState) {
             blocks.forEach { block ->
                 val color = when {
                     block.hit -> KropiColors.aqua
-                    block.finished -> Color(0xFFFF8A65).copy(alpha = 0.75f)
+                    block.finished -> KropiColors.warn.copy(alpha = 0.75f)
                     block.current -> KropiColors.aqua.copy(alpha = 0.25f)
                     else -> KropiColors.secondary
                 }
@@ -438,7 +438,7 @@ internal fun RegularityCard(state: HydrationState) {
         )
         Text(
             stringResource(R.string.reg_gap, durationText(gap)) + if (longGap) " — " + stringResource(R.string.reg_gap_long) else "",
-            color = if (longGap) Color(0xFFFF8A65) else KropiColors.mutedForeground,
+            color = if (longGap) KropiColors.warn else KropiColors.mutedForeground,
             fontSize = 12.sp,
             lineHeight = 17.sp,
         )
@@ -455,7 +455,7 @@ internal fun RegularityCard(state: HydrationState) {
         if (burst) {
             Text(
                 stringResource(R.string.reg_burst, formatMl(recent)),
-                color = Color(0xFFFF8A65),
+                color = KropiColors.warn,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
             )

@@ -520,6 +520,10 @@
     <string name="home_buttons_change">Zmień przyciski</string>
     <string name="home_buttons_title">Twoje przyciski</string>
     <string name="home_buttons_sub">Zmieni się też główny widget, który pokazuje te same przyciski.</string>
+    <string name="settings_theme_title">Wygląd</string>
+    <string name="settings_theme_sub">Dotyczy aplikacji. Widget ma własny styl w swoich ustawieniach.</string>
+    <string name="settings_theme_light">Jasny</string>
+    <string name="settings_theme_dark">Ciemny</string>
     <plurals name="n_days">
         <item quantity="one">%d dzień</item>
         <item quantity="few">%d dni</item>
