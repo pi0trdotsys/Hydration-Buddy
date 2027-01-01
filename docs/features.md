@@ -35,7 +35,7 @@ The first portion never comes later than it would in an even schedule, so that "
 | Weekly | 4×2 | Seven days as bars, the average and the streak; a tap opens the history |
 
 - **Chart of the day.** Every step is one sip with its volume. The dashed line is the plan, so you see at once whether you are above it or below.
-- **Two fields with the plan.** On the left, how much you should have drunk by now, in orange when you are behind. On the right, the next portion and its time, with a bar that shows how long you can still wait.
+- **Two fields with the plan.** On the left, how much you should have drunk by now, or, when you are behind, how much is missing, in orange. On the right, the next portion and its time, with a bar that shows how long you can still wait.
 - **Your own buttons.** Long-press the widget and choose **Configure**. Each of the four buttons can log its own drink and amount, for example a 200 ml coffee.
 - **The same buttons in the app.** The home screen shows the buttons of the main widget in the same order, and the same row of drinks. With several widgets, the setup saved last counts.
 - **Other drinks and earlier sips.** The row under the buttons chooses the drink for the next tap. **＋ wpis** (entry) opens the full editor.

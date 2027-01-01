@@ -345,7 +345,7 @@ private fun StatusRow(state: HydrationState, plan: HydrationPlan, rowWidth: Dp) 
     Row(modifier = GlanceModifier.fillMaxWidth().height(STATUS_HEIGHT)) {
         Pill(
             label = if (state.isBehindSchedule) str(R.string.w_behind_plan) else str(R.string.w_plan_now),
-            value = formatMl(state.targetSoFar),
+            value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
             accent = if (state.isBehindSchedule) Warn else Muted,
             modifier = GlanceModifier.defaultWeight(),
         )

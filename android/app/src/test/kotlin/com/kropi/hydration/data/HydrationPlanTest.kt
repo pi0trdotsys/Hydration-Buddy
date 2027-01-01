@@ -86,4 +86,11 @@ class HydrationPlanTest {
         assertEquals(0, plan.shortfallMl)
         assertTrue(plan.sips.sumOf { it.ml } >= plan.remainingMl)
     }
+
+    @Test
+    fun theGapIsWhatIsMissingToThePlanNotThePlannedTotal() {
+        // Połowa okna 8–22 to 15:00, więc plan na tę porę to połowa celu.
+        assertEquals(840, state(2500, 410).planGapAt(LocalTime.of(15, 0)))
+        assertEquals(0, state(2500, 1500).planGapAt(LocalTime.of(15, 0)))
+    }
 }

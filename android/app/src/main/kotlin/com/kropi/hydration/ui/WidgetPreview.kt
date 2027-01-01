@@ -183,7 +183,8 @@ internal fun StatusPills(state: HydrationState, plan: HydrationPlan) {
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         PreviewPill(
             label = if (state.isBehindSchedule) stringResource(R.string.preview_ponizej_planu) else stringResource(R.string.preview_plan_na_teraz),
-            value = formatMl(state.targetSoFar),
+            // Za planem liczy się to, ile brakuje, a nie suma, którą powinno się już mieć.
+            value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
             accent = if (state.isBehindSchedule) Color(0xFFFF8A65) else KropiColors.mutedForeground,
             modifier = Modifier.weight(1f).fillMaxHeight(),
         )

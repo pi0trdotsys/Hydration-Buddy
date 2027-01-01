@@ -159,6 +159,11 @@ data class HydrationState(
         return (goal * fraction).roundToInt()
     }
 
+    /** Ile brakuje do planu na tę porę (0, gdy jesteś na bieżąco albo przed planem). */
+    val planGapMl: Int get() = planGapAt(LocalTime.now())
+
+    fun planGapAt(time: LocalTime): Int = (targetSoFarAt(time) - total).coerceAtLeast(0)
+
     val isBehindSchedule: Boolean get() = total < targetSoFar - settings.reminderGlassMl / 2
 
     private val seed: Int get() = intakes.size + Math.round(total / 100f)

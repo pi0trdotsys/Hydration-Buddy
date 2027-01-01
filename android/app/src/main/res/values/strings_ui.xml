@@ -134,9 +134,9 @@
     <string name="preview_dzis">TODAY</string>
     <string name="preview_nastepne">NEXT</string>
     <string name="preview_nawodnienie_dni">Hydration • %1$s</string>
-    <string name="preview_plan_na_teraz">PLAN FOR NOW</string>
+    <string name="preview_plan_na_teraz">PLANNED BY NOW</string>
     <string name="preview_po_godzinach">AFTER HOURS</string>
-    <string name="preview_ponizej_planu">BEHIND PLAN</string>
+    <string name="preview_ponizej_planu">SHORT OF THE PLAN</string>
     <string name="preview_zostalo_ml">%1$s ml left</string>
     <string name="quick_dzisiejsze_wpisy">Today\'s entries</string>
     <string name="quick_ml_dotknij_wpis_zeby_go">%1$s / %2$s ml · tap an entry to fix or delete it</string>
@@ -253,8 +253,8 @@
     <string name="w_hydration_caps">HYDRATION</string>
     <string name="w_drink_now">Drink %1$s now</string>
     <string name="w_left">%1$s left</string>
-    <string name="w_behind_plan">BEHIND PLAN</string>
-    <string name="w_plan_now">PLAN FOR NOW</string>
+    <string name="w_behind_plan">SHORT OF THE PLAN</string>
+    <string name="w_plan_now">PLANNED BY NOW</string>
     <string name="w_today_caps">TODAY</string>
     <string name="w_after_hours_caps">AFTER HOURS</string>
     <string name="w_next_caps">NEXT</string>

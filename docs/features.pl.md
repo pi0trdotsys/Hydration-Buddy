@@ -35,7 +35,7 @@ Pierwsza porcja nigdy nie wypada później niż przy równym rozkładzie, żeby 
 | Tygodniowy | 4×2 | Siedem dni jako słupki, średnia i seria; dotknięcie otwiera historię |
 
 - **Wykres dnia.** Każdy schodek to jeden łyk podpisany objętością. Przerywana linia to plan, więc od razu widać, czy jesteś nad nią, czy pod nią.
-- **Dwa pola z planem.** Po lewej to, ile powinno być już wypite, na pomarańczowo, gdy jesteś za planem. Po prawej najbliższa porcja i jej godzina, z paskiem pokazującym, ile jeszcze można zwlekać.
+- **Dwa pola z planem.** Po lewej to, ile powinno być już wypite, a gdy jesteś za planem: ile do niego brakuje, na pomarańczowo. Po prawej najbliższa porcja i jej godzina, z paskiem pokazującym, ile jeszcze można zwlekać.
 - **Własne przyciski.** Przytrzymaj widget i wybierz **Konfiguruj**. Każdy z czterech przycisków może zapisywać inny napój i ilość, na przykład kawę 200 ml.
 - **Te same przyciski w aplikacji.** Ekran główny pokazuje przyciski głównego widgetu w tej samej kolejności i ten sam pasek napojów. Przy kilku widgetach liczy się ostatnio zapisany zestaw.
 - **Inne napoje i wcześniejsze łyki.** Pasek pod przyciskami wybiera napój do najbliższego dolania. **＋ wpis** otwiera pełny edytor.
