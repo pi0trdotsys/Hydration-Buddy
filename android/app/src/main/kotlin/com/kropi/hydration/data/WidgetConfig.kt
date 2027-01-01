@@ -67,6 +67,19 @@ data class WidgetConfig(val slots: List<ButtonSpec>, val style: WidgetStyle = Wi
 }
 
 /**
+ * Skąd ekran główny aplikacji bierze przyciski dolewania: ma pokazywać to samo, co główny widget.
+ * Najpierw ostatnio zapisany zestaw, potem konfiguracja widgetu leżącego na ekranie (gdy zestaw skasowano
+ * albo widget pamięta czasy sprzed zestawów), a bez żadnej — domyślne butelki z Ustawień.
+ */
+object HomeButtons {
+    fun resolve(template: String?, onWidgets: Map<Int, String>, bottlesMl: List<Int>): List<ButtonSpec> {
+        // Przy kilku widgetach bez zapisanego zestawu wygrywa ostatnio dodany (najwyższy identyfikator).
+        val raw = template ?: onWidgets.maxByOrNull { it.key }?.value
+        return WidgetConfig.decode(raw, bottlesMl).slots
+    }
+}
+
+/**
  * Rodzaj widgetu. Każdy ma własny „zapamiętany zestaw": ostatnią konfigurację, jaką ustawiłeś albo jaką miał
  * usunięty widget — nowy widget tego samego rodzaju zaczyna od niej, a nie od zera.
  */

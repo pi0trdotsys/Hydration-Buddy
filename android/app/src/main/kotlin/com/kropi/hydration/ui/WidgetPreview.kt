@@ -15,11 +15,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kropi.hydration.data.ButtonSpec
 import com.kropi.hydration.data.HydrationPlan
 import com.kropi.hydration.data.HydrationState
 import com.kropi.hydration.data.PlanStatus
@@ -59,8 +63,8 @@ import com.kropi.hydration.data.Level
 
 /**
  * The in-app equivalent of src/components/hydration/hydration-widget.tsx — same
- * three sizes, same Canvas-drawn ring/mascot/bottle glyphs, reused by both the
- * Home dashboard (large size only) and the Widget tab (all three sizes).
+ * three sizes, same Canvas-drawn ring/mascot/bottle glyphs, shown on the Widget
+ * tab. The Home dashboard has its own roomier card: [HomeHeroCard].
  */
 enum class WidgetVariant { SMALL, MEDIUM, LARGE }
 
@@ -68,12 +72,10 @@ enum class WidgetVariant { SMALL, MEDIUM, LARGE }
 fun WidgetCard(
     state: HydrationState,
     variant: WidgetVariant,
-    onAdd: (Int) -> Unit,
+    onAdd: (ButtonSpec) -> Unit,
     onUndo: () -> Unit,
     onPoke: () -> Unit,
     modifier: Modifier,
-    /** Karta rośnie razem z treścią (duża czcionka, dłuższe teksty) zamiast mieć sztywną wysokość. */
-    wrapHeight: Boolean = false,
 ) {
     Box(
         modifier = modifier
@@ -83,8 +85,8 @@ fun WidgetCard(
     ) {
         when (variant) {
             WidgetVariant.SMALL -> SmallBody(state, onPoke)
-            WidgetVariant.MEDIUM -> MediumLargeBody(state, large = false, onAdd, onUndo, onPoke, wrapHeight)
-            WidgetVariant.LARGE -> MediumLargeBody(state, large = true, onAdd, onUndo, onPoke, wrapHeight)
+            WidgetVariant.MEDIUM -> MediumLargeBody(state, large = false, onAdd, onUndo, onPoke)
+            WidgetVariant.LARGE -> MediumLargeBody(state, large = true, onAdd, onUndo, onPoke)
         }
     }
 }
@@ -111,13 +113,12 @@ private fun SmallBody(state: HydrationState, onPoke: () -> Unit) {
 private fun MediumLargeBody(
     state: HydrationState,
     large: Boolean,
-    onAdd: (Int) -> Unit,
+    onAdd: (ButtonSpec) -> Unit,
     onUndo: () -> Unit,
     onPoke: () -> Unit,
-    wrapHeight: Boolean = false,
 ) {
     val plan = state.plan()
-    Column(modifier = if (wrapHeight) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(if (large) 88.dp else 68.dp).pulseOnChange(state.total)) {
                 ProgressRingCanvas(progress = state.progress.toFloat(), modifier = Modifier.fillMaxSize())
@@ -156,14 +157,14 @@ private fun MediumLargeBody(
         Spacer(Modifier.height(8.dp))
         StatusPills(state, plan)
         Spacer(Modifier.height(8.dp))
-        BottleRow(compact = !large, bottles = state.settings.bottlesMl, onAdd = onAdd, onUndo = onUndo)
+        BottleRow(compact = !large, slots = state.buttons, onAdd = onAdd, onUndo = onUndo)
 
         if (large) {
             Spacer(Modifier.height(10.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(if (wrapHeight) Modifier.height(170.dp) else Modifier.weight(1f))
+                    .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
                     .background(KropiColors.background)
                     .padding(horizontal = 8.dp, vertical = 6.dp),
@@ -178,13 +179,13 @@ private fun MediumLargeBody(
 
 /** Te same dwie pigułki, co na kafelku: plan na teraz i najbliższa porcja. */
 @Composable
-private fun StatusPills(state: HydrationState, plan: HydrationPlan) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+internal fun StatusPills(state: HydrationState, plan: HydrationPlan) {
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         PreviewPill(
             label = if (state.isBehindSchedule) stringResource(R.string.preview_ponizej_planu) else stringResource(R.string.preview_plan_na_teraz),
             value = formatMl(state.targetSoFar),
             accent = if (state.isBehindSchedule) Color(0xFFFF8A65) else KropiColors.mutedForeground,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
         )
         PreviewPill(
             label = when (plan.status) {
@@ -197,7 +198,7 @@ private fun StatusPills(state: HydrationState, plan: HydrationPlan) {
                 else -> plan.next?.let { stringResource(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
             },
             accent = KropiColors.aqua,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
         )
     }
 }
@@ -210,7 +211,7 @@ private fun PreviewPill(label: String, value: String, accent: Color, modifier: M
             .background(KropiColors.secondary)
             .padding(horizontal = 9.dp, vertical = 4.dp),
     ) {
-        Text(label, color = KropiColors.mutedForeground, fontSize = 8.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = KropiColors.mutedForeground, fontSize = 9.sp, fontWeight = FontWeight.Medium)
         Text(value, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -248,36 +249,58 @@ private fun WidgetFooter(state: HydrationState, plan: HydrationPlan) {
 
 
 
+/** Opis przycisku dolewania dla czytnika ekranu: „Dolej 250 ml" albo „Kawa 200 ml". */
 @Composable
-fun BottleRow(compact: Boolean, bottles: List<Int>, onAdd: (Int) -> Unit, onUndo: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (ml in bottles) {
+internal fun describeButton(spec: ButtonSpec): String =
+    if (spec.isPlain) stringResource(R.string.a11y_add_ml, spec.ml)
+    else stringResource(R.string.a11y_add_drink_ml, spec.drink!!.label, spec.ml)
+
+/** Cztery przyciski dolewania w tej samej kolejności co na widgecie i cofnięcie na końcu rzędu. */
+@Composable
+fun BottleRow(compact: Boolean, slots: List<ButtonSpec>, onAdd: (ButtonSpec) -> Unit, onUndo: () -> Unit) {
+    val minHeight = if (compact) 56.dp else 64.dp
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        slots.forEach { spec ->
             val source = remember { MutableInteractionSource() }
+            val description = describeButton(spec)
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .height(if (compact) 56.dp else 64.dp)
+                    .fillMaxHeight()
+                    .heightIn(min = minHeight)
                     .pressScale(source)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(KropiColors.secondary)
-                    .clickable(interactionSource = source, indication = LocalIndication.current) { onAdd(ml) }
+                    .background(if (spec.isPlain) KropiColors.secondary else KropiColors.aqua.copy(alpha = 0.18f))
+                    .clickable(interactionSource = source, indication = LocalIndication.current, role = Role.Button) { onAdd(spec) }
+                    .semantics { contentDescription = description }
                     .padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                BottleGlyphCanvas(fill = (ml / 750f).coerceIn(0.15f, 1f), modifier = Modifier.width(16.dp).height(28.dp))
-                Text("$ml", color = KropiColors.foreground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                // Wspólna wysokość symbolu, żeby liczby pod emoji i pod butelką stały w jednej linii.
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 30.dp)) {
+                    if (spec.isPlain) {
+                        BottleGlyphCanvas(fill = (spec.ml / 750f).coerceIn(0.15f, 1f), modifier = Modifier.width(16.dp).height(28.dp))
+                    } else {
+                        // Przycisk z przypisanym napojem: emoji zamiast butelki i podświetlone tło, jak na widgecie.
+                        Text(spec.drink!!.emoji, fontSize = 20.sp)
+                    }
+                }
+                Text("${spec.ml}", color = KropiColors.foreground, fontSize = if (compact) 10.sp else 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
         val undoSource = remember { MutableInteractionSource() }
+        val undoDescription = stringResource(R.string.a11y_undo)
         Box(
             modifier = Modifier
-                .width(36.dp)
-                .height(if (compact) 56.dp else 64.dp)
+                .width(if (compact) 36.dp else 44.dp)
+                .fillMaxHeight()
+                .heightIn(min = minHeight)
                 .pressScale(undoSource)
                 .clip(RoundedCornerShape(16.dp))
                 .background(KropiColors.secondary)
-                .clickable(interactionSource = undoSource, indication = LocalIndication.current) { onUndo() },
+                .clickable(interactionSource = undoSource, indication = LocalIndication.current, role = Role.Button) { onUndo() }
+                .semantics { contentDescription = undoDescription },
             contentAlignment = Alignment.Center,
         ) {
             Text("↺", color = KropiColors.mutedForeground, fontSize = 18.sp)

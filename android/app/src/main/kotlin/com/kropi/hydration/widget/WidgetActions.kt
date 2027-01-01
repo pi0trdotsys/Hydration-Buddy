@@ -30,27 +30,15 @@ class AddWaterAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val ml = parameters[MlKey] ?: return
         val repository = HydrationRepository(context)
-        val fixed = parameters[DrinkKey]
-        if (fixed != null) {
-            // Przycisk z przypisanym napojem („kawa 200") zapisuje dokładnie to, nie rusza wyboru na pasku.
-            WidgetPour.pourAdd(context, ml, Drink.of(fixed), repository)
-        } else {
-            // Wybrany na widgecie napój obowiązuje na jedno dolanie; potem znów woda,
-            // żeby późniejsze „250" nie zapisało się przypadkiem jako kawa.
-            val drink = repository.widgetDrink()
-            if (drink != Drink.WATER) repository.setWidgetDrink(Drink.WATER)
-            WidgetPour.pourAdd(context, ml, drink, repository)
-        }
+        val drink = repository.takeDrinkFor(parameters[DrinkKey]?.let { Drink.of(it) })
+        WidgetPour.pourAdd(context, ml, drink, repository)
         refreshWidgets(context)
     }
 }
 
 class SetDrinkAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val picked = Drink.of(parameters[DrinkKey])
-        val repository = HydrationRepository(context)
-        // Drugie dotknięcie wybranego napoju cofa wybór do wody.
-        repository.setWidgetDrink(if (repository.widgetDrink() == picked) Drink.WATER else picked)
+        HydrationRepository(context).toggleWidgetDrink(Drink.of(parameters[DrinkKey]))
         refreshWidgets(context)
     }
 }

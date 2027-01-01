@@ -84,7 +84,7 @@
     <string name="history_vs_poprzednie_dni">vs previous 30 days</string>
     <string name="history_w_tym_miesiacu_nie_ma">No entries this month yet.</string>
     <string name="history_za_malo_danych_na_wnioski">Not enough data for conclusions yet — comparisons and patterns will show up after a few days of entries.</string>
-    <string name="home_brak_wpisow_kliknij_butelke_w">No entries yet. Tap a bottle in the widget.</string>
+    <string name="home_brak_wpisow_kliknij_butelke_w">No entries yet. Tap one of the buttons above or add an entry.</string>
     <string name="home_cel">Goal</string>
     <string name="home_ciekawostka">Did you know</string>
     <string name="home_dodaj_wpis">＋ Add entry</string>
@@ -148,7 +148,7 @@
     <string name="settings_cel_dzienny_aktywne_godziny_i">Daily goal, active hours and water reminders.</string>
     <string name="settings_cel_ml">Goal: %1$s ml</string>
     <string name="settings_cisza_podczas_spotkan">Quiet during meetings</string>
-    <string name="settings_cztery_przyciski_dolewania_na_widgecie">Four pour buttons — in the widget, in the preview and on the home screen.</string>
+    <string name="settings_cztery_przyciski_dolewania_na_widgecie">The default four pour buttons — in the widget and on the home screen. Once you save buttons of your own in the widget settings, those are shown in both places.</string>
     <string name="settings_dotknij_aby_zezwolic">Tap to allow</string>
     <string name="settings_dzienny_cel_ml">Daily goal: %1$s ml</string>
     <string name="settings_fancy_powiadomienie_gdy_dawno_nie">A fancy notification when you haven\'t had water for a while</string>
@@ -471,7 +471,7 @@
     <string name="widget_week_name">Weekly</string>
     <string name="widget_week_desc">The week at a glance and your streak (4×2).</string>
     <string name="widget_saved_title">Saved setup</string>
-    <string name="widget_saved_sub">Your bottles and style survive removing a widget — a new widget starts from them.</string>
+    <string name="widget_saved_sub">Your bottles and style survive removing a widget — a new widget starts from them, and the home screen in the app shows the same buttons.</string>
     <string name="widget_saved_none">Nothing yet — the first widget uses the default bottles from Settings (%1$s ml). Once you set your own, Kropi remembers them.</string>
     <string name="widget_saved_forget">Forget the saved setup</string>
     <string name="widget_preview_title">Preview</string>
@@ -510,6 +510,8 @@
     <string name="home_swipe_delete">Delete</string>
     <string name="home_title_done">Goal reached!</string>
     <string name="home_title_morning">Good morning!</string>
+    <string name="home_of_goal">of %1$s</string>
+    <string name="snackbar_undone">Undone %1$s</string>
     <plurals name="n_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>

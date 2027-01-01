@@ -84,7 +84,7 @@
     <string name="history_vs_poprzednie_dni">vs poprzednie 30 dni</string>
     <string name="history_w_tym_miesiacu_nie_ma">W tym miesiącu nie ma jeszcze zapisów.</string>
     <string name="history_za_malo_danych_na_wnioski">Za mało danych na wnioski — po kilku dniach zapisów pojawią się tu porównania i wzorce.</string>
-    <string name="home_brak_wpisow_kliknij_butelke_w">Brak wpisów. Kliknij butelkę w widgecie.</string>
+    <string name="home_brak_wpisow_kliknij_butelke_w">Brak wpisów. Dotknij jednego z przycisków powyżej albo dodaj wpis.</string>
     <string name="home_cel">Cel</string>
     <string name="home_ciekawostka">Ciekawostka</string>
     <string name="home_dodaj_wpis">＋ Dodaj wpis</string>
@@ -148,7 +148,7 @@
     <string name="settings_cel_dzienny_aktywne_godziny_i">Cel dzienny, aktywne godziny i przypomnienia o piciu wody.</string>
     <string name="settings_cel_ml">Cel: %1$s ml</string>
     <string name="settings_cisza_podczas_spotkan">Cisza podczas spotkań</string>
-    <string name="settings_cztery_przyciski_dolewania_na_widgecie">Cztery przyciski dolewania — na widgecie, w podglądzie i na ekranie głównym.</string>
+    <string name="settings_cztery_przyciski_dolewania_na_widgecie">Cztery domyślne przyciski dolewania — na widgecie i na ekranie głównym. Gdy zapiszesz własne w ustawieniach widgetu, w obu miejscach zobaczysz właśnie je.</string>
     <string name="settings_dotknij_aby_zezwolic">Dotknij, aby zezwolić</string>
     <string name="settings_dzienny_cel_ml">Dzienny cel: %1$s ml</string>
     <string name="settings_fancy_powiadomienie_gdy_dawno_nie">Fancy powiadomienie, gdy dawno nie piłeś/aś wody</string>
@@ -471,7 +471,7 @@
     <string name="widget_week_name">Tygodniowy</string>
     <string name="widget_week_desc">Tydzień jednym rzutem oka i seria (4×2).</string>
     <string name="widget_saved_title">Zapamiętane ustawienia</string>
-    <string name="widget_saved_sub">Twoje kubki i styl przetrwają usunięcie widgetu — nowy widget zacznie od nich.</string>
+    <string name="widget_saved_sub">Twoje kubki i styl przetrwają usunięcie widgetu — nowy widget zacznie od nich, a ekran główny aplikacji pokazuje te same przyciski.</string>
     <string name="widget_saved_none">Jeszcze nic — pierwszy widget użyje domyślnych kubków z Ustawień (%1$s ml). Gdy ustawisz własne, Kropi je zapamięta.</string>
     <string name="widget_saved_forget">Zapomnij zapamiętane</string>
     <string name="widget_preview_title">Podgląd</string>
@@ -510,6 +510,8 @@
     <string name="home_swipe_delete">Usuń</string>
     <string name="home_title_done">Cel zrobiony!</string>
     <string name="home_title_morning">Dzień dobry!</string>
+    <string name="home_of_goal">z %1$s</string>
+    <string name="snackbar_undone">Cofnięto %1$s</string>
     <plurals name="n_days">
         <item quantity="one">%d dzień</item>
         <item quantity="few">%d dni</item>
