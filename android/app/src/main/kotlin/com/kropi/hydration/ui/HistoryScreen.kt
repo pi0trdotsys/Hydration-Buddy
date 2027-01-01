@@ -128,6 +128,10 @@ fun HistoryScreen(
         }
 
         item { WeekHistoryChart(history, max) }
+        item { StreakCard(state) }
+
+        item { HistorySpacer(); SectionHeader(stringResource(R.string.home_section_rhythm), stringResource(R.string.home_section_rhythm_sub)) }
+        item { RegularityCard(state) }
 
         item { HistorySpacer(); SectionHeader(stringResource(R.string.history_section_calendar), stringResource(R.string.history_section_calendar_sub)) }
         item { MonthCard(state, onAddEntryOn, onEditIntake) }

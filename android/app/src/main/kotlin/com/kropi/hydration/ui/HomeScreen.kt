@@ -44,7 +44,6 @@ import com.kropi.hydration.data.HydrationState
 import com.kropi.hydration.data.Intake
 import com.kropi.hydration.data.detailText
 import com.kropi.hydration.data.plan
-import com.kropi.hydration.data.WeekDay
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -108,9 +107,7 @@ fun HomeScreen(
         item { GoalCard(state, onSetGoal, onOpenSettings) }
         item { Column(Modifier.enterOnShow("home-1", 1)) { CheckInCard(state, onCheckIn) } }
 
-        item { Column(Modifier.enterOnShow("home-2", 2)) { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_rhythm), stringResource(R.string.home_section_rhythm_sub)) } }
-        item { Column(Modifier.enterOnShow("home-3", 3)) { RegularityCard(state) } }
-        item { Column(Modifier.enterOnShow("home-4", 4)) { DrinkWarningsCard(state) } }
+        item { Column(Modifier.enterOnShow("home-2", 2)) { DrinkWarningsCard(state) } }
 
         item {
             SectionSpacer()
@@ -119,15 +116,7 @@ fun HomeScreen(
                 ChipButton(stringResource(R.string.home_dodaj_wpis), selected = true, onClick = onAddEntry)
             }
         }
-        item { Column(Modifier.enterOnShow("home-5", 5)) { IntakeTimeline(state, onEditIntake, onDeleteIntake, onAddEntry) } }
-
-        item { Column(Modifier.enterOnShow("home-6", 6)) { SectionSpacer(); SectionHeader(stringResource(R.string.home_tydzien)) } }
-        item { Column(Modifier.enterOnShow("home-7", 7)) { WeekBar(week = state.week, todayPct = state.progress.toFloat()) } }
-        item { Column(Modifier.enterOnShow("home-8", 8)) { StreakCard(state) } }
-
-        item { Column(Modifier.enterOnShow("home-9", 9)) { SectionSpacer(); SectionHeader(stringResource(R.string.home_section_today_note)) } }
-        item { Column(Modifier.enterOnShow("home-10", 10)) { TodayNotesCard(state) } }
-        item { Column(Modifier.enterOnShow("home-11", 11)) { MascotSection(state) } }
+        item { Column(Modifier.enterOnShow("home-3", 3)) { IntakeTimeline(state, onEditIntake, onDeleteIntake, onAddEntry) } }
     }
     ConfettiOverlay(burst)
     }
@@ -141,7 +130,7 @@ private fun SectionSpacer() {
 
 /** Dwie krótkie myśli na dziś w jednej karcie zamiast dwóch osobnych. */
 @Composable
-private fun TodayNotesCard(state: HydrationState) {
+internal fun TodayNotesCard(state: HydrationState) {
     SectionCard {
         Text(stringResource(R.string.home_self_care_na_dzis).uppercase(), color = KropiColors.aqua, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
         Text(state.selfCareAlt, color = KropiColors.mutedForeground, fontSize = 13.sp, lineHeight = 18.sp)
@@ -357,54 +346,7 @@ private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit)
 }
 
 @Composable
-fun WeekBar(week: List<WeekDay>, todayPct: Float) {
-    // Ostatni element tygodnia to dziś (liczone na żywo) - nie dokładamy drugiego dnia.
-    val days = week
-    Row(
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(KropiDims.cardRadius))
-            .background(KropiColors.card)
-            .padding(KropiDims.cardPadding),
-    ) {
-        days.forEachIndexed { index, d ->
-            val isToday = index == days.lastIndex
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.weight(1f),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(72.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(KropiColors.secondary),
-                    contentAlignment = Alignment.BottomCenter,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height((d.pct.coerceAtLeast(0.06f) * 72).dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (d.pct >= 1f) KropiColors.aqua else KropiColors.aqua.copy(alpha = 0.5f)),
-                    )
-                }
-                Text(
-                    d.day,
-                    color = if (isToday) KropiColors.aqua else KropiColors.mutedForeground,
-                    fontSize = 11.sp,
-                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MascotSection(state: HydrationState) {
+internal fun MascotSection(state: HydrationState) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -444,7 +386,7 @@ private fun MascotSection(state: HydrationState) {
  * ktoś wlał w siebie za dużo naraz — ostrzeżenie. Suma dnia nie mówi, czy piło się równo.
  */
 @Composable
-private fun RegularityCard(state: HydrationState) {
+internal fun RegularityCard(state: HydrationState) {
     val now = java.time.LocalTime.now()
     val nowMinute = now.hour * 60 + now.minute
     val s = state.settings

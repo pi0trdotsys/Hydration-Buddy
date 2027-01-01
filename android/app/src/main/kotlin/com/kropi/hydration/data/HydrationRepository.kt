@@ -214,9 +214,6 @@ data class HydrationState(
         }
     }
 
-    val week: List<WeekDay>
-        get() = lastDays(7).map { WeekDay(dayInitials(it.date), it.pct) }
-
     val history: List<HistoryDay>
         get() = lastDays(7).map { record ->
             HistoryDay(

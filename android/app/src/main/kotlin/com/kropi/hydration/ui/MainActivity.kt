@@ -370,7 +370,7 @@ class MainActivity : ComponentActivity() {
                                     onEditIntake = { intake -> editor = EditorTarget(intake, null) },
                                     listState = listStates.getValue(Tab.HISTORY),
                                 )
-                                Tab.INSIGHTS -> InsightsScreen(listState = listStates.getValue(Tab.INSIGHTS))
+                                Tab.INSIGHTS -> InsightsScreen(state = current, listState = listStates.getValue(Tab.INSIGHTS))
                                 Tab.SETTINGS -> SettingsScreen(
                                     initial = current.settings,
                                     onSave = { settings ->

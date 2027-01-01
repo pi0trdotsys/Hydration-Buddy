@@ -42,6 +42,8 @@ private val DAYPART_LABEL = mapOf(
  */
 @Composable
 fun InsightsScreen(
+    /** Bieżący dzień: myśl, ciekawostka i komentarz Kropi na górze; null = sama baza treści. */
+    state: com.kropi.hydration.data.HydrationState? = null,
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     LazyColumn(
@@ -56,6 +58,12 @@ fun InsightsScreen(
                 subtitle = stringResource(R.string.insights_wszystkie_komunikaty_ktore_aplikacja_losuje),
                 modifier = Modifier.padding(bottom = 4.dp),
             )
+        }
+
+        if (state != null) {
+            item { SectionHeader(stringResource(R.string.home_section_today_note)) }
+            item { MascotSection(state) }
+            item { TodayNotesCard(state) }
         }
 
         item {
