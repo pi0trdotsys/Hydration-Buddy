@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.20.0](https://github.com/pi0trdotsys/Hydration-Buddy/compare/v1.19.1...v1.20.0) (2027-01-01)
+
+
+### Features
+
+* a calmer Kropi while you are only slightly behind ([dca9e95](https://github.com/pi0trdotsys/Hydration-Buddy/commit/dca9e953aa5dea09928454594c550c7574d04cd1))
+* a clearer home screen and a light theme ([0e5dc91](https://github.com/pi0trdotsys/Hydration-Buddy/commit/0e5dc914aa54e52ad33aa4ba825d4cf26e963984))
+* a light theme for the app ([acc02ec](https://github.com/pi0trdotsys/Hydration-Buddy/commit/acc02eca57bf28cbaac50923a3de075f60e42534))
+* a shorter home screen ([75eaf2e](https://github.com/pi0trdotsys/Hydration-Buddy/commit/75eaf2e6456ce833032155af4ef3e10562528ec1))
+* change the drink buttons in the app, together with the widget ([08528ed](https://github.com/pi0trdotsys/Hydration-Buddy/commit/08528ed1a84146969d8355ad2d08f23c661d9e33))
+* one clear next step, with a button that logs the planned portion ([558715b](https://github.com/pi0trdotsys/Hydration-Buddy/commit/558715b997a09bde88c08e62663052a7e9887ff2))
+* tapping the day chart in the app opens today's entries ([ca44fd3](https://github.com/pi0trdotsys/Hydration-Buddy/commit/ca44fd3ee470d82b1cb9d772616278c062cecc96))
+* the home screen logs drinks with the same buttons as the widget ([72a9eee](https://github.com/pi0trdotsys/Hydration-Buddy/commit/72a9eee86333516c2c50dd64a0a33f702b7d52a7))
+* the home screen logs drinks with the same buttons as the widget ([0d0774f](https://github.com/pi0trdotsys/Hydration-Buddy/commit/0d0774ffe867064e2f0e6b085de165735880d60b))
+* the picked drink is named under the drink row ([63f6f74](https://github.com/pi0trdotsys/Hydration-Buddy/commit/63f6f74ebb4423aedcb6880ef3ec072ee880210b))
+
+
+### Bug Fixes
+
+* amounts on the day chart no longer overlap ([bb687d6](https://github.com/pi0trdotsys/Hydration-Buddy/commit/bb687d6aaca21f055359232faa9bb99851dc2988))
+* do not rush the next portion right after a lot at once ([b5f59ca](https://github.com/pi0trdotsys/Hydration-Buddy/commit/b5f59cacce628498d114dfaacd833c84cf214f18))
+* the plan field shows how much is missing, not the planned total ([66992d2](https://github.com/pi0trdotsys/Hydration-Buddy/commit/66992d2ad1a6d56056307ecc04b219ca8d12c628))
+
 ## [1.19.1](https://github.com/pi0trdotsys/Hydration-Buddy/compare/v1.19.0...v1.19.1) (2026-12-25)
 
 
