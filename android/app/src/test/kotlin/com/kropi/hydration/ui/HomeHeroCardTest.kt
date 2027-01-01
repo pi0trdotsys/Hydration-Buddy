@@ -6,7 +6,10 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kropi.hydration.data.ButtonSpec
 import com.kropi.hydration.data.Drink
@@ -29,6 +32,8 @@ class HomeHeroCardTest {
     private val slots = listOf(ButtonSpec(Drink.COFFEE, 200), ButtonSpec(Drink.TEA, 250), ButtonSpec(null, 300), ButtonSpec(null, 500))
     private val added = mutableListOf<ButtonSpec>()
     private val picked = mutableListOf<Drink>()
+    private var dayOpened = 0
+    private val edited = mutableListOf<Int>()
 
     private fun show(drink: Drink = Drink.WATER) {
         val state = HydrationState(
@@ -36,7 +41,7 @@ class HomeHeroCardTest {
             widgetDrink = drink, drinkMemory = mapOf(Drink.COFFEE to 180), buttons = slots,
         )
         rule.setContent {
-            MaterialTheme { HomeHeroCard(state, onAdd = { added += it }, onUndo = {}, onPoke = {}, onPickDrink = { picked += it }, onAddEntry = {}) }
+            MaterialTheme { HomeHeroCard(state, onAdd = { added += it }, onUndo = {}, onPoke = {}, onPickDrink = { picked += it }, onAddEntry = {}, onOpenDay = { dayOpened++ }, onEditButtons = { edited += it }) }
         }
     }
 
@@ -54,8 +59,33 @@ class HomeHeroCardTest {
     fun theDrinkBarMarksTheSelectionSharedWithTheWidget() {
         show(Drink.COFFEE)
         rule.onNodeWithContentDescription("Pick drink: Coffee").assertIsSelected()
+        rule.onNodeWithText("Coffee: for the next bottle", substring = true).assertExists()
         rule.onNodeWithContentDescription("Pick drink: Juice").performClick()
         assertEquals(listOf(Drink.JUICE), picked)
+    }
+
+    @Test
+    fun tappingTheChartOpensTodaysEntries() {
+        show()
+        rule.onNodeWithContentDescription("Today's entries").performClick()
+        assertEquals(1, dayOpened)
+    }
+
+    @Test
+    fun holdingAButtonEditsItWithoutLoggingAnything() {
+        show()
+        rule.onNodeWithContentDescription("Tea 250 ml").performTouchInput { longClick() }
+        assertEquals(listOf(1), edited)
+        assertTrue(added.isEmpty())
+    }
+
+    @Test
+    fun theEditorChangesOnlyTheChosenButton() {
+        var saved: List<ButtonSpec>? = null
+        rule.setContent { MaterialTheme { ButtonsEditor(slots, 2, onSave = { saved = it }, onDismiss = {}) } }
+        rule.onNodeWithText("400").performScrollTo().performClick()
+        rule.onNodeWithText("Save").performClick()
+        assertEquals(slots.toMutableList().also { it[2] = ButtonSpec(null, 400) }, saved)
     }
 
     @Test

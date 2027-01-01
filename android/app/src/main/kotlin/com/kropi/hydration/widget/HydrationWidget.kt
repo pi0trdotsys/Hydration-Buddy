@@ -166,7 +166,7 @@ private fun HydrationWidgetContent(state: HydrationState, config: WidgetConfig) 
 private fun TinyContent(state: HydrationState) {
     val pct = (state.progress * 100).toInt()
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        RingWithMascot(progress = state.progress.toFloat(), level = state.level, ringSize = 84.dp, mascotSize = 38.dp, behind = state.isBehindSchedule && state.remaining > 0)
+        RingWithMascot(progress = state.progress.toFloat(), level = state.mascotLevel, ringSize = 84.dp, mascotSize = 38.dp, behind = state.isFarBehind)
         Spacer(GlanceModifier.height(2.dp))
         Text("$pct%", style = TextStyle(color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold))
         Text("${state.total} / ${state.goal} ml", style = TextStyle(color = Muted, fontSize = 9.sp))
@@ -181,7 +181,7 @@ private fun TinyContent(state: HydrationState) {
 @androidx.compose.runtime.Composable
 private fun BarContent(state: HydrationState, config: WidgetConfig) {
     val plan = state.plan()
-    val behind = state.isBehindSchedule && state.remaining > 0
+    val behind = state.isFarBehind
     val bottles = config.slots
     Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxSize()) {
         RingWithPercent(progress = state.progress.toFloat(), pct = (state.progress * 100).toInt(), ringSize = 46.dp, behind = behind)
@@ -197,7 +197,7 @@ private fun BarContent(state: HydrationState, config: WidgetConfig) {
                     PlanStatus.DONE -> str(R.string.w_goal_done)
                     else -> plan.next?.let { str(R.string.w_next_sip_short, it.ml, it.time.hhmm()) } ?: "—"
                 },
-                style = TextStyle(color = if (state.isBehindSchedule) Warn else Muted, fontSize = 9.sp),
+                style = TextStyle(color = if (state.isFarBehind) Warn else Muted, fontSize = 9.sp),
                 maxLines = 1,
             )
         }
@@ -290,7 +290,7 @@ private fun FullContent(state: HydrationState, config: WidgetConfig, width: Dp, 
 
 @androidx.compose.runtime.Composable
 private fun Header(state: HydrationState, plan: HydrationPlan, ringSize: Dp, titleSize: TextUnit, showMascot: Boolean) {
-    val behind = state.isBehindSchedule && state.remaining > 0 && plan.status != PlanStatus.AFTER_HOURS
+    val behind = state.isFarBehind && plan.status != PlanStatus.AFTER_HOURS
     Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
         RingWithPercent(progress = state.progress.toFloat(), pct = (state.progress * 100).toInt(), ringSize = ringSize, behind = behind)
         Spacer(GlanceModifier.width(12.dp))
@@ -308,17 +308,15 @@ private fun Header(state: HydrationState, plan: HydrationPlan, ringSize: Dp, tit
             Text(
                 when {
                     state.remaining <= 0 -> str(R.string.w_goal_reached)
-                    // Za planem widget przestaje być tylko tablicą wyników i mówi, co zrobić teraz.
-                    behind -> str(R.string.w_drink_now, formatMl(plan.portionMl))
                     else -> str(R.string.w_left, formatMl(state.remaining))
                 },
-                style = TextStyle(color = if (behind) Warn else Aqua, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = Aqua, fontSize = 11.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1,
             )
         }
         if (showMascot) {
             Spacer(GlanceModifier.width(8.dp))
-            MascotImage(level = state.level, sizeDp = ringSize - 14.dp)
+            MascotImage(level = state.mascotLevel, sizeDp = ringSize - 14.dp)
         }
     }
 }
@@ -328,7 +326,8 @@ private fun Header(state: HydrationState, plan: HydrationPlan, ringSize: Dp, tit
 private fun StatusRow(state: HydrationState, plan: HydrationPlan, rowWidth: Dp) {
     val next = plan.next
     // Pasek tylko, gdy jest co odliczać: cel niezrobiony i przed końcem okna picia.
-    val showBar = next != null && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
+    val due = state.isPortionDueNow && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
+    val showBar = !due && next != null && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
     val progress = if (showBar) {
         val now = LocalTime.now()
         NextSipCountdown.fraction(
@@ -345,8 +344,8 @@ private fun StatusRow(state: HydrationState, plan: HydrationPlan, rowWidth: Dp) 
     Row(modifier = GlanceModifier.fillMaxWidth().height(STATUS_HEIGHT)) {
         Pill(
             label = if (state.isBehindSchedule) str(R.string.w_behind_plan) else str(R.string.w_plan_now),
-            value = formatMl(state.targetSoFar),
-            accent = if (state.isBehindSchedule) Warn else Muted,
+            value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
+            accent = if (state.isFarBehind) Warn else Muted,
             modifier = GlanceModifier.defaultWeight(),
         )
         Spacer(GlanceModifier.width(6.dp))
@@ -354,11 +353,12 @@ private fun StatusRow(state: HydrationState, plan: HydrationPlan, rowWidth: Dp) 
             label = when (plan.status) {
                 PlanStatus.DONE -> str(R.string.w_today_caps)
                 PlanStatus.AFTER_HOURS -> str(R.string.w_after_hours_caps)
-                else -> str(R.string.w_next_caps)
+                // Za planem widget przestaje być tylko tablicą wyników i mówi, co zrobić teraz.
+                else -> if (due) str(R.string.w_now_caps) else str(R.string.w_next_caps)
             },
             value = when (plan.status) {
                 PlanStatus.DONE -> str(R.string.w_goal_done)
-                else -> plan.next?.let { str(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
+                else -> if (due) str(R.string.w_drink_amount, formatMl(plan.portionMl)) else plan.next?.let { str(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
             },
             accent = Aqua,
             modifier = GlanceModifier.defaultWeight(),

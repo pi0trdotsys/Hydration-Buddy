@@ -31,7 +31,7 @@ import com.kropi.hydration.data.Streaks
 import com.kropi.hydration.data.formatMl
 import java.time.LocalTime
 
-private val WARN = Color(0xFFFF8A65)
+private val WARN get() = KropiColors.warn
 
 /**
  * Jedno pytanie dziennie: jak wygląda mocz (albo czy chce Ci się pić). Od południa, bo poranny jest

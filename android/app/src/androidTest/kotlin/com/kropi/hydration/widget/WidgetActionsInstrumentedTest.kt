@@ -96,6 +96,20 @@ class WidgetActionsInstrumentedTest {
     }
 
     @Test
+    fun changingButtonsInTheAppChangesTheMatchingWidgetAndKeepsItsStyle() = runBlocking {
+        val kind = com.kropi.hydration.data.WidgetKind.HYDRATION
+        val style = com.kropi.hydration.data.WidgetStyle.KROPI_DARK
+        fun slots(vararg ml: Int) = ml.map { com.kropi.hydration.data.ButtonSpec(null, it) }
+        repo.saveWidgetConfig(80, com.kropi.hydration.data.WidgetConfig(slots(1000, 1100, 1200, 1300)), kind)
+        repo.saveWidgetConfig(81, com.kropi.hydration.data.WidgetConfig(slots(100, 200, 300, 400), style), kind)
+        val changed = listOf(com.kropi.hydration.data.ButtonSpec(Drink.COFFEE, 180)) + slots(200, 300, 400)
+        repo.saveHomeButtons(changed)
+        assertEquals(changed, repo.current().buttons)
+        assertEquals(com.kropi.hydration.data.WidgetConfig(changed, style), repo.widgetConfigOnce(81))
+        assertEquals(slots(1000, 1100, 1200, 1300), repo.widgetConfigOnce(80).slots)
+    }
+
+    @Test
     fun undoThenRestoreActionsRoundTrip() = runBlocking {
         AddWaterAction().onAction(context, widgetId, actionParametersOf(MlKey to 330))
         UndoWaterAction().onAction(context, widgetId, actionParametersOf())

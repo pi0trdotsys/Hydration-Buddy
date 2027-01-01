@@ -174,6 +174,22 @@ object WidgetGraphics {
     private data class Quad(val dx1: Float, val dy1: Float, val dx2: Float, val dy2: Float)
 }
 
+/** Podpisy objętości na wykresie: łyki tuż obok siebie dostają jedną wspólną sumę zamiast zlepku liczb. */
+object ChartLabels {
+    data class Label(val firstX: Float, val x: Float, val y: Float, val ml: Int)
+
+    /** [dots] w kolejności czasu. Odległość liczymy od pierwszego łyka grupy, żeby długi ciąg nie skleił całego dnia. */
+    fun group(dots: List<Label>, tooClose: Float): List<Label> = dots.fold(emptyList()) { groups, dot ->
+        val last = groups.lastOrNull()
+        if (last != null && dot.x - last.firstX < tooClose) groups.dropLast(1) + dot.copy(firstX = last.firstX, ml = last.ml + dot.ml)
+        else groups + dot
+    }
+
+    /** Środek podpisu odsunięty w lewo, gdy przecinałby go pionowy znacznik „teraz". */
+    fun avoidLine(center: Float, halfWidth: Float, lineX: Float, gap: Float): Float =
+        if (kotlin.math.abs(center - lineX) < halfWidth + gap) lineX - halfWidth - gap else center
+}
+
 /**
  * Wykres "ile i o której" — narastające nawodnienie w czasie.
  *
@@ -282,7 +298,7 @@ object IntakeChart {
 
         // --- schodki faktycznie wypitej wody ---
         val stepPath = Path()
-        val dots = ArrayList<FloatArray>()
+        val dots = ArrayList<ChartLabels.Label>()
         var cumulative = 0
         stepPath.moveTo(x(startMinute), y(0))
         for (intake in sorted) {
@@ -290,7 +306,7 @@ object IntakeChart {
             stepPath.lineTo(x(minute), y(cumulative))
             cumulative += intake.counted
             stepPath.lineTo(x(minute), y(cumulative))
-            dots.add(floatArrayOf(x(minute), y(cumulative), intake.ml.toFloat()))
+            dots.add(ChartLabels.Label(x(minute), x(minute), y(cumulative), intake.ml))
         }
         val edgeMinute = maxOf(nowMinutes, lastMinute ?: startMinute)
         stepPath.lineTo(x(edgeMinute), y(cumulative))
@@ -307,22 +323,22 @@ object IntakeChart {
         linePaint.apply { color = AQUA; strokeWidth = 2f * density * scale; strokeCap = Paint.Cap.ROUND }
         canvas.drawPath(stepPath, linePaint)
 
-        // --- kropka + objętość przy każdym łyku (etykiety kolidujące pomijamy) ---
+        // --- kropka przy każdym łyku, objętość przy łyku albo grupie bliskich łyków (resztę kolizji pomijamy) ---
         val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = AQUA }
         textPaint.apply { color = FOREGROUND; textSize = valueSize }
         var occupiedUntil = Float.NEGATIVE_INFINITY
-        for (dot in dots) {
-            canvas.drawCircle(dot[0], dot[1], 2.4f * density * scale, dotPaint)
-            val label = dot[2].toInt().toString()
+        val nowX = x(nowMinutes.coerceIn(startMinute, endMinute))
+        for (dot in dots) canvas.drawCircle(dot.x, dot.y, 2.4f * density * scale, dotPaint)
+        for (group in ChartLabels.group(dots, tooClose = 12f * density * scale)) {
+            val label = group.ml.toString()
             val halfWidth = textPaint.measureText(label) / 2f
-            val cx = clampLabel(dot[0], halfWidth)
+            val cx = clampLabel(ChartLabels.avoidLine(clampLabel(group.x, halfWidth), halfWidth, nowX, 3f * density), halfWidth)
             if (cx - halfWidth < occupiedUntil) continue
-            canvas.drawText(label, cx, (dot[1] - 5f * density).coerceAtLeast(valueSize), textPaint)
+            canvas.drawText(label, cx, (group.y - 5f * density).coerceAtLeast(valueSize), textPaint)
             occupiedUntil = cx + halfWidth + 4f * density
         }
 
         // --- znacznik "teraz" ---
-        val nowX = x(nowMinutes.coerceIn(startMinute, endMinute))
         linePaint.apply {
             color = FOREGROUND
             alpha = 110

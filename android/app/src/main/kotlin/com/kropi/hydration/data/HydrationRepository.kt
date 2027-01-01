@@ -98,6 +98,9 @@ data class DayRecord(val epochDay: Long, val ml: Int, val goal: Int) {
     val date: LocalDate get() = LocalDate.ofEpochDay(epochDay)
 }
 
+/** Ile szklanek zaległości to już „daleko za planem". */
+private const val FAR_BEHIND_GLASSES = 2
+
 data class HydrationState(
     val goal: Int,
     val intakes: List<Intake>,
@@ -159,6 +162,34 @@ data class HydrationState(
         return (goal * fraction).roundToInt()
     }
 
+    /** Ile brakuje do planu na tę porę (0, gdy jesteś na bieżąco albo przed planem). */
+    val planGapMl: Int get() = planGapAt(LocalTime.now())
+
+    fun planGapAt(time: LocalTime): Int = (targetSoFarAt(time) - total).coerceAtLeast(0)
+
+    /**
+     * Czy następną porcję wypić już teraz. Za planem tak, chyba że w ostatniej godzinie poszło już dużo naraz:
+     * wtedy poganianie przeczyłoby ostrzeżeniu z [Regularity], więc zostaje godzina z planu.
+     */
+    val isPortionDueNow: Boolean get() = isPortionDueAt(LocalTime.now())
+
+    fun isPortionDueAt(time: LocalTime): Boolean =
+        remaining > 0 && planGapAt(time) > settings.reminderGlassMl / 2 &&
+            Regularity.recentMl(intakes, time.hour * 60 + time.minute) <= Regularity.BURST_LIMIT_ML
+
+    /**
+     * Zaległość, przy której warto bić na alarm: pomarańcz i smutna mina. Mniejsza to zwykły rytm dnia
+     * (np. rano, zaraz po starcie okna picia), więc Kropi tylko spokojnie podpowiada następną porcję.
+     */
+    val isFarBehind: Boolean get() = isFarBehindAt(LocalTime.now())
+
+    fun isFarBehindAt(time: LocalTime): Boolean = remaining > 0 && planGapAt(time) >= settings.reminderGlassMl * FAR_BEHIND_GLASSES
+
+    /** Mina maskotki: smutna dopiero przy dużej zaległości, a nie przy samym małym procencie celu. */
+    val mascotLevel: Level get() = mascotLevelAt(LocalTime.now())
+
+    fun mascotLevelAt(time: LocalTime): Level = if (level == Level.LOW && !isFarBehindAt(time)) Level.MID else level
+
     val isBehindSchedule: Boolean get() = total < targetSoFar - settings.reminderGlassMl / 2
 
     private val seed: Int get() = intakes.size + Math.round(total / 100f)
@@ -192,9 +223,6 @@ data class HydrationState(
             }
         }
     }
-
-    val week: List<WeekDay>
-        get() = lastDays(7).map { WeekDay(dayInitials(it.date), it.pct) }
 
     val history: List<HistoryDay>
         get() = lastDays(7).map { record ->
@@ -318,22 +346,24 @@ private fun nudgeKey(kind: String) = stringPreferencesKey(NUDGE_PREFIX + kind)
 
 private const val LAST_ML_PREFIX = "last_ml_"
 private const val WIDGET_CONFIG_PREFIX = "widget_cfg_"
+private const val WIDGET_KIND_PREFIX = "widget_kind_"
 
 private fun lastMlKey(drink: Drink) = intPreferencesKey(LAST_ML_PREFIX + drink.name)
 private fun widgetConfigKey(appWidgetId: Int) = stringPreferencesKey(WIDGET_CONFIG_PREFIX + appWidgetId)
-private fun widgetKindKey(appWidgetId: Int) = stringPreferencesKey("widget_kind_$appWidgetId")
+private fun widgetKindKey(appWidgetId: Int) = stringPreferencesKey(WIDGET_KIND_PREFIX + appWidgetId)
 private fun widgetTemplateKey(kind: WidgetKind) = stringPreferencesKey("widget_tpl_${kind.key}")
 private val WIDGET_KNOWN = stringPreferencesKey("widget_known_ids")
 
+/** Główne widgety na ekranie telefonu i ich własne konfiguracje (null = widget bez własnej). */
+private fun mainWidgets(prefs: Preferences): Map<Int, String?> = prefs.asMap().entries
+    .filter { (key, value) -> key.name.startsWith(WIDGET_KIND_PREFIX) && value == WidgetKind.HYDRATION.key }
+    .mapNotNull { (key, _) -> key.name.removePrefix(WIDGET_KIND_PREFIX).toIntOrNull() }
+    .associateWith { id -> prefs[widgetConfigKey(id)] }
+
 /** Przyciski dla ekranu głównego aplikacji, wzięte z ustawień głównego widgetu (patrz [HomeButtons.resolve]). */
 private fun readHomeButtons(prefs: Preferences, bottlesMl: List<Int>): List<ButtonSpec> {
-    val kindPrefix = "widget_kind_"
-    val onWidgets = prefs.asMap().entries
-        .filter { (key, value) -> key.name.startsWith(kindPrefix) && value == WidgetKind.HYDRATION.key }
-        .mapNotNull { (key, _) -> key.name.removePrefix(kindPrefix).toIntOrNull() }
-        .mapNotNull { id -> prefs[widgetConfigKey(id)]?.let { id to it } }
-        .toMap()
-    return HomeButtons.resolve(prefs[widgetTemplateKey(WidgetKind.HYDRATION)], onWidgets, bottlesMl)
+    val configured = mainWidgets(prefs).mapNotNull { (id, raw) -> raw?.let { id to it } }.toMap()
+    return HomeButtons.resolve(prefs[widgetTemplateKey(WidgetKind.HYDRATION)], configured, bottlesMl)
 }
 
 private fun readDrinkMemory(prefs: Preferences): Map<Drink, Int> =
@@ -840,6 +870,24 @@ class HydrationRepository(private val context: Context) {
                 it[widgetKindKey(appWidgetId)] = k.key
                 it[widgetTemplateKey(k)] = config.encode()
             }
+        }
+    }
+
+    /**
+     * Zapisuje przyciski zmienione w aplikacji: jako zestaw głównego widgetu (styl kolorów bez zmian) i w widgetach,
+     * które pokazywały dotąd to samo co aplikacja.
+     */
+    suspend fun saveHomeButtons(slots: List<ButtonSpec>) {
+        context.hydrationStore.edit { prefs ->
+            val bottles = readSettings(prefs).bottlesMl
+            val widgets = mainWidgets(prefs)
+            val shown = readHomeButtons(prefs, bottles)
+            val templateKey = widgetTemplateKey(WidgetKind.HYDRATION)
+            val styleSource = prefs[templateKey] ?: widgets.filterValues { it != null }.maxByOrNull { it.key }?.value
+            HomeButtons.inSync(widgets, shown, bottles).forEach { id ->
+                prefs[widgetConfigKey(id)] = WidgetConfig.decode(widgets[id], bottles).copy(slots = slots).encode()
+            }
+            prefs[templateKey] = WidgetConfig.decode(styleSource, bottles).copy(slots = slots).encode()
         }
     }
 

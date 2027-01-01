@@ -77,6 +77,13 @@ object HomeButtons {
         val raw = template ?: onWidgets.maxByOrNull { it.key }?.value
         return WidgetConfig.decode(raw, bottlesMl).slots
     }
+
+    /**
+     * Które główne widgety zmienić razem z aplikacją: te, które pokazywały dotąd to samo co ona. Widget z innym,
+     * celowo ustawionym zestawem (np. drugi, tylko z kawą) zostaje przy swoim. [onWidgets] = null: bez własnej konfiguracji.
+     */
+    fun inSync(onWidgets: Map<Int, String?>, shown: List<ButtonSpec>, bottlesMl: List<Int>): Set<Int> =
+        onWidgets.filterValues { WidgetConfig.decode(it, bottlesMl).slots == shown }.keys
 }
 
 /**

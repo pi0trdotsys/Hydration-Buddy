@@ -28,6 +28,15 @@ class HomeButtonsTest {
     }
 
     @Test
+    fun onlyWidgetsThatMatchedTheAppFollowItsChange() {
+        val shown = HomeButtons.resolve(saved, emptyMap(), bottles)
+        val sameButOtherStyle = saved.replace("KROPI", "MATERIAL_YOU")
+        assertEquals(setOf(1, 2), HomeButtons.inSync(mapOf(1 to saved, 2 to sameButOtherStyle, 3 to older, 4 to null), shown, bottles))
+        // Widget bez własnej konfiguracji pokazuje domyślne butelki, więc idzie za aplikacją, gdy ona też je pokazuje.
+        assertEquals(setOf(4), HomeButtons.inSync(mapOf(3 to older, 4 to null), bottles.map { ButtonSpec(null, it) }, bottles))
+    }
+
+    @Test
     fun aDamagedSetupFallsBackToTheDefaultBottles() {
         assertEquals(bottles, HomeButtons.resolve("KROPI|???", emptyMap(), bottles).map { it.ml })
     }

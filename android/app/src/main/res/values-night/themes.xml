@@ -1,0 +1,9 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Kropi" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#020F19</item>
+        <item name="android:navigationBarColor">#020F19</item>
+        <item name="android:windowBackground">#020F19</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+</resources>

@@ -128,6 +128,10 @@ fun HistoryScreen(
         }
 
         item { WeekHistoryChart(history, max) }
+        item { StreakCard(state) }
+
+        item { HistorySpacer(); SectionHeader(stringResource(R.string.home_section_rhythm), stringResource(R.string.home_section_rhythm_sub)) }
+        item { RegularityCard(state) }
 
         item { HistorySpacer(); SectionHeader(stringResource(R.string.history_section_calendar), stringResource(R.string.history_section_calendar_sub)) }
         item { MonthCard(state, onAddEntryOn, onEditIntake) }
@@ -210,7 +214,7 @@ fun HistoryScreen(
         item {
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MascotCanvas(level = state.level, modifier = Modifier.size(56.dp))
+                    MascotCanvas(level = state.mascotLevel, modifier = Modifier.size(56.dp))
                     Text(
                         "${state.mascotLine} ${state.dayNote}",
                         color = KropiColors.mutedForeground,
@@ -660,7 +664,7 @@ private fun TrendRow(label: String, value: String, deltaPct: Int?, deltaLabel: S
             val up = deltaPct >= 0
             Text(
                 "${if (up) "▲ +" else "▼ "}$deltaPct% $deltaLabel",
-                color = if (up) KropiColors.aqua else Color(0xFFFF8A65),
+                color = if (up) KropiColors.aqua else KropiColors.warn,
                 fontSize = 11.sp,
             )
         }

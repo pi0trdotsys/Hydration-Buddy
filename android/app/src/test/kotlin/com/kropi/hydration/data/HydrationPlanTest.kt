@@ -86,4 +86,29 @@ class HydrationPlanTest {
         assertEquals(0, plan.shortfallMl)
         assertTrue(plan.sips.sumOf { it.ml } >= plan.remainingMl)
     }
+
+    @Test
+    fun theGapIsWhatIsMissingToThePlanNotThePlannedTotal() {
+        // Połowa okna 8–22 to 15:00, więc plan na tę porę to połowa celu.
+        assertEquals(840, state(2500, 410).planGapAt(LocalTime.of(15, 0)))
+        assertEquals(0, state(2500, 1500).planGapAt(LocalTime.of(15, 0)))
+    }
+
+    @Test
+    fun aSmallGapKeepsTheMascotCalmAndABigOneDoesNot() {
+        val morning = state(2500, 0)
+        assertEquals(Level.LOW, morning.level)
+        assertEquals(Level.MID, morning.mascotLevelAt(LocalTime.of(9, 0)))
+        assertEquals(Level.LOW, morning.mascotLevelAt(LocalTime.of(15, 0)))
+        assertTrue(morning.isFarBehindAt(LocalTime.of(15, 0)))
+        assertEquals(Level.DONE, state(2500, 2500).mascotLevelAt(LocalTime.of(21, 0)))
+    }
+
+    @Test
+    fun afterALotAtOnceTheNextPortionIsNotRushed() {
+        assertTrue(state(2500, 1000).isPortionDueAt(LocalTime.of(15, 30)))
+        val late = state(2500, 1200).copy(intakes = listOf(Intake(1, 0, 20, 0, 1200, Drink.WATER, null, 1200)))
+        assertTrue(late.planGapAt(LocalTime.of(20, 30)) > 125)
+        assertEquals(false, late.isPortionDueAt(LocalTime.of(20, 30)))
+    }
 }

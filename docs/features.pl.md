@@ -35,12 +35,12 @@ Pierwsza porcja nigdy nie wypada później niż przy równym rozkładzie, żeby 
 | Tygodniowy | 4×2 | Siedem dni jako słupki, średnia i seria; dotknięcie otwiera historię |
 
 - **Wykres dnia.** Każdy schodek to jeden łyk podpisany objętością. Przerywana linia to plan, więc od razu widać, czy jesteś nad nią, czy pod nią.
-- **Dwa pola z planem.** Po lewej to, ile powinno być już wypite, na pomarańczowo, gdy jesteś za planem. Po prawej najbliższa porcja i jej godzina, z paskiem pokazującym, ile jeszcze można zwlekać.
+- **Dwa pola z planem.** Po lewej to, ile powinno być już wypite, a gdy jesteś za planem: ile do niego brakuje, na pomarańczowo od dwóch szklanek zaległości. Po prawej najbliższa porcja i jej godzina, z paskiem pokazującym, ile jeszcze można zwlekać, a za planem „teraz”. W aplikacji to przycisk, który od razu zapisuje tę porcję.
 - **Własne przyciski.** Przytrzymaj widget i wybierz **Konfiguruj**. Każdy z czterech przycisków może zapisywać inny napój i ilość, na przykład kawę 200 ml.
-- **Te same przyciski w aplikacji.** Ekran główny pokazuje przyciski głównego widgetu w tej samej kolejności i ten sam pasek napojów. Przy kilku widgetach liczy się ostatnio zapisany zestaw.
+- **Te same przyciski w aplikacji.** Ekran główny pokazuje przyciski głównego widgetu w tej samej kolejności i ten sam pasek napojów. Przy kilku widgetach liczy się ostatnio zapisany zestaw. Przytrzymaj przycisk albo wybierz **Zmień przyciski**, żeby go zmienić; widget z tym samym zestawem zmieni się razem z aplikacją.
 - **Inne napoje i wcześniejsze łyki.** Pasek pod przyciskami wybiera napój do najbliższego dolania. **＋ wpis** otwiera pełny edytor.
 - **Poprawki.** Strzałka cofa ostatni wpis i na 10 sekund zmienia się w przywracanie. Dotknięcie wykresu otwiera dzisiejsze wpisy.
-- **Kolory.** Własna paleta Kropi, jasna lub ciemna jak w systemie, ta sama paleta zawsze ciemna albo Material You z kolorów tapety (Android 12 lub nowszy).
+- **Kolory.** Własna paleta Kropi, jasna lub ciemna jak w systemie, ta sama paleta zawsze ciemna albo Material You z kolorów tapety (Android 12 lub nowszy). Aplikacja jest jasna lub ciemna jak telefon albo tak, jak wybierzesz w **Ustawienia > Wygląd**.
 - **Ustawienia, które zostają.** Przyciski i kolory zostają w Kropi po usunięciu widgetu i trafiają do kopii zapasowej. Następny widget tego samego rodzaju zaczyna od nich. **Zapomnij zapamiętane** w zakładce **Widget** je usuwa.
 
 Liczby i wykres płynnie dojeżdżają do nowej wartości, także po dolaniu z powiadomienia i z kafelka. O północy widget zaczyna od zera.

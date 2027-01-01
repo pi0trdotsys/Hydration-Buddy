@@ -24,7 +24,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -53,7 +52,10 @@ import kotlinx.coroutines.launch
 // calculator, reminders), all sharing one HydrationRepository-backed state
 // like the web's single useHydrationMock() instance.
 class MainActivity : ComponentActivity() {
-    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.kropi.hydration.AppLanguage.wrap(newBase))
+        com.kropi.hydration.AppTheme.applyTo(this)
+    }
 
     /** Zakładka z intentu przychodzącego, gdy aplikacja już działa (np. dotknięcie widgetu tygodniowego). */
     private var requestedTab by mutableStateOf<String?>(null)
@@ -108,7 +110,7 @@ class MainActivity : ComponentActivity() {
                 if (onboarding == false) askNotificationPermission()
             }
 
-            MaterialTheme {
+            KropiTheme {
                 val state by repo.state.collectAsState(initial = null)
                 val widgetTemplates by repo.widgetTemplates().collectAsState(initial = emptyMap())
                 val scope = rememberCoroutineScope()
@@ -197,6 +199,8 @@ class MainActivity : ComponentActivity() {
                 }
 
                 var editor by remember { mutableStateOf<EditorTarget?>(null) }
+                var editedButton by remember { mutableStateOf<Int?>(null) }
+                var dayListOpen by remember { mutableStateOf(false) }
                 // „Co nowego" po aktualizacji (opis wydania zapamiętany przy sprawdzaniu aktualizacji).
                 var whatsNew by remember { mutableStateOf<Pair<String, String>?>(null) }
                 LaunchedEffect(Unit) {
@@ -213,7 +217,7 @@ class MainActivity : ComponentActivity() {
                 val current = state
                 if (onboarding == null) {
                     androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize().background(KropiColors.background))
-                    return@MaterialTheme
+                    return@KropiTheme
                 }
                 if (onboarding == true && current != null) {
                     OnboardingScreen(
@@ -233,7 +237,7 @@ class MainActivity : ComponentActivity() {
                             onboarding = false
                         },
                     )
-                    return@MaterialTheme
+                    return@KropiTheme
                 }
                 whatsNew?.let { (version, notes) ->
                     if (onboarding == false) WhatsNewDialog(version, notes) { whatsNew = null }
@@ -256,9 +260,30 @@ class MainActivity : ComponentActivity() {
                             {
                                 deleteWithFeedback(old.id, old.ml)
                                 editor = null
+                                // Lista zasłoniłaby komunikat z „Przywróć".
+                                dayListOpen = false
                             }
                         },
                         onDismiss = { editor = null },
+                    )
+                }
+                editedButton?.let { index ->
+                    if (current != null) ButtonsEditorSheet(
+                        initial = current.buttons,
+                        startAt = index,
+                        onSave = { slots ->
+                            scope.launch { repo.saveHomeButtons(slots); updateAllWidgets(applicationContext) }
+                            editedButton = null
+                        },
+                        onDismiss = { editedButton = null },
+                    )
+                }
+                if (dayListOpen && editor == null && current != null) {
+                    DayEntriesSheet(
+                        state = current,
+                        onEdit = { editor = EditorTarget(it, null) },
+                        onAdd = { editor = EditorTarget(null, null) },
+                        onDismiss = { dayListOpen = false },
                     )
                 }
                 Scaffold(
@@ -324,6 +349,8 @@ class MainActivity : ComponentActivity() {
                                     onDeleteIntake = { id -> deleteWithFeedback(id, current.intakes.firstOrNull { it.id == id }?.ml ?: 0) },
                                     onOpenSettings = { tabIndex = Tab.SETTINGS.ordinal },
                                     onCheckIn = { feeling -> scope.launch { repo.answerCheckIn(feeling) } },
+                                    onEditButtons = { editedButton = it },
+                                    onOpenDay = { dayListOpen = true },
                                     onPickDrink = { drink -> scope.launch { repo.toggleWidgetDrink(drink); updateAllWidgets(applicationContext) } },
                                     listState = listStates.getValue(Tab.HOME),
                                 )
@@ -345,7 +372,7 @@ class MainActivity : ComponentActivity() {
                                     onEditIntake = { intake -> editor = EditorTarget(intake, null) },
                                     listState = listStates.getValue(Tab.HISTORY),
                                 )
-                                Tab.INSIGHTS -> InsightsScreen(listState = listStates.getValue(Tab.INSIGHTS))
+                                Tab.INSIGHTS -> InsightsScreen(state = current, listState = listStates.getValue(Tab.INSIGHTS))
                                 Tab.SETTINGS -> SettingsScreen(
                                     initial = current.settings,
                                     onSave = { settings ->

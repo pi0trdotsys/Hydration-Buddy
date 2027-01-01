@@ -12,6 +12,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +42,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -57,6 +59,7 @@ import com.kropi.hydration.data.PlanStatus
 import com.kropi.hydration.data.formatMl
 import com.kropi.hydration.data.hhmm
 import com.kropi.hydration.data.plan
+import com.kropi.hydration.widget.GraphicsPalette
 import com.kropi.hydration.widget.IntakeChart
 import java.time.LocalTime
 import com.kropi.hydration.data.Level
@@ -102,7 +105,7 @@ private fun SmallBody(state: HydrationState, onPoke: () -> Unit) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(84.dp)) {
             ProgressRingCanvas(progress = state.progress.toFloat(), modifier = Modifier.fillMaxSize())
             val mascotDescription = stringResource(R.string.a11y_mascot)
-            MascotCanvas(level = state.level, modifier = Modifier.size(38.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription })
+            MascotCanvas(level = state.mascotLevel, modifier = Modifier.size(38.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription })
         }
         Text("$pct%", color = KropiColors.foreground, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Text("${state.total} / ${state.goal} ml", color = KropiColors.mutedForeground, fontSize = 10.sp)
@@ -150,7 +153,7 @@ private fun MediumLargeBody(
             }
             if (large) {
                 val mascotDescription = stringResource(R.string.a11y_mascot)
-                MascotCanvas(level = state.level, modifier = Modifier.size(72.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription })
+                MascotCanvas(level = state.mascotLevel, modifier = Modifier.size(72.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription })
             }
         }
 
@@ -181,26 +184,34 @@ private fun MediumLargeBody(
 @Composable
 internal fun StatusPills(state: HydrationState, plan: HydrationPlan) {
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        PreviewPill(
-            label = if (state.isBehindSchedule) stringResource(R.string.preview_ponizej_planu) else stringResource(R.string.preview_plan_na_teraz),
-            value = formatMl(state.targetSoFar),
-            accent = if (state.isBehindSchedule) Color(0xFFFF8A65) else KropiColors.mutedForeground,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
+        PlanPill(state, Modifier.weight(1f).fillMaxHeight())
         PreviewPill(
             label = when (plan.status) {
                 PlanStatus.DONE -> stringResource(R.string.preview_dzis)
                 PlanStatus.AFTER_HOURS -> stringResource(R.string.preview_po_godzinach)
-                else -> stringResource(R.string.preview_nastepne)
+                // Za planem nie ma „następnej o 20:35" — ta porcja należy się teraz.
+                else -> if (state.isPortionDueNow) stringResource(R.string.w_now_caps) else stringResource(R.string.preview_nastepne)
             },
             value = when (plan.status) {
                 PlanStatus.DONE -> stringResource(R.string.preview_cel_zrobiony)
-                else -> plan.next?.let { stringResource(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
+                else -> if (state.isPortionDueNow) stringResource(R.string.w_drink_amount, formatMl(plan.portionMl)) else plan.next?.let { stringResource(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
             },
             accent = KropiColors.aqua,
             modifier = Modifier.weight(1f).fillMaxHeight(),
         )
     }
+}
+
+/** Ile brakuje do planu albo, gdy jesteś na bieżąco, ile plan przewiduje do tej pory. */
+@Composable
+internal fun PlanPill(state: HydrationState, modifier: Modifier) {
+    PreviewPill(
+        label = if (state.isBehindSchedule) stringResource(R.string.preview_ponizej_planu) else stringResource(R.string.preview_plan_na_teraz),
+        // Za planem liczy się to, ile brakuje, a nie suma, którą powinno się już mieć.
+        value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
+        accent = if (state.isFarBehind) KropiColors.warn else KropiColors.mutedForeground,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -257,10 +268,19 @@ internal fun describeButton(spec: ButtonSpec): String =
 
 /** Cztery przyciski dolewania w tej samej kolejności co na widgecie i cofnięcie na końcu rzędu. */
 @Composable
-fun BottleRow(compact: Boolean, slots: List<ButtonSpec>, onAdd: (ButtonSpec) -> Unit, onUndo: () -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+fun BottleRow(
+    compact: Boolean,
+    slots: List<ButtonSpec>,
+    onAdd: (ButtonSpec) -> Unit,
+    onUndo: () -> Unit,
+    /** Przytrzymanie przycisku (jego numer od 0); null = nie da się go tu zmienić. */
+    onEdit: ((Int) -> Unit)? = null,
+) {
     val minHeight = if (compact) 56.dp else 64.dp
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        slots.forEach { spec ->
+        val editLabel = stringResource(R.string.home_buttons_edit)
+        slots.forEachIndexed { index, spec ->
             val source = remember { MutableInteractionSource() }
             val description = describeButton(spec)
             Column(
@@ -271,7 +291,11 @@ fun BottleRow(compact: Boolean, slots: List<ButtonSpec>, onAdd: (ButtonSpec) -> 
                     .pressScale(source)
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (spec.isPlain) KropiColors.secondary else KropiColors.aqua.copy(alpha = 0.18f))
-                    .clickable(interactionSource = source, indication = LocalIndication.current, role = Role.Button) { onAdd(spec) }
+                    .combinedClickable(
+                        interactionSource = source, indication = LocalIndication.current, role = Role.Button,
+                        onLongClickLabel = if (onEdit != null) editLabel else null,
+                        onLongClick = onEdit?.let { edit -> { edit(index) } },
+                    ) { onAdd(spec) }
                     .semantics { contentDescription = description }
                     .padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -317,6 +341,7 @@ fun BottleRow(compact: Boolean, slots: List<ButtonSpec>, onAdd: (ButtonSpec) -> 
 @Composable
 fun IntakeChartCanvas(state: HydrationState, modifier: Modifier = Modifier) {
     val now = LocalTime.now()
+    val palette = if (KropiColors.isDark) GraphicsPalette.DARK else GraphicsPalette.LIGHT.copy(accent = KropiColors.aqua.toArgb())
     Canvas(modifier = modifier) {
         drawIntoCanvas { canvas ->
             IntakeChart.draw(
@@ -329,6 +354,7 @@ fun IntakeChartCanvas(state: HydrationState, modifier: Modifier = Modifier) {
                 startHour = state.settings.activeStartHour,
                 endHour = state.settings.activeEndHour,
                 nowMinutes = now.hour * 60 + now.minute,
+                palette = palette,
             )
         }
     }
@@ -407,7 +433,8 @@ fun MascotCanvas(level: Level, modifier: Modifier = Modifier) {
         drawPath(
             body,
             brush = Brush.linearGradient(
-                listOf(KropiColors.aqua, KropiColors.aquaDeep),
+                // W jasnym motywie akcent jest przyciemniony dla czytelności tekstu; maskotka zostaje żywa jak na widgecie.
+                listOf(if (KropiColors.isDark) KropiColors.aqua else Color(GraphicsPalette.LIGHT.accent), KropiColors.aquaDeep),
                 start = px(0f, -48f),
                 end = px(0f, 56f),
             ),

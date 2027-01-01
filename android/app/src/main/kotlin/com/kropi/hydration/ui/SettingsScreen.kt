@@ -104,6 +104,7 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.settings_section_app), stringResource(R.string.settings_section_app_sub))
         }
         item { LanguageCard() }
+        item { ThemeCard() }
         item { BackgroundRestrictionsCard() }
         item { HealthConnectCard(initial) }
         item { NfcTagCard() }
@@ -118,7 +119,7 @@ fun SettingsScreen(
 }
 
 /** Miejsce karty Aktualizacje na liście w [SettingsScreen]; pilnuje go UpdateFromNotificationTest. */
-private const val UPDATE_CARD_INDEX = 7
+private const val UPDATE_CARD_INDEX = 8
 
 private const val PRIVACY_URL = "https://github.com/pi0trdotsys/Hydration-Buddy/blob/main/docs/PRIVACY.md"
 
