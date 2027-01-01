@@ -308,11 +308,9 @@ private fun Header(state: HydrationState, plan: HydrationPlan, ringSize: Dp, tit
             Text(
                 when {
                     state.remaining <= 0 -> str(R.string.w_goal_reached)
-                    // Za planem widget przestaje być tylko tablicą wyników i mówi, co zrobić teraz.
-                    behind -> str(R.string.w_drink_now, formatMl(plan.portionMl))
                     else -> str(R.string.w_left, formatMl(state.remaining))
                 },
-                style = TextStyle(color = if (behind) Warn else Aqua, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                style = TextStyle(color = Aqua, fontSize = 11.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1,
             )
         }
@@ -328,7 +326,8 @@ private fun Header(state: HydrationState, plan: HydrationPlan, ringSize: Dp, tit
 private fun StatusRow(state: HydrationState, plan: HydrationPlan, rowWidth: Dp) {
     val next = plan.next
     // Pasek tylko, gdy jest co odliczać: cel niezrobiony i przed końcem okna picia.
-    val showBar = next != null && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
+    val due = state.isBehindSchedule && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
+    val showBar = !due && next != null && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
     val progress = if (showBar) {
         val now = LocalTime.now()
         NextSipCountdown.fraction(
@@ -354,11 +353,12 @@ private fun StatusRow(state: HydrationState, plan: HydrationPlan, rowWidth: Dp) 
             label = when (plan.status) {
                 PlanStatus.DONE -> str(R.string.w_today_caps)
                 PlanStatus.AFTER_HOURS -> str(R.string.w_after_hours_caps)
-                else -> str(R.string.w_next_caps)
+                // Za planem widget przestaje być tylko tablicą wyników i mówi, co zrobić teraz.
+                else -> if (due) str(R.string.w_now_caps) else str(R.string.w_next_caps)
             },
             value = when (plan.status) {
                 PlanStatus.DONE -> str(R.string.w_goal_done)
-                else -> plan.next?.let { str(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
+                else -> if (due) str(R.string.w_drink_amount, formatMl(plan.portionMl)) else plan.next?.let { str(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
             },
             accent = Aqua,
             modifier = GlanceModifier.defaultWeight(),

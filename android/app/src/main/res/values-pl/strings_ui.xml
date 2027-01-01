@@ -251,7 +251,6 @@
     <string name="w_goal_done">Cel zrobiony 🎉</string>
     <string name="w_goal_reached">Cel osiągnięty 🎉</string>
     <string name="w_hydration_caps">NAWODNIENIE</string>
-    <string name="w_drink_now">Wypij teraz %1$s</string>
     <string name="w_left">Zostało %1$s</string>
     <string name="w_behind_plan">BRAKUJE DO PLANU</string>
     <string name="w_plan_now">PLAN DO TERAZ</string>
@@ -512,6 +511,10 @@
     <string name="home_title_morning">Dzień dobry!</string>
     <string name="home_of_goal">z %1$s</string>
     <string name="snackbar_undone">Cofnięto %1$s</string>
+    <string name="w_now_caps">TERAZ</string>
+    <string name="w_drink_amount">Wypij %1$s</string>
+    <string name="home_portion_now">najlepiej teraz</string>
+    <string name="home_portion_at">w planie na %1$s</string>
     <plurals name="n_days">
         <item quantity="one">%d dzień</item>
         <item quantity="few">%d dni</item>

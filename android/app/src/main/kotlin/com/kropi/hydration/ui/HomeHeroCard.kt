@@ -7,7 +7,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,9 +36,11 @@ import androidx.compose.ui.unit.sp
 import com.kropi.hydration.R
 import com.kropi.hydration.data.ButtonSpec
 import com.kropi.hydration.data.Drink
+import com.kropi.hydration.data.HydrationPlan
 import com.kropi.hydration.data.HydrationState
 import com.kropi.hydration.data.PlanStatus
 import com.kropi.hydration.data.formatMl
+import com.kropi.hydration.data.hhmm
 import com.kropi.hydration.data.plan
 
 /**
@@ -61,8 +65,8 @@ fun HomeHeroCard(
             .background(KropiColors.card)
             .padding(KropiDims.cardPadding),
     ) {
-        HeroProgress(state, behind = state.isBehindSchedule && state.remaining > 0 && plan.status != PlanStatus.AFTER_HOURS, portionMl = plan.portionMl, onPoke = onPoke)
-        StatusPills(state, plan)
+        HeroProgress(state, onPoke)
+        NextPortion(state, plan, onAdd)
         BottleRow(compact = false, slots = state.buttons, onAdd = onAdd, onUndo = onUndo)
         DrinkBar(selected = state.widgetDrink, onPick = onPickDrink)
         LogActions(state, onAdd, onAddEntry)
@@ -80,7 +84,7 @@ fun HomeHeroCard(
 }
 
 @Composable
-private fun HeroProgress(state: HydrationState, behind: Boolean, portionMl: Int, onPoke: () -> Unit) {
+private fun HeroProgress(state: HydrationState, onPoke: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(88.dp).pulseOnChange(state.total)) {
             ProgressRingCanvas(progress = state.progress.toFloat(), modifier = Modifier.fillMaxSize())
@@ -96,12 +100,8 @@ private fun HeroProgress(state: HydrationState, behind: Boolean, portionMl: Int,
             )
             Text(stringResource(R.string.home_of_goal, formatMl(state.goal)), color = KropiColors.mutedForeground, fontSize = 13.sp)
             Text(
-                when {
-                    state.remaining <= 0 -> stringResource(R.string.preview_cel_osiagniety)
-                    behind -> stringResource(R.string.w_drink_now, formatMl(portionMl))
-                    else -> stringResource(R.string.w_left, formatMl(state.remaining))
-                },
-                color = if (behind) Color(0xFFFF8A65) else KropiColors.aqua,
+                if (state.remaining <= 0) stringResource(R.string.preview_cel_osiagniety) else stringResource(R.string.w_left, formatMl(state.remaining)),
+                color = KropiColors.aqua,
                 fontSize = 13.sp, fontWeight = FontWeight.Medium,
             )
         }
@@ -110,6 +110,47 @@ private fun HeroProgress(state: HydrationState, behind: Boolean, portionMl: Int,
             level = state.level,
             modifier = Modifier.size(64.dp).clickable(role = Role.Button) { onPoke() }.semantics { contentDescription = mascotDescription },
         )
+    }
+}
+
+/**
+ * Plan w jednym miejscu: po lewej, ile brakuje do planu, po prawej najbliższa porcja jako przycisk, który od razu
+ * ją zapisuje. Po zrobieniu celu i po godzinach picia nie ma czego poganiać, więc zostają same pola.
+ */
+@Composable
+private fun NextPortion(state: HydrationState, plan: HydrationPlan, onAdd: (ButtonSpec) -> Unit) {
+    val next = plan.next
+    if (next == null || plan.status == PlanStatus.DONE || plan.status == PlanStatus.AFTER_HOURS) {
+        StatusPills(state, plan)
+        return
+    }
+    val source = remember { MutableInteractionSource() }
+    val description = stringResource(R.string.a11y_add_ml, next.ml)
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        PlanPill(state, Modifier.weight(1f).fillMaxHeight())
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .heightIn(min = 52.dp)
+                .pressScale(source)
+                .clip(RoundedCornerShape(14.dp))
+                .background(KropiColors.aqua)
+                .clickable(interactionSource = source, indication = LocalIndication.current, role = Role.Button) { onAdd(ButtonSpec(Drink.WATER, next.ml)) }
+                .semantics { contentDescription = description }
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+        ) {
+            Text(
+                stringResource(R.string.w_drink_amount, formatMl(next.ml)),
+                color = KropiColors.background, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            )
+            Text(
+                if (state.isBehindSchedule) stringResource(R.string.home_portion_now) else stringResource(R.string.home_portion_at, next.time.hhmm()),
+                color = KropiColors.background, fontSize = 11.sp, lineHeight = 14.sp, textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

@@ -181,27 +181,34 @@ private fun MediumLargeBody(
 @Composable
 internal fun StatusPills(state: HydrationState, plan: HydrationPlan) {
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        PreviewPill(
-            label = if (state.isBehindSchedule) stringResource(R.string.preview_ponizej_planu) else stringResource(R.string.preview_plan_na_teraz),
-            // Za planem liczy się to, ile brakuje, a nie suma, którą powinno się już mieć.
-            value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
-            accent = if (state.isBehindSchedule) Color(0xFFFF8A65) else KropiColors.mutedForeground,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
+        PlanPill(state, Modifier.weight(1f).fillMaxHeight())
         PreviewPill(
             label = when (plan.status) {
                 PlanStatus.DONE -> stringResource(R.string.preview_dzis)
                 PlanStatus.AFTER_HOURS -> stringResource(R.string.preview_po_godzinach)
-                else -> stringResource(R.string.preview_nastepne)
+                // Za planem nie ma „następnej o 20:35" — ta porcja należy się teraz.
+                else -> if (state.isBehindSchedule) stringResource(R.string.w_now_caps) else stringResource(R.string.preview_nastepne)
             },
             value = when (plan.status) {
                 PlanStatus.DONE -> stringResource(R.string.preview_cel_zrobiony)
-                else -> plan.next?.let { stringResource(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
+                else -> if (state.isBehindSchedule && plan.status != PlanStatus.AFTER_HOURS) stringResource(R.string.w_drink_amount, formatMl(plan.portionMl)) else plan.next?.let { stringResource(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
             },
             accent = KropiColors.aqua,
             modifier = Modifier.weight(1f).fillMaxHeight(),
         )
     }
+}
+
+/** Ile brakuje do planu albo, gdy jesteś na bieżąco, ile plan przewiduje do tej pory. */
+@Composable
+internal fun PlanPill(state: HydrationState, modifier: Modifier) {
+    PreviewPill(
+        label = if (state.isBehindSchedule) stringResource(R.string.preview_ponizej_planu) else stringResource(R.string.preview_plan_na_teraz),
+        // Za planem liczy się to, ile brakuje, a nie suma, którą powinno się już mieć.
+        value = formatMl(if (state.isBehindSchedule) state.planGapMl else state.targetSoFar),
+        accent = if (state.isBehindSchedule) Color(0xFFFF8A65) else KropiColors.mutedForeground,
+        modifier = modifier,
+    )
 }
 
 @Composable
