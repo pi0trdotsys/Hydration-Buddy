@@ -29,6 +29,7 @@ class HomeHeroCardTest {
     private val slots = listOf(ButtonSpec(Drink.COFFEE, 200), ButtonSpec(Drink.TEA, 250), ButtonSpec(null, 300), ButtonSpec(null, 500))
     private val added = mutableListOf<ButtonSpec>()
     private val picked = mutableListOf<Drink>()
+    private var dayOpened = 0
 
     private fun show(drink: Drink = Drink.WATER) {
         val state = HydrationState(
@@ -36,7 +37,7 @@ class HomeHeroCardTest {
             widgetDrink = drink, drinkMemory = mapOf(Drink.COFFEE to 180), buttons = slots,
         )
         rule.setContent {
-            MaterialTheme { HomeHeroCard(state, onAdd = { added += it }, onUndo = {}, onPoke = {}, onPickDrink = { picked += it }, onAddEntry = {}) }
+            MaterialTheme { HomeHeroCard(state, onAdd = { added += it }, onUndo = {}, onPoke = {}, onPickDrink = { picked += it }, onAddEntry = {}, onOpenDay = { dayOpened++ }) }
         }
     }
 
@@ -56,6 +57,13 @@ class HomeHeroCardTest {
         rule.onNodeWithContentDescription("Pick drink: Coffee").assertIsSelected()
         rule.onNodeWithContentDescription("Pick drink: Juice").performClick()
         assertEquals(listOf(Drink.JUICE), picked)
+    }
+
+    @Test
+    fun tappingTheChartOpensTodaysEntries() {
+        show()
+        rule.onNodeWithContentDescription("Today's entries").performClick()
+        assertEquals(1, dayOpened)
     }
 
     @Test

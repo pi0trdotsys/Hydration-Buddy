@@ -121,7 +121,7 @@ class QuickEntryActivity : ComponentActivity() {
 /** Dzisiejsze wpisy od najnowszego: dotknięcie otwiera edytor, na dole „＋ Dodaj wpis". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DayEntriesSheet(state: HydrationState, onEdit: (Intake) -> Unit, onAdd: () -> Unit, onDismiss: () -> Unit) {
+internal fun DayEntriesSheet(state: HydrationState, onEdit: (Intake) -> Unit, onAdd: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),

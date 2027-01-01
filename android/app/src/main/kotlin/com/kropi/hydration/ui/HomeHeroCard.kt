@@ -55,6 +55,7 @@ fun HomeHeroCard(
     onPoke: () -> Unit,
     onPickDrink: (Drink) -> Unit,
     onAddEntry: () -> Unit,
+    onOpenDay: () -> Unit = {},
 ) {
     val plan = state.plan()
     Column(
@@ -70,12 +71,16 @@ fun HomeHeroCard(
         BottleRow(compact = false, slots = state.buttons, onAdd = onAdd, onUndo = onUndo)
         DrinkBar(selected = state.widgetDrink, onPick = onPickDrink)
         LogActions(state, onAdd, onAddEntry)
+        val chartDescription = stringResource(R.string.a11y_today_entries)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(160.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(KropiColors.background)
+                // Jak na widgecie: dotknięcie wykresu otwiera dzisiejsze wpisy.
+                .clickable(role = Role.Button) { onOpenDay() }
+                .semantics { contentDescription = chartDescription }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         ) {
             IntakeChartCanvas(state, modifier = Modifier.fillMaxSize())

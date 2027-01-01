@@ -197,6 +197,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 var editor by remember { mutableStateOf<EditorTarget?>(null) }
+                var dayListOpen by remember { mutableStateOf(false) }
                 // „Co nowego" po aktualizacji (opis wydania zapamiętany przy sprawdzaniu aktualizacji).
                 var whatsNew by remember { mutableStateOf<Pair<String, String>?>(null) }
                 LaunchedEffect(Unit) {
@@ -256,9 +257,19 @@ class MainActivity : ComponentActivity() {
                             {
                                 deleteWithFeedback(old.id, old.ml)
                                 editor = null
+                                // Lista zasłoniłaby komunikat z „Przywróć".
+                                dayListOpen = false
                             }
                         },
                         onDismiss = { editor = null },
+                    )
+                }
+                if (dayListOpen && editor == null && current != null) {
+                    DayEntriesSheet(
+                        state = current,
+                        onEdit = { editor = EditorTarget(it, null) },
+                        onAdd = { editor = EditorTarget(null, null) },
+                        onDismiss = { dayListOpen = false },
                     )
                 }
                 Scaffold(
@@ -324,6 +335,7 @@ class MainActivity : ComponentActivity() {
                                     onDeleteIntake = { id -> deleteWithFeedback(id, current.intakes.firstOrNull { it.id == id }?.ml ?: 0) },
                                     onOpenSettings = { tabIndex = Tab.SETTINGS.ordinal },
                                     onCheckIn = { feeling -> scope.launch { repo.answerCheckIn(feeling) } },
+                                    onOpenDay = { dayListOpen = true },
                                     onPickDrink = { drink -> scope.launch { repo.toggleWidgetDrink(drink); updateAllWidgets(applicationContext) } },
                                     listState = listStates.getValue(Tab.HOME),
                                 )
