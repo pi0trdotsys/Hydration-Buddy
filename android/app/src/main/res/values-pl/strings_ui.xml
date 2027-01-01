@@ -515,6 +515,8 @@
     <string name="w_drink_amount">Wypij %1$s</string>
     <string name="home_portion_now">najlepiej teraz</string>
     <string name="home_portion_at">w planie na %1$s</string>
+    <string name="home_drink_water">Butelki zapisują wodę. Dotknij napoju, żeby zmienić na jedno dolanie.</string>
+    <string name="home_drink_picked">%1$s: na najbliższe dolanie butelką</string>
     <plurals name="n_days">
         <item quantity="one">%d dzień</item>
         <item quantity="few">%d dni</item>

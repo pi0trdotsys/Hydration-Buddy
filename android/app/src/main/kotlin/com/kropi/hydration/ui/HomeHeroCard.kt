@@ -185,6 +185,12 @@ private fun DrinkBar(selected: Drink, onPick: (Drink) -> Unit) {
             }
         }
     }
+    // Same emoji bywają niejednoznaczne (sok czy napój gazowany?), więc wybór jest też nazwany.
+    Text(
+        if (selected == Drink.WATER) stringResource(R.string.home_drink_water) else stringResource(R.string.home_drink_picked, selected.label),
+        color = if (selected == Drink.WATER) KropiColors.mutedForeground else KropiColors.aqua,
+        fontSize = 12.sp, lineHeight = 16.sp,
+    )
 }
 
 /** Pod paskiem: typowa porcja wybranego napoju (gdy to nie woda) i pełny edytor wpisu. */

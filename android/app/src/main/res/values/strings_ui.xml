@@ -515,6 +515,8 @@
     <string name="w_drink_amount">Drink %1$s</string>
     <string name="home_portion_now">best right now</string>
     <string name="home_portion_at">planned for %1$s</string>
+    <string name="home_drink_water">Bottles log water. Tap a drink to change it for one pour.</string>
+    <string name="home_drink_picked">%1$s: for the next bottle you tap</string>
     <plurals name="n_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>

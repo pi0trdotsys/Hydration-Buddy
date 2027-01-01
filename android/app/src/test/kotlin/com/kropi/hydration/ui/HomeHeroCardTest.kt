@@ -55,6 +55,7 @@ class HomeHeroCardTest {
     fun theDrinkBarMarksTheSelectionSharedWithTheWidget() {
         show(Drink.COFFEE)
         rule.onNodeWithContentDescription("Pick drink: Coffee").assertIsSelected()
+        rule.onNodeWithText("Coffee: for the next bottle", substring = true).assertExists()
         rule.onNodeWithContentDescription("Pick drink: Juice").performClick()
         assertEquals(listOf(Drink.JUICE), picked)
     }
