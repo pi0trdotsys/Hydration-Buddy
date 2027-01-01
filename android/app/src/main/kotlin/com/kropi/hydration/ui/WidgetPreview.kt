@@ -190,11 +190,11 @@ internal fun StatusPills(state: HydrationState, plan: HydrationPlan) {
                 PlanStatus.DONE -> stringResource(R.string.preview_dzis)
                 PlanStatus.AFTER_HOURS -> stringResource(R.string.preview_po_godzinach)
                 // Za planem nie ma „następnej o 20:35" — ta porcja należy się teraz.
-                else -> if (state.isBehindSchedule) stringResource(R.string.w_now_caps) else stringResource(R.string.preview_nastepne)
+                else -> if (state.isPortionDueNow) stringResource(R.string.w_now_caps) else stringResource(R.string.preview_nastepne)
             },
             value = when (plan.status) {
                 PlanStatus.DONE -> stringResource(R.string.preview_cel_zrobiony)
-                else -> if (state.isBehindSchedule && plan.status != PlanStatus.AFTER_HOURS) stringResource(R.string.w_drink_amount, formatMl(plan.portionMl)) else plan.next?.let { stringResource(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
+                else -> if (state.isPortionDueNow) stringResource(R.string.w_drink_amount, formatMl(plan.portionMl)) else plan.next?.let { stringResource(R.string.w_next_sip, it.ml, it.time.hhmm()) } ?: "—"
             },
             accent = KropiColors.aqua,
             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -433,7 +433,8 @@ fun MascotCanvas(level: Level, modifier: Modifier = Modifier) {
         drawPath(
             body,
             brush = Brush.linearGradient(
-                listOf(KropiColors.aqua, KropiColors.aquaDeep),
+                // W jasnym motywie akcent jest przyciemniony dla czytelności tekstu; maskotka zostaje żywa jak na widgecie.
+                listOf(if (KropiColors.isDark) KropiColors.aqua else Color(GraphicsPalette.LIGHT.accent), KropiColors.aquaDeep),
                 start = px(0f, -48f),
                 end = px(0f, 56f),
             ),

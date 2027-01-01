@@ -168,6 +168,16 @@ data class HydrationState(
     fun planGapAt(time: LocalTime): Int = (targetSoFarAt(time) - total).coerceAtLeast(0)
 
     /**
+     * Czy następną porcję wypić już teraz. Za planem tak, chyba że w ostatniej godzinie poszło już dużo naraz:
+     * wtedy poganianie przeczyłoby ostrzeżeniu z [Regularity], więc zostaje godzina z planu.
+     */
+    val isPortionDueNow: Boolean get() = isPortionDueAt(LocalTime.now())
+
+    fun isPortionDueAt(time: LocalTime): Boolean =
+        remaining > 0 && planGapAt(time) > settings.reminderGlassMl / 2 &&
+            Regularity.recentMl(intakes, time.hour * 60 + time.minute) <= Regularity.BURST_LIMIT_ML
+
+    /**
      * Zaległość, przy której warto bić na alarm: pomarańcz i smutna mina. Mniejsza to zwykły rytm dnia
      * (np. rano, zaraz po starcie okna picia), więc Kropi tylko spokojnie podpowiada następną porcję.
      */

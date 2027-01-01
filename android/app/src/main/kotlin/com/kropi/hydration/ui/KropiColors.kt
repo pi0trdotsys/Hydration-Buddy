@@ -92,6 +92,8 @@ fun KropiTheme(content: @Composable () -> Unit) {
             surface = c.background, onSurface = c.foreground,
             surfaceVariant = c.secondary, onSurfaceVariant = c.mutedForeground,
             outline = c.mutedForeground, error = c.warn,
+            // Bez tego Material zabarwia wysuwane panele domyślnym fioletem.
+            surfaceTint = c.background,
         ),
         content = content,
     )

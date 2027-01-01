@@ -131,7 +131,6 @@ private fun NextPortion(state: HydrationState, plan: HydrationPlan, onAdd: (Butt
         return
     }
     val source = remember { MutableInteractionSource() }
-    val description = stringResource(R.string.a11y_add_ml, next.ml)
     Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         PlanPill(state, Modifier.weight(1f).fillMaxHeight())
         Column(
@@ -145,7 +144,6 @@ private fun NextPortion(state: HydrationState, plan: HydrationPlan, onAdd: (Butt
                 .clip(RoundedCornerShape(14.dp))
                 .background(KropiColors.aqua)
                 .clickable(interactionSource = source, indication = LocalIndication.current, role = Role.Button) { onAdd(ButtonSpec(Drink.WATER, next.ml)) }
-                .semantics { contentDescription = description }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         ) {
             Text(
@@ -153,7 +151,7 @@ private fun NextPortion(state: HydrationState, plan: HydrationPlan, onAdd: (Butt
                 color = KropiColors.background, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             )
             Text(
-                if (state.isBehindSchedule) stringResource(R.string.home_portion_now) else stringResource(R.string.home_portion_at, next.time.hhmm()),
+                if (state.isPortionDueNow) stringResource(R.string.home_portion_now) else stringResource(R.string.home_portion_at, next.time.hhmm()),
                 color = KropiColors.background, fontSize = 11.sp, lineHeight = 14.sp, textAlign = TextAlign.Center,
             )
         }

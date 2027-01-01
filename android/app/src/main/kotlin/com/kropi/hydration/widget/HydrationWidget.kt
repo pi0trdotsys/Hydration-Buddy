@@ -326,7 +326,7 @@ private fun Header(state: HydrationState, plan: HydrationPlan, ringSize: Dp, tit
 private fun StatusRow(state: HydrationState, plan: HydrationPlan, rowWidth: Dp) {
     val next = plan.next
     // Pasek tylko, gdy jest co odliczać: cel niezrobiony i przed końcem okna picia.
-    val due = state.isBehindSchedule && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
+    val due = state.isPortionDueNow && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
     val showBar = !due && next != null && plan.status != PlanStatus.DONE && plan.status != PlanStatus.AFTER_HOURS
     val progress = if (showBar) {
         val now = LocalTime.now()

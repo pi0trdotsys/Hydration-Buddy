@@ -103,4 +103,12 @@ class HydrationPlanTest {
         assertTrue(morning.isFarBehindAt(LocalTime.of(15, 0)))
         assertEquals(Level.DONE, state(2500, 2500).mascotLevelAt(LocalTime.of(21, 0)))
     }
+
+    @Test
+    fun afterALotAtOnceTheNextPortionIsNotRushed() {
+        assertTrue(state(2500, 1000).isPortionDueAt(LocalTime.of(15, 30)))
+        val late = state(2500, 1200).copy(intakes = listOf(Intake(1, 0, 20, 0, 1200, Drink.WATER, null, 1200)))
+        assertTrue(late.planGapAt(LocalTime.of(20, 30)) > 125)
+        assertEquals(false, late.isPortionDueAt(LocalTime.of(20, 30)))
+    }
 }

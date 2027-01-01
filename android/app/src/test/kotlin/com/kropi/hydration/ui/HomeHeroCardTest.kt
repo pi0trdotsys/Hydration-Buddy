@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.kropi.hydration.data.ButtonSpec
@@ -82,7 +83,7 @@ class HomeHeroCardTest {
     fun theEditorChangesOnlyTheChosenButton() {
         var saved: List<ButtonSpec>? = null
         rule.setContent { MaterialTheme { ButtonsEditor(slots, 2, onSave = { saved = it }, onDismiss = {}) } }
-        rule.onNodeWithText("400").performClick()
+        rule.onNodeWithText("400").performScrollTo().performClick()
         rule.onNodeWithText("Save").performClick()
         assertEquals(slots.toMutableList().also { it[2] = ButtonSpec(null, 400) }, saved)
     }
